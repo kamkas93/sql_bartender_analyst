@@ -8,9 +8,12 @@ import type { Level } from './types';
  * Rozwiązanie musi działać na obu wersjach bazy (seed.sql i seed.en.sql),
  * więc nie porównuj w nim nazw składników, tylko np. nazwy koktajli, które są wspólne.
  */
+// Paczka 1 (łatwe–średnie): po dwa zadania na każdy poziom trudności 1–5.
 export const levels: Level[] = [
   {
+    // Trudność 1/5
     id: 'menu',
+    difficulty: 1,
     title: { pl: 'Pierwszy gość', en: 'The first guest' },
     character: 'guest',
     speaker: { pl: 'Ania, stolik 3', en: 'Ania, table 3' },
@@ -50,7 +53,9 @@ export const levels: Level[] = [
     },
   },
   {
+    // Trudność 1/5
     id: 'no-alcohol',
+    difficulty: 1,
     title: { pl: 'Kierowca', en: 'The driver' },
     character: 'guest',
     speaker: { pl: 'Bartek, stolik 7', en: 'Bartek, table 7' },
@@ -89,7 +94,9 @@ export const levels: Level[] = [
     },
   },
   {
+    // Trudność 2/5
     id: 'budget',
+    difficulty: 2,
     title: { pl: 'Ograniczony budżet', en: 'On a budget' },
     character: 'guest',
     speaker: { pl: 'Celina, stolik 1', en: 'Celina, table 1' },
@@ -136,7 +143,158 @@ export const levels: Level[] = [
     },
   },
   {
+    // Trudność 2/5: LIKE i symbol %
+    id: 'mojito-fan',
+    difficulty: 2,
+    title: { pl: 'Fanka Mojito', en: 'The Mojito fan' },
+    character: 'guest',
+    speaker: { pl: 'Gosia, stolik 4', en: 'Gosia, table 4' },
+    story: {
+      pl: 'Uwielbiam Mojito we wszystkich odmianach! Macie coś jeszcze z Mojito w nazwie?',
+      en: 'I love Mojito in every version! Do you have anything else with Mojito in the name?',
+    },
+    task: {
+      pl: 'Pokaż nazwę i cenę wszystkich koktajli, które mają w nazwie słowo „Mojito” (w dowolnym miejscu).',
+      en: 'Show the name and price of every cocktail with the word "Mojito" anywhere in its name.',
+    },
+    hints: [
+      {
+        pl: 'Do wyszukiwania fragmentu tekstu służy LIKE. Znak % oznacza „dowolny ciąg znaków”.',
+        en: 'LIKE searches for a piece of text. The % sign means "any sequence of characters".',
+      },
+      {
+        pl: "'%Mojito%' pasuje do tekstu, w którym Mojito jest na początku, w środku albo na końcu.",
+        en: "'%Mojito%' matches text with Mojito at the start, in the middle or at the end.",
+      },
+      "SELECT name, price FROM cocktails WHERE name LIKE '%Mojito%';",
+    ],
+    solution: "SELECT name, price FROM cocktails WHERE name LIKE '%Mojito%';",
+    mistakes: [
+      {
+        query: "SELECT name, price FROM cocktails WHERE name = 'Mojito';",
+        message: {
+          pl: `Robot znalazł tylko klasyczne Mojito. Znak = szuka dokładnie takiego tekstu, a 'Mojito%' tylko nazw zaczynających się od Mojito. Żeby znaleźć też „Virgin Mojito”, użyj LIKE '%Mojito%'.`,
+          en: `The robot found only the classic Mojito. The = sign looks for exactly that text, and 'Mojito%' only for names starting with Mojito. To find "Virgin Mojito" too, use LIKE '%Mojito%'.`,
+        },
+      },
+      {
+        pattern: /LIKE\s*'mojito'/i,
+        message: {
+          pl: 'LIKE bez znaku % działa jak zwykłe =. Dodaj % przed i po słowie Mojito.',
+          en: 'LIKE without % works just like =. Add % before and after the word Mojito.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'Gosia zamawia oba Mojito naraz, „żeby porównać”. Robot nie dyskutuje. 🍹',
+      en: 'Gosia orders both Mojitos at once "to compare". The robot does not argue. 🍹',
+    },
+  },
+  {
+    // Trudność 3/5: funkcje agregujące bez GROUP BY
+    id: 'menu-stats',
+    difficulty: 3,
+    title: { pl: 'Karta w liczbach', en: 'The menu in numbers' },
+    character: 'manager',
+    speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
+    story: {
+      pl: 'Planuję nową kartę. Potrzebuję czterech liczb: ile mamy koktajli, jaka jest średnia cena, najniższa i najwyższa.',
+      en: 'I am planning a new menu. I need four numbers: how many cocktails we have, the average price, the lowest and the highest.',
+    },
+    task: {
+      pl: 'Pokaż w jednym wierszu: liczbę koktajli, średnią cenę, najniższą cenę i najwyższą cenę (w tej kolejności).',
+      en: 'Show in a single row: the number of cocktails, the average price, the lowest price and the highest price (in that order).',
+    },
+    hints: [
+      {
+        pl: 'Funkcje agregujące liczą jedną wartość z wielu wierszy: COUNT, AVG, MIN, MAX.',
+        en: 'Aggregate functions calculate one value from many rows: COUNT, AVG, MIN, MAX.',
+      },
+      {
+        pl: 'Możesz użyć kilku funkcji w jednym SELECT, oddzielając je przecinkami. ROUND(x, 2) zaokrągla do groszy.',
+        en: 'You can use several functions in one SELECT, separated by commas. ROUND(x, 2) rounds to two decimals.',
+      },
+      'SELECT COUNT(*), ROUND(AVG(price), 2), MIN(price), MAX(price) FROM cocktails;',
+    ],
+    solution: 'SELECT COUNT(*), ROUND(AVG(price), 2), MIN(price), MAX(price) FROM cocktails;',
+    mistakes: [
+      {
+        query: 'SELECT COUNT(*), SUM(price), MIN(price), MAX(price) FROM cocktails;',
+        message: {
+          pl: 'SUM dodaje wszystkie ceny, a Pani Halina chce średnią. Średnią liczy AVG.',
+          en: 'SUM adds up all the prices, but Ms Halina wants the average. AVG calculates the average.',
+        },
+      },
+      {
+        query: 'SELECT COUNT(*), ROUND(AVG(price), 2), MAX(price), MIN(price) FROM cocktails;',
+        message: {
+          pl: 'Liczby się zgadzają, ale najniższa i najwyższa cena zamieniły się miejscami. Najpierw MIN, potem MAX.',
+          en: 'The numbers are right, but the lowest and highest prices swapped places. MIN first, then MAX.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'Pani Halina zapisuje liczby w notesie: „Średnio prawie 26 zł. Da się podnieść”. 📊',
+      en: 'Ms Halina writes the numbers down: "Almost 26 zł on average. We can raise that." 📊',
+    },
+  },
+  {
+    // Trudność 3/5: GROUP BY + HAVING
+    id: 'regulars',
+    difficulty: 3,
+    title: { pl: 'Stali bywalcy', en: 'The regulars' },
+    character: 'manager',
+    speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
+    story: {
+      pl: 'Chcę rozdać karty stałego klienta. Kto złożył u nas co najmniej 3 zamówienia? Najaktywniejsi na górze.',
+      en: 'I want to hand out loyalty cards. Who has placed at least 3 orders with us? Most active at the top.',
+    },
+    task: {
+      pl: 'Pokaż imię gościa (guest_name) i liczbę jego zamówień, tylko dla gości z co najmniej 3 zamówieniami, od największej liczby.',
+      en: 'Show the guest name (guest_name) and their number of orders, only for guests with at least 3 orders, highest first.',
+    },
+    hints: [
+      {
+        pl: 'GROUP BY guest_name robi jedną grupę na każdego gościa, a COUNT(*) liczy wiersze w grupie.',
+        en: 'GROUP BY guest_name makes one group per guest, and COUNT(*) counts the rows in each group.',
+      },
+      {
+        pl: 'WHERE filtruje wiersze przed grupowaniem. Warunek na wyniku COUNT wpisz w HAVING, które stoi po GROUP BY.',
+        en: 'WHERE filters rows before grouping. Put a condition on the COUNT result in HAVING, which goes after GROUP BY.',
+      },
+      'SELECT guest_name, COUNT(*) AS orders_count\nFROM orders\nGROUP BY guest_name\nHAVING COUNT(*) >= 3\nORDER BY orders_count DESC;',
+    ],
+    solution: `SELECT guest_name, COUNT(*) AS orders_count
+FROM orders
+GROUP BY guest_name
+HAVING COUNT(*) >= 3
+ORDER BY orders_count DESC;`,
+    check: { orderBy: [1] },
+    mistakes: [
+      {
+        query: 'SELECT guest_name, COUNT(*) AS n FROM orders GROUP BY guest_name ORDER BY n DESC;',
+        message: {
+          pl: 'Na liście są wszyscy goście, także ci z jednym zamówieniem. Dodaj HAVING COUNT(*) >= 3.',
+          en: 'Every guest is on the list, including those with a single order. Add HAVING COUNT(*) >= 3.',
+        },
+      },
+      {
+        query: 'SELECT guest_name, COUNT(*) AS n FROM orders GROUP BY guest_name HAVING COUNT(*) > 3 ORDER BY n DESC;',
+        message: {
+          pl: '„Co najmniej 3” obejmuje też gości z dokładnie 3 zamówieniami. Użyj >= zamiast >.',
+          en: '"At least 3" includes guests with exactly 3 orders too. Use >= instead of >.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'Gosia i Bartek dostają złote karty. Robot drukuje je z brokatem. ✨',
+      en: 'Gosia and Bartek get gold cards. The robot prints them with glitter. ✨',
+    },
+  },
+  {
+    // Trudność 4/5
     id: 'mojito-recipe',
+    difficulty: 4,
     title: { pl: 'Robot zapomniał przepisu', en: 'The robot forgot the recipe' },
     character: 'robot',
     speaker: { pl: 'Robo-barman RX-8', en: 'Robo-bartender RX-8' },
@@ -200,7 +358,61 @@ JOIN ingredients i ON i.id = r.ingredient_id;`,
     },
   },
   {
+    // Trudność 4/5: JOIN + LIKE na składnikach
+    id: 'rum-lover',
+    difficulty: 4,
+    title: { pl: 'Pirat przy barze', en: 'A pirate at the bar' },
+    character: 'guest',
+    speaker: { pl: 'Darek, stolik 9', en: 'Darek, table 9' },
+    story: {
+      pl: 'Arrr! Piję tylko to, w czym jest rum. Obojętnie jaki: biały czy ciemny. Co macie i za ile?',
+      en: 'Arrr! I only drink things with rum in them. Any rum, white or dark. What have you got and for how much?',
+    },
+    task: {
+      pl: 'Pokaż nazwę i cenę każdego koktajlu, który zawiera składnik z „rum” w nazwie.',
+      en: 'Show the name and price of every cocktail that contains an ingredient with "rum" in its name.',
+    },
+    hints: [
+      {
+        pl: 'Nazwy składników są w ingredients, a to, co wchodzi do koktajlu, w recipes. Połącz cocktails → recipes → ingredients.',
+        en: 'Ingredient names are in ingredients, and what goes into each cocktail is in recipes. Join cocktails → recipes → ingredients.',
+      },
+      {
+        pl: "Rodzaje rumu mają różne nazwy, więc zamiast = użyj LIKE '%rum%'.",
+        en: "There are different kinds of rum, so use LIKE '%rum%' instead of =.",
+      },
+      "SELECT c.name, c.price\nFROM cocktails c\nJOIN recipes r ON r.cocktail_id = c.id\nJOIN ingredients i ON i.id = r.ingredient_id\nWHERE i.name LIKE '%rum%';",
+    ],
+    solution: `SELECT c.name, c.price
+FROM cocktails c
+JOIN recipes r ON r.cocktail_id = c.id
+JOIN ingredients i ON i.id = r.ingredient_id
+WHERE i.name LIKE '%rum%';`,
+    mistakes: [
+      {
+        pattern: /i\w*\.name\s*=\s*'[^']*rum[^']*'|\bname\s*=\s*'(rum|biały rum|white rum)'/i,
+        message: {
+          pl: 'Znak = szuka jednej konkretnej nazwy, a rumów jest kilka. Użyj LIKE z %, żeby złapać wszystkie.',
+          en: 'The = sign looks for one exact name, but there are several rums. Use LIKE with % to catch them all.',
+        },
+      },
+      {
+        query: "SELECT name, price FROM cocktails WHERE name LIKE '%rum%';",
+        message: {
+          pl: 'Robot szukał rumu w nazwach koktajli, a rum kryje się w składnikach. Dołącz recipes i ingredients.',
+          en: 'The robot looked for rum in the cocktail names, but the rum hides in the ingredients. Join recipes and ingredients.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'Darek zamawia Piña Coladę i śpiewa szanty. Robot dołącza basem. 🏴‍☠️',
+      en: 'Darek orders a Piña Colada and sings sea shanties. The robot joins in on bass. 🏴‍☠️',
+    },
+  },
+  {
+    // Trudność 5/5
     id: 'yesterday-report',
+    difficulty: 5,
     title: { pl: 'Raport dla managera', en: 'A report for the manager' },
     character: 'manager',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
@@ -269,6 +481,73 @@ GROUP BY c.name ORDER BY sold DESC;`,
     successMessage: {
       pl: 'Pani Halina kiwa głową: „Mojito znowu wygrywa. Zamówcie więcej mięty”. 📈',
       en: 'Ms Halina nods: "Mojito wins again. Order more mint." 📈',
+    },
+  },
+  {
+    // Trudność 5/5: JOIN + GROUP BY + obliczenia na kolumnach
+    id: 'margins',
+    difficulty: 5,
+    title: { pl: 'Na czym zarabiamy?', en: 'Where do we make money?' },
+    character: 'manager',
+    speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
+    story: {
+      pl: 'Księgowa pyta o marże. Policz, ile kosztują nas składniki każdego koktajlu i ile zostaje z ceny. Najbardziej opłacalne na górze.',
+      en: 'The accountant is asking about margins. Work out what the ingredients of each cocktail cost us and how much of the price is left. Most profitable at the top.',
+    },
+    task: {
+      pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników (suma amount × price_per_unit) i marżę (price minus koszt), posortowane od największej marży.',
+      en: 'For each cocktail show the name, the ingredient cost (sum of amount × price_per_unit) and the margin (price minus cost), sorted from the highest margin.',
+    },
+    hints: [
+      {
+        pl: 'Koszt jednego składnika w koktajlu to r.amount * i.price_per_unit. Koszt całego koktajlu to SUM tych iloczynów.',
+        en: 'The cost of one ingredient in a cocktail is r.amount * i.price_per_unit. The whole cocktail costs the SUM of those products.',
+      },
+      {
+        pl: 'Pogrupuj po koktajlu. Marżę policzysz w SELECT: c.price - SUM(...). Alias możesz użyć w ORDER BY.',
+        en: 'Group by cocktail. Calculate the margin in SELECT: c.price - SUM(...). You can use the alias in ORDER BY.',
+      },
+      `SELECT c.name,
+       ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost,
+       ROUND(c.price - SUM(r.amount * i.price_per_unit), 2) AS margin
+FROM cocktails c
+JOIN recipes r ON r.cocktail_id = c.id
+JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id, c.name, c.price
+ORDER BY margin DESC;`,
+    ],
+    solution: `SELECT c.name,
+       ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost,
+       ROUND(c.price - SUM(r.amount * i.price_per_unit), 2) AS margin
+FROM cocktails c
+JOIN recipes r ON r.cocktail_id = c.id
+JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id, c.name, c.price
+ORDER BY margin DESC;`,
+    check: { orderBy: [2] },
+    mistakes: [
+      {
+        query: `SELECT c.name, SUM(i.price_per_unit) AS cost, c.price - SUM(i.price_per_unit) AS margin
+FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id ORDER BY margin DESC;`,
+        message: {
+          pl: 'Robot policzył cenę jednego mililitra każdego składnika, a nie całej porcji. Pomnóż price_per_unit przez amount.',
+          en: 'The robot added up the price of a single ml of each ingredient, not the whole portion. Multiply price_per_unit by amount.',
+        },
+      },
+      {
+        query: `SELECT c.name, SUM(r.amount * i.price_per_unit) AS cost, c.price - SUM(r.amount * i.price_per_unit) AS margin
+FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id ORDER BY margin;`,
+        message: {
+          pl: 'Liczby są dobre, ale na górze są najmniej opłacalne drinki. Posortuj malejąco: ORDER BY margin DESC.',
+          en: 'The numbers are right, but the least profitable drinks are at the top. Sort descending: ORDER BY margin DESC.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'Old Fashioned wygrywa z marżą prawie 23 zł. Pani Halina: „Robot dostaje premię. W oleju”. 🛢️',
+      en: 'Old Fashioned wins with a margin of almost 23 zł. Ms Halina: "The robot gets a bonus. In oil." 🛢️',
     },
   },
 ];

@@ -58,6 +58,7 @@ export const ui = {
     emptyEditor: 'Robot czeka na polecenie, a edytor jest pusty.',
     solutionError: 'Błąd w zapytaniu wzorcowym poziomu:',
     language: 'Język',
+    difficulty: 'Trudność',
   },
   en: {
     loading: '🍸 The robot is polishing glasses…',
@@ -90,5 +91,6 @@ export const ui = {
     emptyEditor: 'The robot is waiting for an order, but the editor is empty.',
     solutionError: 'Error in the level reference query:',
     language: 'Language',
+    difficulty: 'Difficulty',
   },
 } as const;

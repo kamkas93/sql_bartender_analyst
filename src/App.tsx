@@ -171,7 +171,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               key={l.id}
               className={`level-dot ${i === index ? 'active' : ''} ${solvedSet.has(l.id) ? 'solved' : ''}`}
               onClick={() => goTo(i)}
-              title={tr(l.title, lang)}
+              title={`${tr(l.title, lang)} (${'★'.repeat(l.difficulty)})`}
             >
               {solvedSet.has(l.id) ? '✓' : i + 1}
             </button>
@@ -199,6 +199,10 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
             <h2>
               {t.task} {index + 1}: {tr(level.title, lang)}
             </h2>
+            <p className="difficulty" title={t.difficulty}>
+              {t.difficulty}: <span className="stars">{'★'.repeat(level.difficulty)}</span>
+              <span className="stars off">{'★'.repeat(5 - level.difficulty)}</span>
+            </p>
             <div className="bubble">
               <span className="avatar">{avatars[level.character]}</span>
               <div>

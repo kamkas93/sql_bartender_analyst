@@ -22,6 +22,11 @@ export interface Mistake {
 export interface Level {
   id: string;
   title: Text;
+  /**
+   * Poziom trudności 1–5. Paczka 1: 1 = pierwszy SELECT, 2 = WHERE/ORDER BY/LIKE,
+   * 3 = funkcje agregujące i GROUP BY, 4 = JOIN, 5 = JOIN + GROUP BY + obliczenia.
+   */
+  difficulty: 1 | 2 | 3 | 4 | 5;
   /** Kto zleca zadanie: gość, manager albo sam robot. */
   character: Character;
   /** Imię postaci wyświetlane w dymku. */

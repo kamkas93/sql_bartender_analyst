@@ -15,6 +15,11 @@ beforeAll(async () => {
 });
 
 describe('poziomy', () => {
+  it('paczka 1 ma po dwa zadania na każdy poziom trudności, ułożone rosnąco', () => {
+    const pack = levels.slice(0, 10).map((l) => l.difficulty);
+    expect(pack).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+  });
+
   it('mają unikalne id', () => {
     expect(new Set(levels.map((l) => l.id)).size).toBe(levels.length);
   });

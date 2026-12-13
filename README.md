@@ -58,13 +58,27 @@ Nazwy koktajli, liczby i daty są takie same w obu wersjach.
 Obie bazy generuje skrypt `tools/generate-seeds.py`. Żeby zmienić dane, edytuj skrypt i uruchom
 `python3 tools/generate-seeds.py`, dzięki czemu oba pliki zostaną zgodne.
 
+## Zadania i trudność
+
+Paczka 1 (łatwe–średnie) ma 10 zadań, po dwa na każdy poziom trudności:
+
+| Trudność | Zadania | Czego uczą |
+|---|---|---|
+| ★ | Pierwszy gość, Kierowca | SELECT, WHERE |
+| ★★ | Ograniczony budżet, Fanka Mojito | ORDER BY, LIKE z % |
+| ★★★ | Karta w liczbach, Stali bywalcy | COUNT/AVG/MIN/MAX, GROUP BY, HAVING |
+| ★★★★ | Robot zapomniał przepisu, Pirat przy barze | JOIN trzech tabel, JOIN + LIKE |
+| ★★★★★ | Raport dla managera, Na czym zarabiamy? | JOIN + GROUP BY + daty, obliczenia i marże |
+
 ## Jak dodać własne zadanie
 
 Dopisz obiekt na końcu tablicy w `src/levels/levels.ts`:
 
 ```ts
 {
+  // Trudność 4/5
   id: 'gin-lover',                 // unikalny identyfikator
+  difficulty: 4,                   // 1–5, widoczne w grze jako gwiazdki
   title: { pl: 'Fan ginu', en: 'Gin lover' },
   character: 'guest',              // 'guest' | 'manager' | 'robot'
   speaker: { pl: 'Filip, stolik 5', en: 'Filip, table 5' },
