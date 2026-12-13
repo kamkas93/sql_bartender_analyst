@@ -18,6 +18,7 @@ export const levels: Level[] = [
     pack: 1,
     title: { pl: 'Pierwszy gość', en: 'The first guest' },
     character: 'guest',
+    sprite: 'ania',
     speaker: { pl: 'Ania, stolik 3', en: 'Ania, table 3' },
     story: {
       pl: 'Dzień dobry, robocie! Pierwszy raz tutaj. Co macie w karcie i ile to kosztuje?',
@@ -61,6 +62,7 @@ export const levels: Level[] = [
     pack: 1,
     title: { pl: 'Kierowca', en: 'The driver' },
     character: 'guest',
+    sprite: 'bartek',
     speaker: { pl: 'Bartek, stolik 7', en: 'Bartek, table 7' },
     story: {
       pl: 'Dziś prowadzę, więc żadnego alkoholu. Co możesz mi zaproponować?',
@@ -103,6 +105,7 @@ export const levels: Level[] = [
     pack: 1,
     title: { pl: 'Ograniczony budżet', en: 'On a budget' },
     character: 'guest',
+    sprite: 'celina',
     speaker: { pl: 'Celina, stolik 1', en: 'Celina, table 1' },
     story: {
       pl: 'Mam w portfelu dokładnie 25 zł. Co mogę za to dostać? Zacznij od najtańszych, proszę.',
@@ -153,6 +156,7 @@ export const levels: Level[] = [
     pack: 1,
     title: { pl: 'Fanka Mojito', en: 'The Mojito fan' },
     character: 'guest',
+    sprite: 'gosia',
     speaker: { pl: 'Gosia, stolik 4', en: 'Gosia, table 4' },
     story: {
       pl: 'Uwielbiam Mojito we wszystkich odmianach! Macie coś jeszcze z Mojito w nazwie?',
@@ -202,6 +206,7 @@ export const levels: Level[] = [
     pack: 1,
     title: { pl: 'Karta w liczbach', en: 'The menu in numbers' },
     character: 'manager',
+    sprite: 'pani-halina',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
     story: {
       pl: 'Planuję nową kartę. Potrzebuję czterech liczb: ile mamy koktajli, jaka jest średnia cena, najniższa i najwyższa.',
@@ -252,6 +257,7 @@ export const levels: Level[] = [
     pack: 1,
     title: { pl: 'Braki w szkle', en: 'Running out of glasses' },
     character: 'manager',
+    sprite: 'pani-halina',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
     story: {
       pl: 'Na zapleczu zaczyna brakować szkła, muszę coś domówić. Przy okazji jestem ciekawa: jakiego szkła używamy najczęściej? Tego zamówię najwięcej.',
@@ -313,6 +319,7 @@ ORDER BY cocktails_count DESC;`,
     pack: 1,
     title: { pl: 'Stali bywalcy', en: 'The regulars' },
     character: 'manager',
+    sprite: 'pani-halina',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
     story: {
       pl: 'Chcę rozdać karty stałego klienta. Kto złożył u nas co najmniej 3 zamówienia? Najaktywniejsi na górze.',
@@ -512,6 +519,7 @@ WHERE i.name LIKE '%rum%';`,
     pack: 1,
     title: { pl: 'Raport dla managera', en: 'A report for the manager' },
     character: 'manager',
+    sprite: 'pani-halina',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
     story: {
       pl: 'Dzień dobry. Dziś jest 13 grudnia. Potrzebuję na biurku raportu: ile sztuk każdego koktajlu sprzedaliśmy wczoraj, czyli 12 grudnia. Najlepiej sprzedające się na górze.',
@@ -589,6 +597,7 @@ GROUP BY c.name ORDER BY sold DESC;`,
     pack: 2,
     title: { pl: 'Coś kwaśnego', en: 'Something sour' },
     character: 'guest',
+    sprite: 'leon',
     speaker: { pl: 'Leon, stolik 2', en: 'Leon, table 2' },
     story: {
       pl: 'Nie lubię słodkich drinków. Co macie kwaśnego?',
@@ -670,6 +679,7 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
     pack: 2,
     title: { pl: 'Na czym zarabiamy?', en: 'Where do we make money?' },
     character: 'manager',
+    sprite: 'pani-halina',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
     story: {
       pl: 'Księgowa pyta o marże. Policz, ile kosztują nas składniki każdego koktajlu i ile zostaje z ceny. Najbardziej opłacalne na górze.',

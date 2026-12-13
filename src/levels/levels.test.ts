@@ -190,3 +190,17 @@ describe('awaria robota', () => {
     expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
   });
 });
+
+describe('postacie pixel art', () => {
+  it('każda postać użyta w zadaniach ma wszystkie klatki animacji w public/sprites/characters', async () => {
+    const { existsSync } = await import('node:fs');
+    const { CHARACTER_FRAMES } = await import('../components/CharacterAvatar');
+    const used = new Set(levels.flatMap((l) => [l.sprite, l.audience?.sprite].filter(Boolean)));
+    expect(used.size).toBeGreaterThan(0);
+    for (const sprite of used) {
+      for (const f of CHARACTER_FRAMES) {
+        expect(existsSync(`public/sprites/characters/${sprite}/${f}.png`), `${sprite}/${f}.png`).toBe(true);
+      }
+    }
+  });
+});

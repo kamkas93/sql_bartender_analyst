@@ -44,6 +44,11 @@ aside, .workspace { display: flex; flex-direction: column; gap: 16px; min-width:
 .bubble { display: flex; gap: 12px; background: #2f2539; border-radius: 10px; padding: 10px 12px; }
 .bubble p { margin: 4px 0 0; line-height: 1.45; }
 .avatar { font-size: 2rem; line-height: 1; }
+.bubble-text { flex: 1; min-width: 0; }
+/* Postacie pixel art: 32×32 skalowane 2×, żeby piksele były ostre. */
+.character-sprite { image-rendering: pixelated; flex-shrink: 0; align-self: flex-start; width: 64px; height: 64px; }
+.audience { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; flex-shrink: 0; }
+.audience figcaption { font-size: 0.7rem; color: var(--muted, #b9aec8); white-space: nowrap; }
 .task { background: #3a2a1a; border-left: 4px solid var(--accent); padding: 8px 10px; border-radius: 6px; line-height: 1.45; }
 .hints { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .hint { white-space: pre-wrap; margin: 0; background: #1f1828; padding: 8px 10px; border-radius: 6px; width: 100%; font-size: 0.9rem; }
@@ -183,6 +188,7 @@ button.done { background: var(--ok); color: #0f1f16; }
   .actions button { flex: 1 1 auto; }
   .bubble { padding: 8px 10px; }
   .avatar { font-size: 1.6rem; }
+  .character-sprite { width: 48px; height: 48px; }
   .breakdown-banner { font-size: 0.8rem; letter-spacing: 1px; padding: 6px 8px; }
   .workbench-head .actions { width: 100%; flex-wrap: nowrap; }
   .workbench-head .actions button { padding: 6px 8px; font-size: 0.85rem; }
