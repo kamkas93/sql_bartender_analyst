@@ -88,12 +88,12 @@ Paczka 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowi
 
 | Trudność | Zadania | Czego uczą |
 |---|---|---|
-| ★ | Coś kwaśnego | IN (lista wartości) + JOIN + DISTINCT |
-| ★★ | Awaria! Do shakera, Ups, ręka się omsknęła | INSERT … VALUES, UPDATE i DELETE z WHERE |
+| ★ | Coś kwaśnego, Awaria! Sprawdź przepis | IN (lista wartości) + JOIN + DISTINCT, JOIN trzech tabel |
+| ★★ | Do shakera!, Ups, ręka się omsknęła | INSERT … VALUES, UPDATE i DELETE z WHERE |
 | ★★★ | Wstrząśnięte czy zmieszane?, Przelej do kieliszka | INSERT … SELECT, DELETE |
 | ★★★★ | Robot wraca | JOIN czterech tabel |
 
-### Seria „Awaria robota” (zadania 12–16)
+### Seria „Awaria robota” (zadania 12–17)
 
 Robot RX-8 ma awarię, a gracz ręcznie robi Gimleta dla krytyka Pana Zenona, zmieniając dane
 w tabelach roboczych `shaker`, `prep` i `glass` (`src/levels/breakdown.ts`, `src/game/workbench.ts`).

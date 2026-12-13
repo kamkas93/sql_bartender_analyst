@@ -187,6 +187,6 @@ describe('awaria robota', () => {
   });
 
   it('paczka 2 ma po najwyżej dwa zadania na poziom', () => {
-    expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 2, 2, 3, 3, 4]);
+    expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 1, 2, 2, 3, 3, 4]);
   });
 });
