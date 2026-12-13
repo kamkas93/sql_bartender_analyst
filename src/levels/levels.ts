@@ -358,7 +358,7 @@ JOIN ingredients i ON i.id = r.ingredient_id;`,
     },
   },
   {
-    // Trudność 4/5: JOIN + LIKE na składnikach
+    // Trudność 4/5: JOIN + LIKE na składnikach + DISTINCT
     id: 'rum-lover',
     difficulty: 4,
     title: { pl: 'Pirat przy barze', en: 'A pirate at the bar' },
@@ -369,8 +369,8 @@ JOIN ingredients i ON i.id = r.ingredient_id;`,
       en: 'Arrr! I only drink things with rum in them. Any rum, white or dark. What have you got and for how much?',
     },
     task: {
-      pl: 'Pokaż nazwę i cenę każdego koktajlu, który zawiera składnik z „rum” w nazwie.',
-      en: 'Show the name and price of every cocktail that contains an ingredient with "rum" in its name.',
+      pl: 'Pokaż nazwę i cenę każdego koktajlu, który zawiera składnik z „rum” w nazwie. Każdy koktajl ma się pojawić tylko raz.',
+      en: 'Show the name and price of every cocktail that contains an ingredient with "rum" in its name. Each cocktail should appear only once.',
     },
     hints: [
       {
@@ -381,14 +381,28 @@ JOIN ingredients i ON i.id = r.ingredient_id;`,
         pl: "Rodzaje rumu mają różne nazwy, więc zamiast = użyj LIKE '%rum%'.",
         en: "There are different kinds of rum, so use LIKE '%rum%' instead of =.",
       },
-      "SELECT c.name, c.price\nFROM cocktails c\nJOIN recipes r ON r.cocktail_id = c.id\nJOIN ingredients i ON i.id = r.ingredient_id\nWHERE i.name LIKE '%rum%';",
+      {
+        pl: 'Niektóre koktajle, np. Mai Tai, mają dwa rumy, więc pojawią się dwa razy. SELECT DISTINCT usuwa powtórzone wiersze.',
+        en: 'Some cocktails, like the Mai Tai, have two rums, so they show up twice. SELECT DISTINCT removes duplicate rows.',
+      },
+      "SELECT DISTINCT c.name, c.price\nFROM cocktails c\nJOIN recipes r ON r.cocktail_id = c.id\nJOIN ingredients i ON i.id = r.ingredient_id\nWHERE i.name LIKE '%rum%';",
     ],
-    solution: `SELECT c.name, c.price
+    solution: `SELECT DISTINCT c.name, c.price
 FROM cocktails c
 JOIN recipes r ON r.cocktail_id = c.id
 JOIN ingredients i ON i.id = r.ingredient_id
 WHERE i.name LIKE '%rum%';`,
     mistakes: [
+      {
+        query: `SELECT c.name, c.price FROM cocktails c
+JOIN recipes r ON r.cocktail_id = c.id
+JOIN ingredients i ON i.id = r.ingredient_id
+WHERE i.name LIKE '%rum%';`,
+        message: {
+          pl: 'Darek dostał dwa Mai Tai! Mai Tai ma biały i ciemny rum, więc JOIN zwrócił go dwa razy, raz dla każdego rumu. Dodaj DISTINCT po SELECT.',
+          en: 'Darek got two Mai Tais! The Mai Tai has both white and dark rum, so the JOIN returned it twice, once per rum. Add DISTINCT after SELECT.',
+        },
+      },
       {
         pattern: /i\w*\.name\s*=\s*'[^']*rum[^']*'|\bname\s*=\s*'(rum|biały rum|white rum)'/i,
         message: {
@@ -414,8 +428,8 @@ WHERE i.name LIKE '%rum%';`,
       },
     ],
     successMessage: {
-      pl: 'Darek zamawia Piña Coladę i śpiewa szanty. Robot dołącza basem. 🏴‍☠️',
-      en: 'Darek orders a Piña Colada and sings sea shanties. The robot joins in on bass. 🏴‍☠️',
+      pl: 'Darek zamawia Mai Tai z dwoma rumami i śpiewa szanty. Robot dołącza basem. 🏴‍☠️',
+      en: 'Darek orders a double-rum Mai Tai and sings sea shanties. The robot joins in on bass. 🏴‍☠️',
     },
   },
   {

@@ -67,6 +67,7 @@ INSERT INTO ingredients VALUES (25, 'Limonka', 'dodatek', 'sztuka', 1.2, 0, 40);
 INSERT INTO ingredients VALUES (26, 'Angostura', 'dodatek', 'kropla', 0.05, 44, 500);
 INSERT INTO ingredients VALUES (27, 'Cukier trzcinowy', 'dodatek', 'łyżeczka', 0.15, 0, 200);
 INSERT INTO ingredients VALUES (28, 'Truskawki', 'dodatek', 'sztuka', 0.8, 0, 60);
+INSERT INTO ingredients VALUES (29, 'Syrop migdałowy', 'syrop', 'ml', 0.06, 0, 700);
 
 INSERT INTO cocktails VALUES (1, 'Mojito', 'highball', 'budowany', 28, 1);
 INSERT INTO cocktails VALUES (2, 'Cuba Libre', 'highball', 'budowany', 24, 1);
@@ -87,6 +88,7 @@ INSERT INTO cocktails VALUES (16, 'Shirley Temple', 'highball', 'budowany', 16, 
 INSERT INTO cocktails VALUES (17, 'Virgin Colada', 'hurricane', 'blendowany', 19, 0);
 INSERT INTO cocktails VALUES (18, 'Sunset Lemonade', 'highball', 'budowany', 15, 0);
 INSERT INTO cocktails VALUES (19, 'Strawberry Mojito', 'highball', 'budowany', 30, 1);
+INSERT INTO cocktails VALUES (20, 'Mai Tai', 'old fashioned', 'wstrząsany', 34, 1);
 
 INSERT INTO recipes VALUES (1, 1, 50);
 INSERT INTO recipes VALUES (1, 13, 25);
@@ -154,6 +156,11 @@ INSERT INTO recipes VALUES (19, 18, 15);
 INSERT INTO recipes VALUES (19, 24, 8);
 INSERT INTO recipes VALUES (19, 28, 3);
 INSERT INTO recipes VALUES (19, 20, 60);
+INSERT INTO recipes VALUES (20, 1, 30);
+INSERT INTO recipes VALUES (20, 2, 30);
+INSERT INTO recipes VALUES (20, 6, 15);
+INSERT INTO recipes VALUES (20, 13, 25);
+INSERT INTO recipes VALUES (20, 29, 15);
 
 INSERT INTO orders VALUES (1, '2026-12-11 17:12', 7, 'Bartek');
 INSERT INTO orders VALUES (2, '2026-12-11 17:44', 9, 'Wiktor');
@@ -285,3 +292,7 @@ INSERT INTO order_items VALUES (15, 19, 2);
 INSERT INTO order_items VALUES (21, 19, 1);
 INSERT INTO order_items VALUES (33, 19, 2);
 INSERT INTO order_items VALUES (40, 19, 2);
+INSERT INTO order_items VALUES (4, 20, 1);
+INSERT INTO order_items VALUES (15, 20, 1);
+INSERT INTO order_items VALUES (17, 20, 1);
+INSERT INTO order_items VALUES (29, 20, 1);

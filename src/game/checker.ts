@@ -9,6 +9,7 @@ const msg = {
     names: (cols: string) => `Kolumny powinny nazywać się: ${cols}.`,
     rows: (want: number, got: number) => `Oczekiwano ${want} wierszy, a Twoje zapytanie zwraca ${got}.`,
     content: 'Liczba wierszy się zgadza, ale ich zawartość jest inna niż oczekiwana.',
+    duplicates: 'W wyniku są powtórzone wiersze. Bez nich wynik byłby poprawny. Spróbuj SELECT DISTINCT.',
     order: 'Dane się zgadzają, ale kolejność wierszy jest inna niż oczekiwana.',
   },
   en: {
@@ -17,6 +18,7 @@ const msg = {
     names: (cols: string) => `The columns should be named: ${cols}.`,
     rows: (want: number, got: number) => `Expected ${want} rows, but your query returns ${got}.`,
     content: 'The row count matches, but the contents differ from what was expected.',
+    duplicates: 'The result has duplicate rows. Without them it would be correct. Try SELECT DISTINCT.',
     order: 'The data matches, but the row order differs from what was expected.',
   },
 };
@@ -76,6 +78,10 @@ export function checkResult(
     if (want.some((c, i) => c !== got[i])) {
       return { correct: false, reason: m.names(expected.columns.join(', ')) };
     }
+  }
+  if (player.rows.length > expected.rows.length) {
+    const unique = [...new Map(player.rows.map((r) => [rowKey(r), r])).values()];
+    if (sameMultiset(unique, expected.rows)) return { correct: false, reason: m.duplicates };
   }
   if (player.rows.length !== expected.rows.length) {
     return { correct: false, reason: m.rows(expected.rows.length, player.rows.length) };

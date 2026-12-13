@@ -79,7 +79,7 @@ describe('sprawdzanie wyników', () => {
   it('zapytanie gracza nie psuje bazy', () => {
     db.run('DELETE FROM cocktails');
     const res = db.run('SELECT COUNT(*) FROM cocktails');
-    expect(res.ok && res.result.rows[0][0]).toBe(19);
+    expect(res.ok && res.result.rows[0][0]).toBe(20);
   });
 });
 
@@ -120,5 +120,25 @@ describe('typowe błędy', () => {
     const res = db.run(sql);
     if (!res.ok) throw new Error(res.error);
     expect(tr(findMistake(sql, res.result, level.mistakes, (q) => db.run(q), level.check) ?? '', 'pl')).toMatch(/godzinę/);
+  });
+});
+
+describe('dane', () => {
+  it('Strawberry Mojito i Mai Tai zawierają rum w obu językach', () => {
+    for (const seed of [seeds.pl, seeds.en]) {
+      const r = new GameDatabase(SQL, seed).run(levels.find((l) => l.id === 'rum-lover')!.solution);
+      if (!r.ok) throw new Error(r.error);
+      const names = r.result.rows.map((row) => row[0]);
+      expect(names).toEqual(expect.arrayContaining(['Strawberry Mojito', 'Mai Tai']));
+      expect(names).toHaveLength(6);
+    }
+  });
+
+  it('brak DISTINCT daje podpowiedź o duplikatach', () => {
+    const a = db.run("SELECT c.name FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id WHERE i.name LIKE '%rum%'");
+    const b = db.run("SELECT DISTINCT c.name FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id WHERE i.name LIKE '%rum%'");
+    if (!a.ok || !b.ok) throw new Error('query failed');
+    const v = checkResult(a.result, b.result);
+    expect(!v.correct && v.reason).toMatch(/DISTINCT/);
   });
 });

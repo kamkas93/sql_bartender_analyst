@@ -38,6 +38,7 @@ ingredients = [
  ("Angostura","dodatek","kropla",0.05,44,500),
  ("Cukier trzcinowy","dodatek","łyżeczka",0.15,0,200),
  ("Truskawki","dodatek","sztuka",0.80,0,60),
+ ("Syrop migdałowy","syrop","ml",0.06,0,700),
 ]
 # name, glass, method, price, is_alcoholic, recipe [(ingredient, amount)]
 cocktails = [
@@ -60,6 +61,7 @@ cocktails = [
  ("Virgin Colada","hurricane","blendowany",19,0,[("Mleczko kokosowe",50),("Sok ananasowy",120)]),
  ("Sunset Lemonade","highball","budowany",15,0,[("Sok z cytryny",30),("Sok pomarańczowy",80),("Syrop grenadina",10),("Woda gazowana",60)]),
  ("Strawberry Mojito","highball","budowany",30,1,[("Biały rum",50),("Sok z limonki",25),("Syrop cukrowy",15),("Mięta",8),("Truskawki",3),("Woda gazowana",60)]),
+ ("Mai Tai","old fashioned","wstrząsany",34,1,[("Biały rum",30),("Ciemny rum",30),("Triple sec",15),("Sok z limonki",25),("Syrop migdałowy",15)]),
 ]
 def q(s): return "'" + s.replace("'","''") + "'"
 
@@ -72,7 +74,7 @@ EN = {
     "Sok pomarańczowy": "Orange juice", "Syrop cukrowy": "Simple syrup", "Syrop grenadina": "Grenadine",
     "Woda gazowana": "Soda water", "Piwo imbirowe": "Ginger beer", "Mleczko kokosowe": "Coconut cream",
     "Espresso": "Espresso", "Mięta": "Mint", "Limonka": "Lime", "Angostura": "Angostura bitters",
-    "Cukier trzcinowy": "Cane sugar", "Truskawki": "Strawberries",
+    "Cukier trzcinowy": "Cane sugar", "Truskawki": "Strawberries", "Syrop migdałowy": "Orgeat syrup",
     # kategorie / categories
     "alkohol": "spirit", "likier": "liqueur", "wino": "wine", "sok": "juice", "syrop": "syrup", "napój": "mixer",
     "dodatek": "garnish", "inne": "other",
@@ -198,10 +200,14 @@ def generate(lang):
                 items.append(f"INSERT INTO order_items VALUES ({oid}, {c}, {random.choice([1,1,1,2,2,3])});")
     # Strawberry Mojito (dodany później) trafia do kilku zamówień osobnym generatorem,
     # żeby reszta danych pozostała bez zmian.
-    sm_id = len(cocktails)
+    sm_id = cocktails.index(next(c for c in cocktails if c[0] == "Strawberry Mojito")) + 1
     extra = random.Random(2026)
     for order_id in sorted(extra.sample(range(1, oid + 1), 6)):
         items.append(f"INSERT INTO order_items VALUES ({order_id}, {sm_id}, {extra.choice([1,1,2])});")
+    mt_id = cocktails.index(next(c for c in cocktails if c[0] == "Mai Tai")) + 1
+    extra = random.Random(1944)  # rok narodzin Mai Tai
+    for order_id in sorted(extra.sample(range(1, oid + 1), 4)):
+        items.append(f"INSERT INTO order_items VALUES ({order_id}, {mt_id}, 1);")
     out.append("")
     out += items
     return "\n".join(out) + "\n"
