@@ -98,6 +98,13 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   }, [startSession]);
 
   const baseSchema = useMemo(() => db.schema(), [db]);
+  // Kolumny wyniku do pokazania pod poleceniem (zadania sprawdzające stan tabel ich nie mają).
+  const columnLabels = useMemo(() => {
+    if (level.stateQuery) return [];
+    if (level.columns) return level.columns.map((c) => tr(c, lang));
+    const r = db.run(tr(level.solution, lang), setupSql);
+    return r.ok ? r.result.columns : [];
+  }, [db, level, lang, setupSql]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const schema = useMemo(() => sessionRef.current?.schema() ?? baseSchema, [baseSchema, tick]);
   const schemaInfo = useMemo<SchemaInfo>(
@@ -173,6 +180,9 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
         return;
       }
       let v = checkResult(res.result, expected.result, level.check, lang);
+      if (!v.correct && res.result.columns.length !== expected.result.columns.length && res.result.rows.length > 0) {
+        v = { correct: false, reason: t.wrongColumns(columnLabels.join(', '), res.result.columns.length) };
+      }
       if (!v.correct) {
         const hint = findMistake(query, res.result, level.mistakes, (q) => db.run(q, setupSql), level.check, lang);
         if (hint) {
@@ -188,7 +198,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [db, level, progress, solvedSet, schemaInfo, lang, setupSql],
+    [db, level, progress, solvedSet, schemaInfo, lang, setupSql, columnLabels],
   );
 
   /** Sprawdza stan tabel roboczych (zadania z `stateQuery`). */
@@ -342,7 +352,17 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
                 <p>{tr(level.story, lang)}</p>
               </div>
             </div>
-            <p className="task">🎯 {tr(level.task, lang)}</p>
+            <p className="task">
+              🎯 {tr(level.task, lang)}
+              {columnLabels.length > 0 && (
+                <span className="columns">
+                  {t.columns}{' '}
+                  {columnLabels.map((c, i) => (
+                    <code key={i}>{c}</code>
+                  ))}
+                </span>
+              )}
+            </p>
             <div className="hints">
               {level.hints.slice(0, hintsShown).map((h, i) => (
                 <pre key={i} className="hint">

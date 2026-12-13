@@ -211,6 +211,7 @@ export const levels: Level[] = [
       pl: 'Pokaż w jednym wierszu: liczbę koktajli, średnią cenę, najniższą cenę i najwyższą cenę (w tej kolejności).',
       en: 'Show in a single row: the number of cocktails, the average price, the lowest price and the highest price (in that order).',
     },
+    columns: [{ pl: 'liczba koktajli', en: 'cocktail count' }, { pl: 'średnia cena', en: 'average price' }, { pl: 'najniższa cena', en: 'lowest price' }, { pl: 'najwyższa cena', en: 'highest price' }],
     hints: [
       {
         pl: 'Funkcje agregujące liczą jedną wartość z wielu wierszy: COUNT, AVG, MIN, MAX.',
@@ -260,6 +261,7 @@ export const levels: Level[] = [
       pl: 'Pokaż imię gościa (guest_name) i liczbę jego zamówień, tylko dla gości z co najmniej 3 zamówieniami, od największej liczby.',
       en: 'Show the guest name (guest_name) and their number of orders, only for guests with at least 3 orders, highest first.',
     },
+    columns: ['guest_name', { pl: 'liczba zamówień', en: 'number of orders' }],
     hints: [
       {
         pl: 'GROUP BY guest_name robi jedną grupę na każdego gościa, a COUNT(*) liczy wiersze w grupie.',
@@ -458,6 +460,7 @@ WHERE i.name LIKE '%rum%';`,
       pl: 'Dla każdego koktajlu sprzedanego 12.12.2026 pokaż jego nazwę i łączną liczbę sztuk (suma quantity), od największej sprzedaży.',
       en: 'For each cocktail sold on 2026-12-12, show its name and the total number sold (sum of quantity), highest first.',
     },
+    columns: ['name', { pl: 'suma quantity', en: 'sum of quantity' }],
     hints: [
       {
         pl: 'Zamówienia są w orders (data w ordered_at), a pozycje zamówień w order_items (cocktail_id, quantity).',
@@ -533,6 +536,7 @@ GROUP BY c.name ORDER BY sold DESC;`,
       pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników (suma amount × price_per_unit) i marżę (price minus koszt), posortowane od największej marży.',
       en: 'For each cocktail show the name, the ingredient cost (sum of amount × price_per_unit) and the margin (price minus cost), sorted from the highest margin.',
     },
+    columns: ['name', { pl: 'koszt', en: 'cost' }, { pl: 'marża', en: 'margin' }],
     hints: [
       {
         pl: 'Koszt jednego składnika w koktajlu to r.amount * i.price_per_unit. Koszt całego koktajlu to SUM tych iloczynów.',

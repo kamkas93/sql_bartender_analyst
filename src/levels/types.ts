@@ -42,6 +42,11 @@ export interface Level {
   story: Text;
   /** Konkretne polecenie dla gracza: co ma zwrócić zapytanie. */
   task: Text;
+  /**
+   * Nazwy kolumn wyniku pokazywane pod poleceniem („Kolumny wyniku: …”).
+   * Domyślnie brane z wyniku `solution`; podaj własne, gdy tam są np. COUNT(*) albo aliasy.
+   */
+  columns?: Text[];
   /** Podpowiedzi odkrywane po kolei. */
   hints: Text[];
   /**

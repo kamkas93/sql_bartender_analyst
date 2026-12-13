@@ -125,6 +125,7 @@ Dopisz obiekt na końcu tablicy w `src/levels/levels.ts`:
   speaker: { pl: 'Filip, stolik 5', en: 'Filip, table 5' },
   story: { pl: 'Uwielbiam gin! Co macie z ginem?', en: 'I love gin! What do you have with gin?' },
   task: { pl: 'Pokaż nazwy koktajli zawierających gin.', en: 'Show the names of cocktails that contain gin.' },
+  columns: ['name'],              // opcjonalnie: kolumny wyniku pod poleceniem (domyślnie z wyniku solution)
   hints: [
     { pl: 'Podpowiedź 1', en: 'Hint 1' },
     'SELECT ...',                  // zwykły string = ten sam tekst w obu językach (np. SQL)
