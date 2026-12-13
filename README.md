@@ -80,9 +80,9 @@ Paczka 1 (łatwe–średnie) ma 10 zadań, po dwa na każdy poziom trudności:
 |---|---|---|
 | ★ | Pierwszy gość, Kierowca | SELECT, WHERE |
 | ★★ | Ograniczony budżet, Fanka Mojito | ORDER BY, LIKE z % |
-| ★★★ | Karta w liczbach, Stali bywalcy | COUNT/AVG/MIN/MAX, GROUP BY, HAVING |
-| ★★★★ | Robot zapomniał przepisu, Pirat przy barze | JOIN trzech tabel, JOIN + LIKE |
-| ★★★★★ | Raport dla managera, Na czym zarabiamy? | JOIN + GROUP BY + daty, obliczenia i marże |
+| ★★★ | Karta w liczbach, Braki w szkle | COUNT/AVG/MIN/MAX, GROUP BY + COUNT(*) + ORDER BY DESC |
+| ★★★★ | Stali bywalcy, Robot zapomniał przepisu | GROUP BY + HAVING, JOIN trzech tabel |
+| ★★★★★ | Pirat przy barze, Raport dla managera | JOIN + LIKE + DISTINCT, JOIN + GROUP BY + daty |
 
 Paczka 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowie:
 
@@ -91,7 +91,7 @@ Paczka 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowi
 | ★ | Coś kwaśnego, Awaria! Sprawdź przepis | IN (lista wartości) + JOIN + DISTINCT, JOIN trzech tabel |
 | ★★ | Do shakera!, Ups, ręka się omsknęła | INSERT … VALUES, UPDATE i DELETE z WHERE |
 | ★★★ | Wstrząśnięte czy zmieszane?, Przelej do kieliszka | INSERT … SELECT, DELETE |
-| ★★★★ | Robot wraca | JOIN czterech tabel |
+| ★★★★ | Robot wraca, Na czym zarabiamy? | JOIN czterech tabel, obliczenia i marże |
 
 ### Seria „Awaria robota” (zadania 12–17)
 
