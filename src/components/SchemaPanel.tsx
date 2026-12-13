@@ -11,7 +11,24 @@ export function SchemaPanel({ db, lang, onPeek }: { db: GameDatabase; lang: Lang
       {schema.map((tbl) => (
         <details key={tbl.table}>
           <summary>
-            <code>{tbl.table}</code>
+            <span className="table-name">
+              <span className="chevron" aria-hidden>
+                ▸
+              </span>
+              <code>{tbl.table}</code>
+              <span className="tooltip" role="tooltip">
+                <span className="tooltip-title">
+                  {tbl.table} · {t.rows(tbl.rowCount)}
+                </span>
+                {tbl.columns.map((c) => (
+                  <span key={c.name} className="tooltip-row">
+                    <code>{c.name}</code>
+                    <span className="muted">{c.type}</span>
+                  </span>
+                ))}
+                <span className="tooltip-foot muted">{t.clickToExpand}</span>
+              </span>
+            </span>
             <button
               className="link"
               title={t.peekTitle}
