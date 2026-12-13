@@ -150,3 +150,46 @@ button.done { background: var(--ok); color: #0f1f16; }
 .level-dot.locked { opacity: 0.45; cursor: not-allowed; font-size: 0.8rem; filter: none; }
 .dev-toggle { background: transparent; color: var(--muted); border: 1px dashed var(--border); font-size: 0.8rem; padding: 6px 10px; }
 .dev-toggle.on { color: #7fe0a8; border-color: #4caf7d; background: #1e3328; }
+
+/* ── Nagłówek: tytuł, numerki zadań, pasek narzędzi ── */
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.toolbar .lang-switch, .toolbar .confirm, .levels > .secondary { margin-left: 0; }
+
+/* ── Telefon ── */
+@media (max-width: 700px) {
+  .app { padding: 10px; }
+  header { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  h1 { font-size: 1.25rem; }
+  .toolbar { order: 2; }
+  .toolbar button.secondary, .dev-toggle { padding: 6px 10px; font-size: 0.85rem; }
+  .levels {
+    order: 3; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px;
+  }
+  .levels::-webkit-scrollbar { display: none; }
+  .pack { flex: none; gap: 4px; padding: 3px 6px 3px 8px; }
+  .pack-label { white-space: nowrap; font-size: 0.68rem; }
+  .level-dot { width: 32px; height: 32px; font-size: 0.85rem; }
+
+  /* Kolejność: zadanie → edytor i wynik → zaplecze */
+  main { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+  aside { display: contents; }
+  .breakdown-banner { order: 0; }
+  .panel.story { order: 1; }
+  .workspace { order: 2; gap: 12px; }
+  aside > .panel:not(.story) { order: 3; }
+  .panel { padding: 12px; }
+  .actions { flex-wrap: wrap; }
+  .actions button { flex: 1 1 auto; }
+  .bubble { padding: 8px 10px; }
+  .avatar { font-size: 1.6rem; }
+  .breakdown-banner { font-size: 0.8rem; letter-spacing: 1px; padding: 6px 8px; }
+  .workbench-head .actions { width: 100%; flex-wrap: nowrap; }
+  .workbench-head .actions button { padding: 6px 8px; font-size: 0.85rem; }
+  .workbench-grid { gap: 6px; }
+  .station { min-height: 0; padding: 6px 10px; }
+  .station .muted.small { margin: 0; }
+}
+
+/* Na ekranach dotykowych nie ma najechania, więc dymek z kolumnami się nie pokazuje (kolumny widać po rozwinięciu). */
+@media (hover: none) { .tooltip { display: none !important; } }

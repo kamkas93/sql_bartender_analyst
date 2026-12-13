@@ -37,8 +37,8 @@ export const levels: Level[] = [
     ],
     solution: 'SELECT name, price FROM cocktails;',
     starterSql: {
-      pl: '-- Napisz zapytanie i wciśnij Ctrl+Enter\nSELECT ',
-      en: '-- Write a query and press Ctrl+Enter\nSELECT ',
+      pl: '-- Napisz zapytanie i podaj drinka\nSELECT ',
+      en: '-- Write a query and serve the drink\nSELECT ',
     },
     mistakes: [
       {

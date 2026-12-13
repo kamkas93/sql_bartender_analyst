@@ -52,7 +52,7 @@ export const breakdownLevels: Level[] = [
     solution: GIMLET_IN_SHAKER,
     stateQuery: SHAKER_STATE,
     diffTable: 'shaker',
-    starterSql: { pl: '-- Shaker czeka. Ctrl+Enter wykonuje polecenie.\nINSERT INTO shaker VALUES ', en: '-- The shaker is waiting. Ctrl+Enter runs the command.\nINSERT INTO shaker VALUES ' },
+    starterSql: { pl: '-- Shaker czeka na składniki\nINSERT INTO shaker VALUES ', en: '-- The shaker is waiting\nINSERT INTO shaker VALUES ' },
     mistakes: [
       {
         query: 'INSERT INTO shaker VALUES (1, 50), (13, 25), (18, 20), (24, 8), (20, 80);',
