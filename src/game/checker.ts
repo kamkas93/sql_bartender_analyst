@@ -32,6 +32,36 @@ export interface CheckOptions {
   orderBy?: number[];
   /** Czy nazwy kolumn muszą się zgadzać (np. wymagany alias). Domyślnie nie. */
   checkColumnNames?: boolean;
+  /**
+   * Czy kolumny mogą być w dowolnej kolejności (np. COUNT(*), glass zamiast glass, COUNT(*)).
+   * Domyślnie nie. Indeksy w `orderBy` dotyczą kolumn rozwiązania.
+   */
+  anyColumnOrder?: boolean;
+}
+
+/** Wszystkie permutacje liczb 0..n-1 (kolumn jest mało, więc to tanie). */
+function permutations(n: number): number[][] {
+  if (n <= 1) return [[...Array(n).keys()]];
+  const out: number[][] = [];
+  for (const rest of permutations(n - 1)) {
+    for (let i = 0; i <= rest.length; i++) out.push([...rest.slice(0, i), n - 1, ...rest.slice(i)]);
+  }
+  return out;
+}
+
+/**
+ * Jeśli wolno zmieniać kolejność kolumn, ustawia kolumny gracza tak, żeby pasowały do rozwiązania.
+ * Gdy żadne ustawienie nie pasuje, zwraca wynik gracza bez zmian.
+ */
+function alignColumns(player: QueryResult, expected: QueryResult): QueryResult {
+  const n = player.columns.length;
+  if (n !== expected.columns.length || n > 6) return player;
+  for (const perm of permutations(n)) {
+    if (perm.every((p, i) => p === i)) continue;
+    const rows = player.rows.map((r) => perm.map((p) => r[p]));
+    if (sameMultiset(rows, expected.rows)) return { columns: perm.map((p) => player.columns[p]), rows };
+  }
+  return player;
 }
 
 export type CheckVerdict = { correct: true } | { correct: false; reason: string; mistake?: boolean };
@@ -66,6 +96,7 @@ export function checkResult(
   lang: Lang = 'pl',
 ): CheckVerdict {
   const m = msg[lang];
+  if (opts.anyColumnOrder && !sameMultiset(player.rows, expected.rows)) player = alignColumns(player, expected);
   if (player.rows.length === 0 && expected.rows.length > 0) {
     return { correct: false, reason: m.noRows };
   }

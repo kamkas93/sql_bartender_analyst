@@ -142,7 +142,8 @@ Rozwiązanie musi działać na obu bazach, więc porównuj w nim nazwy koktajli 
 i kolejność wierszy nie mają znaczenia. Opcje w polu `check`:
 
 - `orderBy: [1]`: wiersze muszą być posortowane wg kolumny o indeksie 1 (liczone od 0); remisy mogą być w dowolnej kolejności,
-- `checkColumnNames: true`: nazwy kolumn muszą się zgadzać (np. gdy zadanie wymaga aliasu).
+- `checkColumnNames: true`: nazwy kolumn muszą się zgadzać (np. gdy zadanie wymaga aliasu),
+- `anyColumnOrder: true`: kolumny mogą być w dowolnej kolejności (np. `COUNT(*), glass` zamiast `glass, COUNT(*)`); indeksy w `orderBy` dotyczą kolumn z `solution`. Włączone w „Braki w szkle”.
 
 ### Typowe błędy z podpowiedziami
 
