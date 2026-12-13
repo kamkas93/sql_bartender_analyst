@@ -45,6 +45,8 @@ src/
 
 W grze „dziś” to 13 grudnia 2026, a zamówienia są z 11, 12 i 13 grudnia.
 
+Kolumny tekstowe mają `COLLATE NOCASE`, więc `WHERE name = 'mojito'` znajdzie „Mojito”. Uwaga: SQLite ignoruje wielkość liter tylko dla liter łacińskich bez ogonków (A–Z).
+
 ## Jak dodać własne zadanie
 
 Dopisz obiekt na końcu tablicy w `src/levels/levels.ts`:

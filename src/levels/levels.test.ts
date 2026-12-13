@@ -57,3 +57,10 @@ describe('sprawdzanie wyników', () => {
     expect(res.ok && res.result.rows[0][0]).toBe(18);
   });
 });
+
+describe('porównywanie tekstu', () => {
+  it('ignoruje wielkość liter w WHERE', () => {
+    const res = db.run("SELECT COUNT(*) FROM cocktails WHERE name = 'mojito'");
+    expect(res.ok && res.result.rows[0][0]).toBe(1);
+  });
+});
