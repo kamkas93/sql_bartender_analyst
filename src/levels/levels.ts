@@ -363,7 +363,7 @@ JOIN ingredients i ON i.id = r.ingredient_id;`,
     difficulty: 4,
     title: { pl: 'Pirat przy barze', en: 'A pirate at the bar' },
     character: 'guest',
-    speaker: { pl: 'Darek, stolik 9', en: 'Darek, table 9' },
+    speaker: { pl: 'Jacek, stolik 9', en: 'Jacek, table 9' },
     story: {
       pl: 'Arrr! Piję tylko to, w czym jest rum. Obojętnie jaki: biały czy ciemny. Co macie i za ile?',
       en: 'Arrr! I only drink things with rum in them. Any rum, white or dark. What have you got and for how much?',
@@ -399,8 +399,8 @@ JOIN recipes r ON r.cocktail_id = c.id
 JOIN ingredients i ON i.id = r.ingredient_id
 WHERE i.name LIKE '%rum%';`,
         message: {
-          pl: 'Darek dostał dwa Mai Tai! Mai Tai ma biały i ciemny rum, więc JOIN zwrócił go dwa razy, raz dla każdego rumu. Dodaj DISTINCT po SELECT.',
-          en: 'Darek got two Mai Tais! The Mai Tai has both white and dark rum, so the JOIN returned it twice, once per rum. Add DISTINCT after SELECT.',
+          pl: 'Jacek dostał dwa Mai Tai! Mai Tai ma biały i ciemny rum, więc JOIN zwrócił go dwa razy, raz dla każdego rumu. Dodaj DISTINCT po SELECT.',
+          en: 'Jacek got two Mai Tais! The Mai Tai has both white and dark rum, so the JOIN returned it twice, once per rum. Add DISTINCT after SELECT.',
         },
       },
       {
@@ -428,8 +428,8 @@ WHERE i.name LIKE '%rum%';`,
       },
     ],
     successMessage: {
-      pl: 'Darek zamawia Mai Tai z dwoma rumami i śpiewa szanty. Robot dołącza basem. 🏴‍☠️',
-      en: 'Darek orders a double-rum Mai Tai and sings sea shanties. The robot joins in on bass. 🏴‍☠️',
+      pl: 'Jacek zamawia Mai Tai z dwoma rumami i śpiewa szanty. Robot dołącza basem. 🏴‍☠️',
+      en: 'Jacek orders a double-rum Mai Tai and sings sea shanties. The robot joins in on bass. 🏴‍☠️',
     },
   },
   {
