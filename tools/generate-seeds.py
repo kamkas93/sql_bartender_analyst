@@ -62,6 +62,7 @@ cocktails = [
  ("Sunset Lemonade","highball","budowany",15,0,[("Sok z cytryny",30),("Sok pomarańczowy",80),("Syrop grenadina",10),("Woda gazowana",60),("Limonka",1)]),
  ("Strawberry Mojito","highball","budowany",30,1,[("Biały rum",50),("Sok z limonki",25),("Syrop cukrowy",15),("Mięta",8),("Truskawki",3),("Woda gazowana",60)]),
  ("Mai Tai","old fashioned","wstrząsany",34,1,[("Biały rum",30),("Ciemny rum",30),("Triple sec",15),("Sok z limonki",25),("Syrop migdałowy",15)]),
+ ("Gimlet","coupe","wstrząsany",28,1,[("Gin",60),("Sok z limonki",20),("Syrop cukrowy",15)]),
 ]
 def q(s): return "'" + s.replace("'","''") + "'"
 

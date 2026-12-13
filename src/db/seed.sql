@@ -89,6 +89,7 @@ INSERT INTO cocktails VALUES (17, 'Virgin Colada', 'hurricane', 'blendowany', 19
 INSERT INTO cocktails VALUES (18, 'Sunset Lemonade', 'highball', 'budowany', 15, 0);
 INSERT INTO cocktails VALUES (19, 'Strawberry Mojito', 'highball', 'budowany', 30, 1);
 INSERT INTO cocktails VALUES (20, 'Mai Tai', 'old fashioned', 'wstrząsany', 34, 1);
+INSERT INTO cocktails VALUES (21, 'Gimlet', 'coupe', 'wstrząsany', 28, 1);
 
 INSERT INTO recipes VALUES (1, 1, 50);
 INSERT INTO recipes VALUES (1, 13, 25);
@@ -162,6 +163,9 @@ INSERT INTO recipes VALUES (20, 2, 30);
 INSERT INTO recipes VALUES (20, 6, 15);
 INSERT INTO recipes VALUES (20, 13, 25);
 INSERT INTO recipes VALUES (20, 29, 15);
+INSERT INTO recipes VALUES (21, 4, 60);
+INSERT INTO recipes VALUES (21, 13, 20);
+INSERT INTO recipes VALUES (21, 18, 15);
 
 INSERT INTO orders VALUES (1, '2026-12-11 17:12', 7, 'Bartek');
 INSERT INTO orders VALUES (2, '2026-12-11 17:44', 9, 'Wiktor');

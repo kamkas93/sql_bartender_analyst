@@ -100,7 +100,7 @@ describe('sprawdzanie wyników', () => {
   it('zapytanie gracza nie psuje bazy', () => {
     db.run('DELETE FROM cocktails');
     const res = db.run('SELECT COUNT(*) FROM cocktails');
-    expect(res.ok && res.result.rows[0][0]).toBe(20);
+    expect(res.ok && res.result.rows[0][0]).toBe(21);
   });
 });
 
@@ -172,8 +172,8 @@ describe('awaria robota', () => {
     const { contentsQuery, describeDiff } = await import('../game/workbench');
     const level = levels.find((l) => l.id === 'breakdown-shaker')!;
     const session = db.session(tr(level.setup!, 'pl'));
-    session.run('INSERT INTO shaker VALUES (1, 30);');
-    session.run('INSERT INTO shaker VALUES (1, 30), (13, 25);');
+    session.run('INSERT INTO shaker VALUES (4, 30);');
+    session.run('INSERT INTO shaker VALUES (4, 30), (13, 20);');
     const got = session.run(contentsQuery('shaker'));
     const want = db.stateAfter(tr(level.setup!, 'pl'), tr(level.solution, 'pl'), contentsQuery('shaker'));
     if (!got.ok || !want.ok) throw new Error('query failed');

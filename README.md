@@ -81,7 +81,7 @@ Paczka 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowi
 
 ### Seria „Awaria robota” (zadania 12–16)
 
-Robot RX-8 ma awarię, a gracz ręcznie robi Daiquiri dla krytyka Pana Zenona, zmieniając dane
+Robot RX-8 ma awarię, a gracz ręcznie robi Gimleta dla krytyka Pana Zenona, zmieniając dane
 w tabelach roboczych `shaker`, `prep` i `glass` (`src/levels/breakdown.ts`, `src/game/workbench.ts`).
 Stan tych tabel zostaje między poleceniami, a „🚰 Wylej do zlewu” (`DELETE FROM shaker;`) i „↺ Od nowa” go czyszczą.
 
