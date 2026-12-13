@@ -1,0 +1,76 @@
+import type { CheckOptions } from '../game/checker';
+import type { Text } from '../i18n';
+
+export type Character = 'guest' | 'manager' | 'robot';
+
+/**
+ * Typowy błąd gracza i podpowiedź, która go wyjaśnia.
+ * Błąd rozpoznajemy na dwa sposoby (wystarczy jeden):
+ * - `query`: przykładowe błędne zapytanie; jeśli wynik gracza jest taki sam jak jego wynik, pokazujemy `message`,
+ * - `pattern`: wyrażenie regularne sprawdzane na tekście zapytania gracza (dodaj flagę i, np. /price\s*</i).
+ */
+export interface Mistake {
+  query?: Text;
+  pattern?: RegExp;
+  message: Text;
+}
+
+/**
+ * Pola typu Text podajesz jako { pl: '…', en: '…' }.
+ * Zwykły string oznacza ten sam tekst w obu językach (przydatne np. dla SQL).
+ */
+export interface Level {
+  id: string;
+  title: Text;
+  /**
+   * Poziom trudności 1–5. Paczka 1: 1 = pierwszy SELECT, 2 = WHERE/ORDER BY/LIKE,
+   * 3 = funkcje agregujące i GROUP BY, 4 = JOIN, 5 = JOIN + GROUP BY + obliczenia.
+   */
+  difficulty: 1 | 2 | 3 | 4 | 5;
+  /**
+   * Paczka zadań: 1 = łatwe–średnie, 2 = średnie–trudne, 3 = bardzo trudne.
+   * W każdej pełnej paczce jest po dwa zadania na każdy poziom trudności (liczony w obrębie paczki).
+   */
+  pack: 1 | 2 | 3;
+  /** Kto zleca zadanie: gość, manager albo sam robot. */
+  character: Character;
+  /** Własna ikonka postaci (emoji). Domyślnie zależy od `character`. */
+  avatar?: string;
+  /** Imię postaci wyświetlane w dymku. */
+  speaker: Text;
+  /** Wypowiedź postaci (fabuła). */
+  story: Text;
+  /** Konkretne polecenie dla gracza: co ma zwrócić zapytanie. */
+  task: Text;
+  /** Podpowiedzi odkrywane po kolei. */
+  hints: Text[];
+  /**
+   * Zapytanie wzorcowe: wynik gracza porównujemy z jego wynikiem.
+   * Jeśli porównuje nazwy składników (różne w PL i EN), podaj { pl, en }.
+   */
+  solution: Text;
+  check?: CheckOptions;
+  /** Typowe błędy z podpowiedziami w klimacie gry, pokazywane zamiast ogólnego komunikatu. */
+  mistakes?: Mistake[];
+  /** Tekst startowy w edytorze. */
+  starterSql?: Text;
+  /** Komunikat po zaliczeniu. */
+  successMessage: Text;
+
+  // ── Zadania, w których gracz zmienia dane (INSERT/UPDATE/DELETE) ──
+  /**
+   * SQL wykonywany przy starcie zadania (np. tworzy tabele robocze i wypełnia shaker).
+   * Jeśli jest ustawiony, stan bazy zostaje między poleceniami gracza aż do „Od nowa”.
+   */
+  setup?: Text;
+  /**
+   * Zapytanie odczytujące stan po zmianach. Jeśli jest ustawione, zadanie sprawdza STAN bazy:
+   * porównujemy wynik stateQuery u gracza z wynikiem po wykonaniu `solution` na świeżej bazie.
+   * Wtedy `query` w `mistakes` to błędne polecenia zmieniające dane.
+   */
+  stateQuery?: string;
+  /** Tabela (shaker/glass), dla której robot wypisze różnice składnik po składniku. */
+  diffTable?: 'shaker' | 'glass';
+  /** Wydarzenie specjalne, np. seria „Awaria robota”, ze swoim wyglądem. */
+  event?: 'breakdown';
+}

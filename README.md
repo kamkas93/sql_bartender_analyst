@@ -1,2 +1,179 @@
-# sql_bartender_analyst_the_game
-Educational browser game: play a robot bartender who mixes cocktails by writing SQL queries on recipes, prices and sales data. 🍸
+# 🍸 SQL Bartender Analyst
+
+Edukacyjna gra przeglądarkowa: sterujesz robotem-barmanem, pisząc zapytania SQL do bazy z koktajlami,
+składnikami, przepisami i sprzedażą. Goście zamawiają drinki, a managerka prosi o raporty.
+
+Cała baza (SQLite przez [sql.js](https://sql.js.org)) działa w przeglądarce, bez żadnego serwera.
+
+## Uruchomienie (VS Code + terminal)
+
+Potrzebujesz [Node.js](https://nodejs.org) w wersji 20 lub nowszej (`node -v`).
+
+```bash
+git clone https://github.com/kamkas93/sql_bartender_analyst_the_game.git
+cd sql_bartender_analyst_the_game
+npm install      # raz, instaluje zależności
+npm run dev      # uruchamia grę, otwórz adres z terminala (zwykle http://localhost:5173)
+```
+
+Inne polecenia:
+
+| Polecenie | Co robi |
+|-----------|---------|
+| `npm test` | sprawdza, czy rozwiązania wszystkich poziomów działają |
+| `npm run build` | buduje wersję produkcyjną do folderu `dist/` |
+| `npm run preview` | podgląd zbudowanej wersji |
+
+## Struktura projektu
+
+```
+src/
+  db/seed.sql        # schemat i dane startowe po polsku (koktajle, składniki, przepisy, zamówienia)
+  db/seed.en.sql     # to samo po angielsku (nazwy składników, kategorie, szkło, metody)
+  i18n.ts            # teksty interfejsu PL/EN i zapamiętany wybór języka
+  db/database.ts     # uruchamianie zapytań, każde na świeżej kopii bazy
+  levels/levels.ts   # lista zadań — tu dopisujesz nowe poziomy
+  game/checker.ts    # porównanie wyniku gracza z wynikiem zapytania wzorcowego
+  App.tsx            # interfejs gry
+```
+
+### Tabele
+
+- `cocktails`: koktajle w karcie (nazwa, szkło, metoda, cena, czy z alkoholem)
+- `ingredients`: składniki (kategoria, jednostka, koszt jednostki, % alkoholu, stan magazynu)
+- `recipes`: przepisy: który składnik i ile wchodzi do którego koktajlu
+- `orders`: zamówienia (data i godzina, stolik, gość)
+- `order_items`: pozycje zamówień (koktajl, liczba sztuk)
+
+W grze „dziś” to 13 grudnia 2026, a zamówienia są z 11, 12 i 13 grudnia.
+
+Kolumny tekstowe mają `COLLATE NOCASE`, więc `WHERE name = 'mojito'` znajdzie „Mojito”. Uwaga: SQLite ignoruje wielkość liter tylko dla liter łacińskich bez ogonków (A–Z).
+
+## Hosting (GitHub Pages)
+
+Każdy push do `main` buduje grę i publikuje ją na https://kamkas93.github.io/sql_bartender_analyst_the_game/
+(workflow `.github/workflows/deploy.yml`). Jednorazowo trzeba włączyć Pages:
+Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+
+## Odblokowywanie zadań i tryb DEV
+
+Kolejne zadanie otwiera się dopiero po rozwiązaniu poprzedniego (zablokowane mają 🔒).
+Tryb DEV odblokowuje wszystkie zadania i ma przełącznik „🛠 DEV” w nagłówku:
+
+- w `npm run dev` jest dostępny i domyślnie włączony,
+- w zbudowanej wersji (np. na hostingu) jest ukryty; pokazuje się tylko po dopisaniu `?dev=1` do adresu.
+
+## Wersja językowa (PL / EN)
+
+Przełącznik PL/EN jest w prawym górnym rogu, a wybór zapisuje się w przeglądarce.
+Każdy język ma własną wersję bazy: po angielsku składniki to np. „White rum” zamiast „Biały rum”.
+Nazwy koktajli, liczby i daty są takie same w obu wersjach.
+
+Obie bazy generuje skrypt `tools/generate-seeds.py`. Żeby zmienić dane, edytuj skrypt i uruchom
+`python3 tools/generate-seeds.py`, dzięki czemu oba pliki zostaną zgodne.
+
+## Zadania i trudność
+
+Paczka 1 (łatwe–średnie) ma 10 zadań, po dwa na każdy poziom trudności:
+
+| Trudność | Zadania | Czego uczą |
+|---|---|---|
+| ★ | Pierwszy gość, Kierowca | SELECT, WHERE |
+| ★★ | Ograniczony budżet, Fanka Mojito | ORDER BY, LIKE z % |
+| ★★★ | Karta w liczbach, Stali bywalcy | COUNT/AVG/MIN/MAX, GROUP BY, HAVING |
+| ★★★★ | Robot zapomniał przepisu, Pirat przy barze | JOIN trzech tabel, JOIN + LIKE |
+| ★★★★★ | Raport dla managera, Na czym zarabiamy? | JOIN + GROUP BY + daty, obliczenia i marże |
+
+Paczka 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowie:
+
+| Trudność | Zadania | Czego uczą |
+|---|---|---|
+| ★ | Coś kwaśnego | IN (lista wartości) + JOIN + DISTINCT |
+| ★★ | Awaria! Do shakera, Ups, ręka się omsknęła | INSERT … VALUES, UPDATE i DELETE z WHERE |
+| ★★★ | Wstrząśnięte czy zmieszane?, Przelej do kieliszka | INSERT … SELECT, DELETE |
+| ★★★★ | Robot wraca | JOIN czterech tabel |
+
+### Seria „Awaria robota” (zadania 12–16)
+
+Robot RX-8 ma awarię, a gracz ręcznie robi Gimleta dla krytyka Pana Zenona, zmieniając dane
+w tabelach roboczych `shaker`, `prep` i `glass` (`src/levels/breakdown.ts`, `src/game/workbench.ts`).
+Stan tych tabel zostaje między poleceniami, a „🚰 Wylej do zlewu” (`DELETE FROM shaker;`) i „↺ Od nowa” go czyszczą.
+
+Takie zadania mają dodatkowe pola:
+
+- `setup`: SQL wykonywany na starcie (tworzy tabele robocze, np. wypełnia shaker),
+- `stateQuery`: zapytanie odczytujące stan; gra porównuje stan gracza ze stanem po wykonaniu `solution`,
+- `diffTable`: `'shaker'` lub `'glass'`, wtedy robot wypisuje różnice składnik po składniku („za dużo: Biały rum…”),
+- `event: 'breakdown'`: czerwony baner awarii; w `mistakes` pole `query` to błędne polecenia zmieniające dane.
+
+Nowe zadanie oznacz polami `pack` i `difficulty`. Gdy `solution` porównuje nazwy składników
+(różne w PL i EN), podaj je jako `{ pl: '…', en: '…' }`; to samo dotyczy `query` w `mistakes`.
+
+## Jak dodać własne zadanie
+
+Dopisz obiekt na końcu tablicy w `src/levels/levels.ts`:
+
+```ts
+{
+  // Trudność 4/5
+  id: 'gin-lover',                 // unikalny identyfikator
+  difficulty: 4,                   // 1–5 w obrębie paczki, widoczne w grze jako gwiazdki
+  pack: 1,                         // 1 = łatwe–średnie, 2 = średnie–trudne, 3 = bardzo trudne
+  title: { pl: 'Fan ginu', en: 'Gin lover' },
+  character: 'guest',              // 'guest' | 'manager' | 'robot'
+  avatar: '🧔',                     // opcjonalnie: własna ikonka postaci
+  speaker: { pl: 'Filip, stolik 5', en: 'Filip, table 5' },
+  story: { pl: 'Uwielbiam gin! Co macie z ginem?', en: 'I love gin! What do you have with gin?' },
+  task: { pl: 'Pokaż nazwy koktajli zawierających gin.', en: 'Show the names of cocktails that contain gin.' },
+  hints: [
+    { pl: 'Podpowiedź 1', en: 'Hint 1' },
+    'SELECT ...',                  // zwykły string = ten sam tekst w obu językach (np. SQL)
+  ],
+  solution: `SELECT c.name FROM cocktails c
+JOIN recipes r ON r.cocktail_id = c.id
+JOIN ingredients i ON i.id = r.ingredient_id
+WHERE i.name = 'Gin';`,
+  successMessage: { pl: 'Filip dostaje Negroni i jest zachwycony.', en: 'Filip gets a Negroni and is delighted.' },
+}
+```
+
+Rozwiązanie musi działać na obu bazach, więc porównuj w nim nazwy koktajli (wspólne), a nie składników. Gra uruchamia zapytanie gracza i `solution`, a potem porównuje wyniki. Domyślnie nazwy kolumn
+i kolejność wierszy nie mają znaczenia. Opcje w polu `check`:
+
+- `orderBy: [1]`: wiersze muszą być posortowane wg kolumny o indeksie 1 (liczone od 0); remisy mogą być w dowolnej kolejności,
+- `checkColumnNames: true`: nazwy kolumn muszą się zgadzać (np. gdy zadanie wymaga aliasu).
+
+### Typowe błędy z podpowiedziami
+
+Pole `mistakes` pozwala zamienić ogólny komunikat („oczekiwano 5 wierszy”) na podpowiedź w klimacie gry:
+
+```ts
+mistakes: [
+  {
+    // błędne zapytanie: jeśli wynik gracza jest taki sam, pokazujemy message
+    query: `SELECT ... JOIN cocktails c ON c.id = i.id ...`,
+    message: { pl: 'Robot pomylił numery koktajli z numerami składników!', en: 'The robot mixed up cocktail and ingredient numbers!' },
+  },
+  {
+    // albo wzorzec szukany w tekście zapytania gracza
+    pattern: /ordered_at\s*=\s*'2026-12-12'/i,
+    message: { pl: 'Kolumna ordered_at zawiera też godzinę...', en: 'The ordered_at column also holds the time...' },
+  },
+],
+```
+
+Porównanie po wyniku (`query`) działa niezależnie od aliasów i formatowania gracza, więc zwykle jest lepsze niż `pattern`.
+
+### Ogólne podpowiedzi robota
+
+Niezależnie od zadania robot (`src/game/robotHelp.ts`):
+
+- tłumaczy błędy SQLite i podpowiada najbliższą nazwę („Nie znam kolumny „nmae”. Chodziło Ci o „name”?”),
+- wyłapuje podejrzane fragmenty: znak działania lub brak porównania w `ON`, kolumnę `*_at` (data z godziną) porównaną bez `date()`, `= NULL`,
+- ostrzega, gdy wynik ma więcej wierszy niż największa tabela (prawdopodobnie zły warunek JOIN).
+
+Podpowiedzi z `mistakes` w zadaniu mają pierwszeństwo przed tymi ogólnymi.
+
+Po dodaniu poziomu uruchom `npm test`: test sprawdza, że rozwiązanie działa, ostatnia podpowiedź jest poprawna, każdy błąd z `mistakes` jest faktycznie błędny i rozpoznawany, a wszystkie teksty mają wersję PL i EN.
+
+Postęp gracza zapisuje się w `localStorage` przeglądarki. Przycisk „🍸 Nowa zmiana” (po potwierdzeniu) czyści postęp, a numerki u góry pozwalają przejść do dowolnego zadania.
