@@ -14,6 +14,11 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 code, pre { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
+/* Bez ligatur: <= ma wyglądać jak <=, a nie jak ≤ (np. w czcionce Cascadia Code), żeby gracz wiedział, co wpisać. */
+*, .cm-editor .cm-content {
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'calt' 0;
+}
 .center { display: grid; place-items: center; height: 100vh; font-size: 1.3rem; }
 
 .app { max-width: 1400px; margin: 0 auto; padding: 16px; }
