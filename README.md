@@ -49,6 +49,14 @@ W grze „dziś” to 13 grudnia 2026, a zamówienia są z 11, 12 i 13 grudnia.
 
 Kolumny tekstowe mają `COLLATE NOCASE`, więc `WHERE name = 'mojito'` znajdzie „Mojito”. Uwaga: SQLite ignoruje wielkość liter tylko dla liter łacińskich bez ogonków (A–Z).
 
+## Odblokowywanie zadań i tryb DEV
+
+Kolejne zadanie otwiera się dopiero po rozwiązaniu poprzedniego (zablokowane mają 🔒).
+Tryb DEV odblokowuje wszystkie zadania i ma przełącznik „🛠 DEV” w nagłówku:
+
+- w `npm run dev` jest dostępny i domyślnie włączony,
+- w zbudowanej wersji (np. na hostingu) jest ukryty; pokazuje się tylko po dopisaniu `?dev=1` do adresu.
+
 ## Wersja językowa (PL / EN)
 
 Przełącznik PL/EN jest w prawym górnym rogu, a wybór zapisuje się w przeglądarce.

@@ -12,6 +12,7 @@ import { checkResult, findMistake, type CheckVerdict } from './game/checker';
 import { explainError, lintQuery, sanityCheck, type SchemaInfo } from './game/robotHelp';
 import { loadProgress, saveProgress, type Progress } from './game/progress';
 import { loadLang, saveLang, tr, ui, type Lang } from './i18n';
+import { devAvailable, loadDevMode, saveDevMode, isUnlocked } from './game/unlock';
 import { ResultTable } from './components/ResultTable';
 import { SchemaPanel } from './components/SchemaPanel';
 import { LanguageSwitch } from './components/LanguageSwitch';
@@ -49,7 +50,16 @@ export default function App() {
 function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l: Lang) => void }) {
   const t = ui[lang];
   const [progress, setProgress] = useState<Progress>(loadProgress);
-  const index = Math.min(progress.current, levels.length - 1);
+  const solvedSet = useMemo(() => new Set(progress.solved), [progress.solved]);
+  const [devMode, setDevModeState] = useState(loadDevMode);
+  const setDevMode = (on: boolean) => {
+    setDevModeState(on);
+    saveDevMode(on);
+  };
+  const unlocked = (i: number) => isUnlocked(levels, i, solvedSet, devMode);
+  // Zapisany numer zadania może wskazywać zablokowane zadanie (np. po wyłączeniu trybu DEV).
+  let index = Math.min(progress.current, levels.length - 1);
+  while (index > 0 && !unlocked(index)) index--;
   const level = levels[index];
   const starter = (i: number, l: Lang = lang) => tr(levels[i].starterSql ?? '', l);
   const [code, setCode] = useState(() => starter(index));
@@ -90,7 +100,6 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
     [schema],
   );
 
-  const solvedSet = useMemo(() => new Set(progress.solved), [progress.solved]);
   const allDone = levels.every((l) => solvedSet.has(l.id));
 
   const updateProgress = (p: Progress) => {
@@ -255,11 +264,12 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
                 l.pack !== pack ? null : (
                   <button
                     key={l.id}
-                    className={`level-dot ${i === index ? 'active' : ''} ${solvedSet.has(l.id) ? 'solved' : ''}`}
-                    onClick={() => goTo(i)}
-                    title={`${tr(l.title, lang)} (${'★'.repeat(l.difficulty)})`}
+                    className={`level-dot ${i === index ? 'active' : ''} ${solvedSet.has(l.id) ? 'solved' : ''} ${unlocked(i) ? '' : 'locked'}`}
+                    onClick={() => unlocked(i) && goTo(i)}
+                    disabled={!unlocked(i)}
+                    title={unlocked(i) ? `${tr(l.title, lang)} (${'★'.repeat(l.difficulty)})` : t.lockedTitle(i)}
                   >
-                    {solvedSet.has(l.id) ? '✓' : i + 1}
+                    {solvedSet.has(l.id) ? '✓' : unlocked(i) ? i + 1 : '🔒'}
                   </button>
                 ),
               )}
@@ -276,6 +286,16 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
           ) : (
             <button className="secondary" onClick={() => setConfirmReset(true)} title={t.newShiftTitle}>
               {t.newShift}
+            </button>
+          )}
+          {devAvailable() && (
+            <button
+              className={`dev-toggle ${devMode ? 'on' : ''}`}
+              onClick={() => setDevMode(!devMode)}
+              title={t.devTitle}
+              aria-pressed={devMode}
+            >
+              🛠 DEV {devMode ? 'ON' : 'OFF'}
             </button>
           )}
           <LanguageSwitch lang={lang} onChange={changeLang} label={t.language} />
