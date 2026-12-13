@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { sql, SQLite } from '@codemirror/lang-sql';
-import { keymap } from '@codemirror/view';
+import { EditorView, keymap } from '@codemirror/view';
 import { Prec } from '@codemirror/state';
 import type { SqlJsStatic } from 'sql.js';
 import { GameDatabase, type GameSession, type QueryOutcome } from './db/database';
@@ -47,8 +47,13 @@ export default function App() {
   return <Game db={db} lang={lang} setLang={setLang} />;
 }
 
+const media = (q: string) => typeof window !== 'undefined' && window.matchMedia?.(q).matches;
+
 function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l: Lang) => void }) {
   const t = ui[lang];
+  // Na telefonie: bez skrótu Ctrl+Enter w napisach i niższy edytor.
+  const touch = media('(pointer: coarse)');
+  const narrow = media('(max-width: 700px)');
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const solvedSet = useMemo(() => new Set(progress.solved), [progress.solved]);
   const [devMode, setDevModeState] = useState(loadDevMode);
@@ -237,6 +242,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   const extensions = useMemo(
     () => [
       sql({ dialect: SQLite, upperCaseKeywords: true }),
+      EditorView.lineWrapping,
       Prec.highest(
         keymap.of([
           {
@@ -251,6 +257,11 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
     ],
     [run, stateMode],
   );
+
+  // Na wąskim ekranie przewijamy pasek numerków tak, żeby bieżące zadanie było widoczne.
+  useEffect(() => {
+    document.querySelector('.level-dot.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [index]);
 
   return (
     <div className="app">
@@ -275,6 +286,8 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               )}
             </div>
           ))}
+        </nav>
+        <div className="toolbar">
           {confirmReset ? (
             <span className="confirm">
               {t.resetQuestion}
@@ -299,7 +312,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
             </button>
           )}
           <LanguageSwitch lang={lang} onChange={changeLang} label={t.language} />
-        </nav>
+        </div>
       </header>
 
       <main>
@@ -353,20 +366,20 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               onChange={setCode}
               extensions={extensions}
               theme="dark"
-              height="220px"
+              height={narrow ? '130px' : '220px'}
               basicSetup={{ autocompletion: true }}
             />
             <div className="actions">
               {stateMode ? (
                 <>
-                  <button onClick={() => run(code, false)}>{t.execute}</button>
+                  <button onClick={() => run(code, false)}>{touch ? t.executeTouch : t.execute}</button>
                   <button className="done" onClick={checkState}>
                     {t.checkState}
                   </button>
                 </>
               ) : (
                 <>
-                  <button onClick={() => run(code, true)}>{t.serve}</button>
+                  <button onClick={() => run(code, true)}>{touch ? t.serveTouch : t.serve}</button>
                   <button className="secondary" onClick={() => run(code, false)}>
                     {t.runOnly}
                   </button>
