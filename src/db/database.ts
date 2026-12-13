@@ -44,7 +44,7 @@ export class GameDatabase {
   }
 
   /** Lista tabel i kolumn do panelu "Zaplecze". */
-  schema(): { table: string; columns: { name: string; type: string }[] }[] {
+  schema(): { table: string; columns: { name: string; type: string }[]; rowCount: number }[] {
     const db = this.open();
     try {
       const tables = db.exec(
@@ -53,8 +53,10 @@ export class GameDatabase {
       if (!tables) return [];
       return tables.values.map(([name]) => {
         const info = db.exec(`PRAGMA table_info("${String(name)}")`)[0];
+        const count = db.exec(`SELECT COUNT(*) FROM "${String(name)}"`)[0].values[0][0];
         return {
           table: String(name),
+          rowCount: Number(count),
           columns: info.values.map((row) => ({ name: String(row[1]), type: String(row[2]) })),
         };
       });

@@ -7,6 +7,7 @@ import type { GameDatabase, QueryOutcome } from './db/database';
 import { loadGameDatabase } from './db/loadSql';
 import { levels } from './levels/levels';
 import { checkResult, findMistake, type CheckVerdict } from './game/checker';
+import { explainError, lintQuery, sanityCheck, type SchemaInfo } from './game/robotHelp';
 import { loadProgress, saveProgress, type Progress } from './game/progress';
 import { ResultTable } from './components/ResultTable';
 import { SchemaPanel } from './components/SchemaPanel';
@@ -35,6 +36,11 @@ function Game({ db }: { db: GameDatabase }) {
   const [verdict, setVerdict] = useState<CheckVerdict | null>(null);
   const [hintsShown, setHintsShown] = useState(0);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [notes, setNotes] = useState<string[]>([]);
+  const schemaInfo = useMemo<SchemaInfo>(
+    () => ({ tables: db.schema().map((t) => ({ name: t.table, columns: t.columns.map((c) => c.name), rowCount: t.rowCount })) }),
+    [db],
+  );
 
   const solvedSet = useMemo(() => new Set(progress.solved), [progress.solved]);
   const allDone = levels.every((l) => solvedSet.has(l.id));
@@ -49,6 +55,7 @@ function Game({ db }: { db: GameDatabase }) {
     setOutcome(null);
     setVerdict(null);
     setHintsShown(0);
+    setNotes([]);
   };
 
   const goTo = (i: number) => {
@@ -66,6 +73,8 @@ function Game({ db }: { db: GameDatabase }) {
     (query: string, grade: boolean) => {
       const res = db.run(query);
       setOutcome(res);
+      const robotNotes = [...lintQuery(query), ...(res.ok ? sanityCheck(query, res.result.rows.length, schemaInfo) : [])];
+      setNotes(robotNotes);
       if (!grade || !res.ok) {
         setVerdict(null);
         return;
@@ -78,7 +87,11 @@ function Game({ db }: { db: GameDatabase }) {
       let v = checkResult(res.result, expected.result, level.check);
       if (!v.correct) {
         const hint = findMistake(query, res.result, level.mistakes, (q) => db.run(q), level.check);
-        if (hint) v = { correct: false, reason: hint, mistake: true };
+        if (hint) {
+          v = { correct: false, reason: hint, mistake: true };
+          setNotes([]); // podpowiedź z zadania jest ważniejsza niż ogólne uwagi
+        } else if (robotNotes.length) { v = { ...v, reason: `${v.reason} Robot ma uwagi poniżej 👇` };
+        }
       }
       setVerdict(v);
       if (v.correct && !solvedSet.has(level.id)) {
@@ -86,7 +99,7 @@ function Game({ db }: { db: GameDatabase }) {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [db, level, progress, solvedSet],
+    [db, level, progress, solvedSet, schemaInfo],
   );
 
   const extensions = useMemo(
@@ -208,7 +221,19 @@ function Game({ db }: { db: GameDatabase }) {
           <div className="panel results">
             <h2>Wynik</h2>
             {!outcome && <p className="muted">Tu pojawi się wynik zapytania.</p>}
-            {outcome && !outcome.ok && <pre className="error">⚠️ {outcome.error}</pre>}
+            {notes.length > 0 && (
+              <div className="robot-notes">
+                {notes.map((n, i) => (
+                  <p key={i}>🤖 {n}</p>
+                ))}
+              </div>
+            )}
+            {outcome && !outcome.ok && (
+              <div className="error">
+                <p>🤖 BZZT! {explainError(outcome.error, schemaInfo)}</p>
+                <p className="muted small">Komunikat SQLite: {outcome.error}</p>
+              </div>
+            )}
             {outcome && outcome.ok && <ResultTable result={outcome.result} />}
           </div>
         </section>

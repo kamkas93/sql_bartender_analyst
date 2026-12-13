@@ -1,0 +1,69 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import initSqlJs from 'sql.js';
+import { GameDatabase } from '../db/database';
+import { closest, explainError, lintQuery, sanityCheck, type SchemaInfo } from './robotHelp';
+
+let db: GameDatabase;
+let schema: SchemaInfo;
+beforeAll(async () => {
+  db = new GameDatabase(await initSqlJs());
+  schema = { tables: db.schema().map((t) => ({ name: t.table, columns: t.columns.map((c) => c.name), rowCount: t.rowCount })) };
+});
+
+const errorOf = (sql: string) => {
+  const r = db.run(sql);
+  if (r.ok) throw new Error('expected error');
+  return explainError(r.error, schema);
+};
+
+describe('tłumaczenie błędów', () => {
+  it('literówka w kolumnie', () => expect(errorOf('SELECT nmae FROM cocktails')).toMatch(/Chodziło Ci o „name”/));
+  it('literówka w kolumnie z aliasem', () => expect(errorOf('SELECT c.pirce FROM cocktails c')).toMatch(/„price”/));
+  it('nieznany alias', () => expect(errorOf('SELECT x.name FROM cocktails c')).toMatch(/aliasu „x”/));
+  it('literówka w tabeli', () => expect(errorOf('SELECT * FROM coctails')).toMatch(/„cocktails”/));
+  it('literówka w słowie kluczowym', () => expect(errorOf('SELECT name FORM cocktails')).toMatch(/FROM/));
+  it('niejednoznaczna kolumna', () =>
+    expect(errorOf('SELECT name FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id')).toMatch(/kilku tabelach/));
+  it('niezamknięty tekst', () => expect(errorOf("SELECT * FROM cocktails WHERE name = 'Mojito")).toMatch(/apostrof/));
+  it('nie podpowiada przy zupełnie innym słowie', () => expect(closest('xyzxyz', ['name', 'price'])).toBeNull());
+});
+
+describe('podejrzane zapytania', () => {
+  const kamil = `select c.name, sum(oi.quantity) as sold
+  from cocktails c
+  join order_items oi on c.id = oi.cocktail_id
+  join orders o on o.id - oi.order_id
+where o.ordered_at = date('2026-12-12')
+group by c.name`;
+
+  it('wykrywa minus w ON i datę bez date()', () => {
+    const notes = lintQuery(kamil);
+    expect(notes.some((n) => n.includes('znak działania'))).toBe(true);
+    expect(notes.some((n) => n.includes('date(ordered_at)'))).toBe(true);
+  });
+
+  it('nie zgłasza uwag dla poprawnego zapytania', () => {
+    expect(
+      lintQuery(`SELECT c.name, SUM(oi.quantity) FROM order_items oi
+JOIN orders o ON o.id = oi.order_id JOIN cocktails c ON c.id = oi.cocktail_id
+WHERE date(o.ordered_at) = '2026-12-12' GROUP BY c.name`),
+    ).toEqual([]);
+  });
+
+  it('wykrywa = NULL', () => expect(lintQuery('SELECT * FROM cocktails WHERE glass = NULL')).toHaveLength(1));
+  it('nie myli tekstu w apostrofach z warunkiem', () => expect(lintQuery("SELECT * FROM cocktails WHERE name = 'a = NULL'")).toEqual([]));
+
+  it('ostrzega przed iloczynem kartezjańskim', () => {
+    const sql = 'SELECT * FROM orders o JOIN order_items oi ON o.id - oi.order_id';
+    const r = db.run(sql);
+    if (!r.ok) throw new Error(r.error);
+    expect(sanityCheck(sql, r.result.rows.length, schema)).toHaveLength(1);
+  });
+
+  it('nie ostrzega przy poprawnym JOIN', () => {
+    const sql = 'SELECT * FROM orders o JOIN order_items oi ON o.id = oi.order_id';
+    const r = db.run(sql);
+    if (!r.ok) throw new Error(r.error);
+    expect(sanityCheck(sql, r.result.rows.length, schema)).toEqual([]);
+  });
+});

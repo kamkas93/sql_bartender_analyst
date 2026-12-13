@@ -95,6 +95,16 @@ mistakes: [
 
 Porównanie po wyniku (`query`) działa niezależnie od aliasów i formatowania gracza, więc zwykle jest lepsze niż `pattern`.
 
+### Ogólne podpowiedzi robota
+
+Niezależnie od zadania robot (`src/game/robotHelp.ts`):
+
+- tłumaczy błędy SQLite i podpowiada najbliższą nazwę („Nie znam kolumny „nmae”. Chodziło Ci o „name”?”),
+- wyłapuje podejrzane fragmenty: znak działania lub brak porównania w `ON`, kolumnę `*_at` (data z godziną) porównaną bez `date()`, `= NULL`,
+- ostrzega, gdy wynik ma więcej wierszy niż największa tabela (prawdopodobnie zły warunek JOIN).
+
+Podpowiedzi z `mistakes` w zadaniu mają pierwszeństwo przed tymi ogólnymi.
+
 Po dodaniu poziomu uruchom `npm test`: test sprawdza, że rozwiązanie działa, ostatnia podpowiedź jest poprawna, a każdy błąd z `mistakes` jest faktycznie błędny i rozpoznawany.
 
 Postęp gracza zapisuje się w `localStorage` przeglądarki. Przycisk „🍸 Nowa zmiana” (po potwierdzeniu) czyści postęp, a numerki u góry pozwalają przejść do dowolnego zadania.

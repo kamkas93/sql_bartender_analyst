@@ -70,6 +70,9 @@ th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--bor
 th { position: sticky; top: 0; background: #30263b; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.null { color: var(--muted); font-style: italic; }
-.error { color: var(--bad); white-space: pre-wrap; margin: 0; }
+.error p { margin: 0 0 4px; }
+.error > p:first-child { color: var(--bad); }
+.robot-notes { background: #3a2f1a; border-left: 4px solid var(--accent); border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; }
+.robot-notes p { margin: 4px 0; line-height: 1.45; }
 .muted { color: var(--muted); }
 .small { font-size: 0.82rem; }
