@@ -71,6 +71,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   const [outcome, setOutcome] = useState<QueryOutcome | null>(null);
   const [verdict, setVerdict] = useState<CheckVerdict | null>(null);
   const [hintsShown, setHintsShown] = useState(0);
+  const [showColumns, setShowColumns] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [notes, setNotes] = useState<string[]>([]);
 
@@ -128,6 +129,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   const resetLevelView = (i: number) => {
     setCode(starter(i));
     setHintsShown(0);
+    setShowColumns(false);
     clearFeedback();
   };
 
@@ -354,7 +356,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
             </div>
             <p className="task">
               🎯 {tr(level.task, lang)}
-              {columnLabels.length > 0 && (
+              {showColumns && columnLabels.length > 0 && (
                 <span className="columns">
                   {t.columns}{' '}
                   {columnLabels.map((c, i) => (
@@ -369,11 +371,18 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
                   💡 {tr(h, lang)}
                 </pre>
               ))}
-              {hintsShown < level.hints.length && (
-                <button className="secondary" onClick={() => setHintsShown(hintsShown + 1)}>
-                  {hintsShown === level.hints.length - 1 ? t.showSolution : t.hint} ({hintsShown + 1}/{level.hints.length})
-                </button>
-              )}
+              <div className="hint-buttons">
+                {hintsShown < level.hints.length && (
+                  <button className="secondary" onClick={() => setHintsShown(hintsShown + 1)}>
+                    {hintsShown === level.hints.length - 1 ? t.showSolution : t.hint} ({hintsShown + 1}/{level.hints.length})
+                  </button>
+                )}
+                {!showColumns && columnLabels.length > 0 && (
+                  <button className="secondary" onClick={() => setShowColumns(true)}>
+                    {t.showColumns}
+                  </button>
+                )}
+              </div>
             </div>
           </section>
           <SchemaPanel schema={schema} lang={lang} onPeek={(q) => run(q, false)} />

@@ -196,3 +196,4 @@ button.done { background: var(--ok); color: #0f1f16; }
 
 .task .columns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
 .task .columns code { background: #1a1420; border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; color: var(--text); }
+.hint-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
