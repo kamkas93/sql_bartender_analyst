@@ -57,6 +57,8 @@ const M = {
     didYouMean: (s: string) => ` Chodziło Ci o „${s}”?`,
     seeBackroom: ' Zajrzyj do panelu „Zaplecze”, żeby zobaczyć dostępne kolumny.',
     noTable: (t: string) => `Nie mam na zapleczu tabeli „${t}”.`,
+    aliasBeforeTable: (alias: string, table: string, kw: string) =>
+      `„${alias}.${table}” wygląda jak alias wpisany przed nazwą tabeli. W ${kw} najpierw podajesz tabelę, a dopiero po niej alias: ${kw} ${table} ${alias}. Przedrostka ${alias}. używasz potem tylko przy kolumnach, np. ${alias}.name.`,
     tablesAre: (list: string) => ` Dostępne tabele: ${list}.`,
     noFunction: (f: string) => `Nie znam funkcji „${f}”.`,
     ambiguous: (col: string, owners: string) =>
@@ -75,6 +77,8 @@ const M = {
       `Warunek „ON ${on}” niczego nie porównuje. JOIN potrzebuje warunku typu tabela1.kolumna = tabela2.kolumna.`,
     dateCompare: (col: string, op: string) =>
       `Kolumna ${col} zawiera datę razem z godziną (np. 2026-12-12 18:45), więc nie będzie równa samej dacie. Nałóż date() na kolumnę: date(${col}) ${op} '…'.`,
+    idToId: (a: string, b: string) =>
+      `Warunek ${a}.id = ${b}.id łączy dwie różne numeracje: numer w jednej tabeli nie ma nic wspólnego z numerem w drugiej. Połącz tabele przez kolumnę, która wskazuje na drugą tabelę, np. recipes.cocktail_id = cocktails.id.`,
     eqNull: 'Porównanie z NULL przez = lub != nigdy nie jest prawdziwe. Użyj IS NULL albo IS NOT NULL.',
     cartesian: (rows: number, biggest: number) =>
       `Wynik ma ${rows} wierszy, a największa tabela ma ich tylko ${biggest}. Wygląda na to, że połączyłeś wszystko ze wszystkim. Sprawdź warunki ON w JOIN-ach.`,
@@ -86,6 +90,8 @@ const M = {
     didYouMean: (s: string) => ` Did you mean "${s}"?`,
     seeBackroom: ' Check the "Backroom" panel to see the available columns.',
     noTable: (t: string) => `There is no table "${t}" in the backroom.`,
+    aliasBeforeTable: (alias: string, table: string, kw: string) =>
+      `"${alias}.${table}" looks like an alias typed before the table name. In ${kw} you write the table first and the alias after it: ${kw} ${table} ${alias}. The ${alias}. prefix is then used only with columns, e.g. ${alias}.name.`,
     tablesAre: (list: string) => ` Available tables: ${list}.`,
     noFunction: (f: string) => `I don't know a function called "${f}".`,
     ambiguous: (col: string, owners: string) =>
@@ -104,6 +110,8 @@ const M = {
       `The condition "ON ${on}" doesn't compare anything. A JOIN needs a condition like table1.column = table2.column.`,
     dateCompare: (col: string, op: string) =>
       `Column ${col} holds a date together with a time (e.g. 2026-12-12 18:45), so it will never equal a bare date. Wrap the column in date(): date(${col}) ${op} '…'.`,
+    idToId: (a: string, b: string) =>
+      `The condition ${a}.id = ${b}.id joins two unrelated numberings: an id in one table has nothing to do with an id in the other. Join through the column that points to the other table, e.g. recipes.cocktail_id = cocktails.id.`,
     eqNull: 'Comparing with NULL using = or != is never true. Use IS NULL or IS NOT NULL.',
     cartesian: (rows: number, biggest: number) =>
       `The result has ${rows} rows, but the biggest table has only ${biggest}. It looks like you joined everything with everything. Check the ON conditions in your JOINs.`,
@@ -111,7 +119,7 @@ const M = {
 };
 
 /** Zamienia komunikat błędu SQLite na wypowiedź robota. */
-export function explainError(error: string, schema: SchemaInfo, lang: Lang = 'pl'): string {
+export function explainError(error: string, schema: SchemaInfo, lang: Lang = 'pl', sql = ''): string {
   const t = M[lang];
   const tableNames = schema.tables.map((x) => x.name);
   const columnNames = schema.tables.flatMap((x) => x.columns);
@@ -122,6 +130,11 @@ export function explainError(error: string, schema: SchemaInfo, lang: Lang = 'pl
     if (prefix && columnNames.some((c) => c.toLowerCase() === col.toLowerCase())) return t.aliasUnknown(col, prefix);
     const s = closest(col, columnNames);
     return t.noColumn(`${prefix ? prefix + '.' : ''}${col}`) + (s ? t.didYouMean(s) : t.seeBackroom);
+  }
+  if ((m = error.match(/no such table: (\w+)\.(\w+)/i)) && tableNames.some((n) => n.toLowerCase() === m![2].toLowerCase())) {
+    const [, alias, table] = m;
+    const kw = sql.match(new RegExp(`\\b(FROM|JOIN)\\s+${alias}\\.${table}\\b`, 'i'))?.[1].toUpperCase() ?? 'FROM';
+    return t.aliasBeforeTable(alias, table, kw);
   }
   if ((m = error.match(/no such table: (\w+)/i))) {
     const s = closest(m[1], tableNames);
@@ -170,6 +183,11 @@ export function lintQuery(sql: string, lang: Lang = 'pl'): string[] {
   // Kolumny z datą i godziną (konwencja nazw: *_at) porównywane bez date().
   const dateCmp = /(?<!date\(\s*(?:\w+\.)?)\b(?:\w+\.)?(\w+_at)\s*(=|<=|>=|<>|!=|<|>)\s*(date\(|'\d{4}-\d{2}-\d{2}')/gi;
   for (const m of noComments.matchAll(dateCmp)) notes.push(t.dateCompare(m[1], m[2]));
+
+  for (const on of onClauses(clean)) {
+    const m = on.match(/^\(?\s*(\w+)\.id\s*=\s*(\w+)\.id\s*\)?$/i);
+    if (m && m[1].toLowerCase() !== m[2].toLowerCase()) notes.push(t.idToId(m[1], m[2]));
+  }
 
   if (/(=|!=|<>)\s*NULL\b/i.test(clean)) notes.push(t.eqNull);
   return notes;

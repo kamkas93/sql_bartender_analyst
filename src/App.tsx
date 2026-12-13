@@ -273,7 +273,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
             )}
             {outcome && !outcome.ok && (
               <div className="error">
-                <p>🤖 BZZT! {explainError(outcome.error, schemaInfo, lang)}</p>
+                <p>🤖 BZZT! {explainError(outcome.error, schemaInfo, lang, code)}</p>
                 <p className="muted small">
                   {t.sqliteMessage} {outcome.error}
                 </p>

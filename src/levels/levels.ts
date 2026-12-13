@@ -397,6 +397,15 @@ WHERE i.name LIKE '%rum%';`,
         },
       },
       {
+        query: `SELECT c.name, c.price FROM cocktails c
+JOIN ingredients i ON c.id = i.id
+WHERE i.name LIKE '%rum%';`,
+        message: {
+          pl: 'Robot pomylił numery koktajli z numerami składników! Koktajl nr 1 to nie składnik nr 1. Między cocktails a ingredients stoi tabela recipes: cocktails.id = recipes.cocktail_id oraz recipes.ingredient_id = ingredients.id.',
+          en: "The robot mixed up cocktail numbers with ingredient numbers! Cocktail no. 1 is not ingredient no. 1. The recipes table sits between cocktails and ingredients: cocktails.id = recipes.cocktail_id and recipes.ingredient_id = ingredients.id.",
+        },
+      },
+      {
         query: "SELECT name, price FROM cocktails WHERE name LIKE '%rum%';",
         message: {
           pl: 'Robot szukał rumu w nazwach koktajli, a rum kryje się w składnikach. Dołącz recipes i ingredients.',

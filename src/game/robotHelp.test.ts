@@ -22,6 +22,16 @@ describe('tłumaczenie błędów', () => {
   it('literówka w kolumnie z aliasem', () => expect(errorOf('SELECT c.pirce FROM cocktails c')).toMatch(/„price”/));
   it('nieznany alias', () => expect(errorOf('SELECT x.name FROM cocktails c')).toMatch(/aliasu „x”/));
   it('literówka w tabeli', () => expect(errorOf('SELECT * FROM coctails')).toMatch(/„cocktails”/));
+  it('alias przed nazwą tabeli', () => {
+    const sql = "SELECT c.name, c.price FROM c.cocktails JOIN ingredients i ON c.id = i.id";
+    const r = db.run(sql);
+    if (r.ok) throw new Error('expected error');
+    expect(explainError(r.error, schema, 'pl', sql)).toMatch(/FROM cocktails c/);
+    const sql2 = 'SELECT * FROM cocktails c JOIN r.recipes ON r.cocktail_id = c.id';
+    const r2 = db.run(sql2);
+    if (r2.ok) throw new Error('expected error');
+    expect(explainError(r2.error, schema, 'en', sql2)).toMatch(/JOIN recipes r/);
+  });
   it('literówka w słowie kluczowym', () => expect(errorOf('SELECT name FORM cocktails')).toMatch(/FROM/));
   it('niejednoznaczna kolumna', () =>
     expect(errorOf('SELECT name FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id')).toMatch(/kilku tabelach/));
@@ -49,6 +59,11 @@ group by c.name`;
 JOIN orders o ON o.id = oi.order_id JOIN cocktails c ON c.id = oi.cocktail_id
 WHERE date(o.ordered_at) = '2026-12-12' GROUP BY c.name`),
     ).toEqual([]);
+  });
+
+  it('wykrywa łączenie id z id', () => {
+    expect(lintQuery("SELECT c.name FROM cocktails c JOIN ingredients i ON c.id = i.id")[0]).toMatch(/c\.id = i\.id/);
+    expect(lintQuery('SELECT * FROM orders o JOIN order_items oi ON oi.order_id = o.id')).toEqual([]);
   });
 
   it('wykrywa = NULL', () => expect(lintQuery('SELECT * FROM cocktails WHERE glass = NULL')).toHaveLength(1));
