@@ -18,6 +18,7 @@ import { SchemaPanel } from './components/SchemaPanel';
 import { LanguageSwitch } from './components/LanguageSwitch';
 import { Workbench } from './components/Workbench';
 import { CharacterAvatar } from './components/CharacterAvatar';
+import { Welcome, welcomeSeen } from './components/Welcome';
 import { RobotShaker, type RobotMood, type RobotShow } from './components/RobotShaker';
 import { contentsQuery, describeDiff } from './game/workbench';
 
@@ -76,6 +77,8 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   const [showColumns, setShowColumns] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [notes, setNotes] = useState<string[]>([]);
+  // Okno powitalne z fabułą: samo przy pierwszej wizycie, potem z przycisku „📜 Fabuła”.
+  const [showWelcome, setShowWelcome] = useState(() => !welcomeSeen());
   // Robot z shakerem pokazuje się na chwilę po każdym uruchomieniu zapytania.
   const [robot, setRobot] = useState<RobotShow | null>(null);
   const robotTimer = useRef<number | undefined>(undefined);
@@ -338,6 +341,9 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               🛠 DEV {devMode ? 'ON' : 'OFF'}
             </button>
           )}
+          <button className="secondary" onClick={() => setShowWelcome(true)} title={t.storyTitle}>
+            {t.story}
+          </button>
           <LanguageSwitch lang={lang} onChange={changeLang} label={t.language} />
         </div>
       </header>
@@ -488,6 +494,13 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
         {t.copyright} · <a href="./THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener">{t.thirdParty}</a>
       </footer>
       <RobotShaker show={robot} lang={lang} />
+      {showWelcome && (
+        <Welcome
+          lang={lang}
+          onClose={() => setShowWelcome(false)}
+          langSwitch={<LanguageSwitch lang={lang} onChange={changeLang} label={t.language} />}
+        />
+      )}
     </div>
   );
 }
