@@ -323,6 +323,7 @@ UNION ALL SELECT 'shaker', ingredient_id, SUM(amount) FROM shaker GROUP BY ingre
       pl: 'Dla każdego składnika w kieliszku (tabela glass) pokaż jego nazwę, ilość w kieliszku i ilość z przepisu na Gimleta (tabela recipes).',
       en: 'For each ingredient in the glass (glass table) show its name, the amount in the glass and the amount from the Gimlet recipe (recipes table).',
     },
+    columns: ['name', { pl: 'ilość w kieliszku', en: 'amount in glass' }, { pl: 'ilość z przepisu', en: 'amount in recipe' }],
     hints: [
       {
         pl: 'Zacznij od glass i dołącz ingredients (nazwa). Potem dołącz recipes po ingredient_id.',
