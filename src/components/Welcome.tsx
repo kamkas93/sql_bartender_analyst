@@ -64,7 +64,7 @@ const content: Record<
         speaker: 'Pani Halina, managerka',
         text: [
           'O, jesteś! Nareszcie. Jestem Halina i od dwudziestu lat prowadzę ten bar.',
-          'W zeszłym miesiącu szef kupił na wyprzedaży po upadłym startupie robota-barmana RX-8. Nalewa jak mistrz świata, nie męczy się i nie bierze napiwków. Jest tylko jeden mały problem…',
+          'W zeszłym miesiącu szef kupił na wyprzedaży po upadłym startupie robota-barmana RX-8. Nalewa jak mistrz świata, nie męczy się, a napiwki zbiera do słoika z napisem „NA OLEJ”. Jest tylko jeden mały problem…',
         ],
       },
       {
@@ -80,7 +80,7 @@ const content: Record<
         speaker: 'Pani Halina, managerka',
         text: [
           'Dlatego zatrudniłam Ciebie. Jesteś nowym operatorem robota: analitykiem za barem.',
-          'Goście (i ja) mówimy po ludzku. Ty tłumaczysz to na zapytania SQL, a RX-8 robi resztę. Dobre zapytanie to zadowolony gość. Złe zapytanie to iskrzący robot i wpis do mojego zeszytu. 📒 Zaczynamy pierwszą zmianę?',
+          'Goście (i ja) mówimy po ludzku. Ty tłumaczysz to na zapytania SQL, a RX-8 robi resztę. Dobre zapytanie to zadowolony gość i napiwek, który dzielisz z robotem (spokojnie, on bierze tylko na olej). Złe zapytanie to iskrzący robot i wpis do mojego zeszytu. 📒 Zaczynamy pierwszą zmianę?',
         ],
       },
     ],
@@ -119,7 +119,7 @@ const content: Record<
         speaker: 'Ms Halina, the manager',
         text: [
           'Oh, you are here! Finally. I am Halina and I have been running this bar for twenty years.',
-          'Last month the boss bought RX-8, a robot bartender, at a closing-down sale of a failed startup. It pours like a world champion, never gets tired and takes no tips. There is just one tiny problem…',
+          'Last month the boss bought RX-8, a robot bartender, at a closing-down sale of a failed startup. It pours like a world champion, never gets tired and collects tips in a jar labelled "OIL FUND". There is just one tiny problem…',
         ],
       },
       {
@@ -135,7 +135,7 @@ const content: Record<
         speaker: 'Ms Halina, the manager',
         text: [
           'That is why I hired you. You are the robot\'s new operator: the analyst behind the bar.',
-          'Guests (and I) speak human. You translate it into SQL queries and RX-8 does the rest. A good query means a happy guest. A bad one means a sparking robot and a note in my notebook. 📒 Ready for your first shift?',
+          'Guests (and I) speak human. You translate it into SQL queries and RX-8 does the rest. A good query means a happy guest and a tip you share with the robot (relax, it only takes enough for oil). A bad one means a sparking robot and a note in my notebook. 📒 Ready for your first shift?',
         ],
       },
     ],
