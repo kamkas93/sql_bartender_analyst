@@ -17,6 +17,7 @@ import { ResultTable } from './components/ResultTable';
 import { SchemaPanel } from './components/SchemaPanel';
 import { LanguageSwitch } from './components/LanguageSwitch';
 import { Workbench } from './components/Workbench';
+import { RobotShaker, type RobotMood, type RobotShow } from './components/RobotShaker';
 import { contentsQuery, describeDiff } from './game/workbench';
 
 const avatars = { guest: '🙋', manager: '👩‍💼', robot: '🤖' } as const;
@@ -74,6 +75,15 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   const [showColumns, setShowColumns] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [notes, setNotes] = useState<string[]>([]);
+  // Robot z shakerem pokazuje się na chwilę po każdym uruchomieniu zapytania.
+  const [robot, setRobot] = useState<RobotShow | null>(null);
+  const robotTimer = useRef<number | undefined>(undefined);
+  const shake = useCallback((mood: RobotMood) => {
+    window.clearTimeout(robotTimer.current);
+    setRobot((r) => ({ id: (r?.id ?? 0) + 1, mood }));
+    robotTimer.current = window.setTimeout(() => setRobot(null), 2200);
+  }, []);
+  useEffect(() => () => window.clearTimeout(robotTimer.current), []);
 
   // Zadania zmieniające dane (seria „Awaria robota”) działają na sesji, której stan zostaje między poleceniami.
   const setupSql = level.setup ? tr(level.setup, lang) : '';
@@ -153,7 +163,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   };
 
   const run = useCallback(
-    (query: string, grade: boolean) => {
+    (query: string, grade: boolean, quiet = false) => {
       if (!query.replace(/--.*$/gm, '').trim()) {
         setOutcome(null);
         setVerdict(null);
@@ -174,6 +184,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
       setNotes(robotNotes);
       if (!grade || !res.ok) {
         setVerdict(null);
+        if (!quiet) shake(res.ok ? 'neutral' : 'fail');
         return;
       }
       const expected = db.run(tr(level.solution, lang), setupSql);
@@ -195,12 +206,13 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
         }
       }
       setVerdict(v);
+      if (!quiet) shake(v.correct ? 'success' : 'fail');
       if (v.correct && !solvedSet.has(level.id)) {
         updateProgress({ ...progress, solved: [...progress.solved, level.id] });
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [db, level, progress, solvedSet, schemaInfo, lang, setupSql, columnLabels],
+    [db, level, progress, solvedSet, schemaInfo, lang, setupSql, columnLabels, shake],
   );
 
   /** Sprawdza stan tabel roboczych (zadania z `stateQuery`). */
@@ -212,6 +224,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
     const expected = db.stateAfter(setupSql, solution, level.stateQuery);
     if (!player.ok || !expected.ok) {
       setVerdict({ correct: false, reason: `${t.solutionError} ${!expected.ok ? expected.error : ''}` });
+      shake('fail');
       return;
     }
     let v = checkResult(player.result, expected.result, level.check, lang);
@@ -234,6 +247,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
       v = { correct: false, reason, mistake: true };
     }
     setVerdict(v);
+    shake(v.correct ? 'success' : 'fail');
     if (v.correct && !solvedSet.has(level.id)) {
       updateProgress({ ...progress, solved: [...progress.solved, level.id] });
     }
@@ -385,7 +399,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               </div>
             </div>
           </section>
-          <SchemaPanel schema={schema} lang={lang} onPeek={(q) => run(q, false)} />
+          <SchemaPanel schema={schema} lang={lang} onPeek={(q) => run(q, false, true)} />
         </aside>
 
         <section className="workspace">
@@ -459,6 +473,10 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
           </div>
         </section>
       </main>
+      <footer className="site-footer">
+        {t.copyright} · <a href="./THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener">{t.thirdParty}</a>
+      </footer>
+      <RobotShaker show={robot} lang={lang} />
     </div>
   );
 }

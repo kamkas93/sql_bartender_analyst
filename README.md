@@ -80,9 +80,9 @@ Paczka 1 (łatwe–średnie) ma 10 zadań, po dwa na każdy poziom trudności:
 |---|---|---|
 | ★ | Pierwszy gość, Kierowca | SELECT, WHERE |
 | ★★ | Ograniczony budżet, Fanka Mojito | ORDER BY, LIKE z % |
-| ★★★ | Karta w liczbach, Stali bywalcy | COUNT/AVG/MIN/MAX, GROUP BY, HAVING |
-| ★★★★ | Robot zapomniał przepisu, Pirat przy barze | JOIN trzech tabel, JOIN + LIKE |
-| ★★★★★ | Raport dla managera, Na czym zarabiamy? | JOIN + GROUP BY + daty, obliczenia i marże |
+| ★★★ | Karta w liczbach, Braki w szkle | COUNT/AVG/MIN/MAX, GROUP BY + COUNT(*) + ORDER BY DESC |
+| ★★★★ | Stali bywalcy, Robot zapomniał przepisu | GROUP BY + HAVING, JOIN trzech tabel |
+| ★★★★★ | Pirat przy barze, Raport dla managera | JOIN + LIKE + DISTINCT, JOIN + GROUP BY + daty |
 
 Paczka 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowie:
 
@@ -91,7 +91,7 @@ Paczka 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowi
 | ★ | Coś kwaśnego, Awaria! Sprawdź przepis | IN (lista wartości) + JOIN + DISTINCT, JOIN trzech tabel |
 | ★★ | Do shakera!, Ups, ręka się omsknęła | INSERT … VALUES, UPDATE i DELETE z WHERE |
 | ★★★ | Wstrząśnięte czy zmieszane?, Przelej do kieliszka | INSERT … SELECT, DELETE |
-| ★★★★ | Robot wraca | JOIN czterech tabel |
+| ★★★★ | Robot wraca, Na czym zarabiamy? | JOIN czterech tabel, obliczenia i marże |
 
 ### Seria „Awaria robota” (zadania 12–17)
 
@@ -178,3 +178,24 @@ Podpowiedzi z `mistakes` w zadaniu mają pierwszeństwo przed tymi ogólnymi.
 Po dodaniu poziomu uruchom `npm test`: test sprawdza, że rozwiązanie działa, ostatnia podpowiedź jest poprawna, każdy błąd z `mistakes` jest faktycznie błędny i rozpoznawany, a wszystkie teksty mają wersję PL i EN.
 
 Postęp gracza zapisuje się w `localStorage` przeglądarki. Przycisk „🍸 Nowa zmiana” (po potwierdzeniu) czyści postęp, a numerki u góry pozwalają przejść do dowolnego zadania.
+
+## Grafika robota (pixel art)
+
+Po uruchomieniu zapytania w rogu ekranu (na telefonie u góry) na ok. 2 s pojawia się robot: potrząsa shakerem, a potem cieszy się z dobrej odpowiedzi albo iskrzy przy błędzie. Klatki animacji to zwykłe pliki PNG w `public/sprites/robot/`:
+
+| Plik | Kiedy jest pokazywany |
+|---|---|
+| `shake1.png`, `shake2.png` | na zmianę, 6 klatek po 120 ms (potrząsanie shakerem) |
+| `success.png` | dobra odpowiedź |
+| `fail.png` | błąd w zapytaniu albo zła odpowiedź |
+| `idle.png` | zwykłe „Tylko uruchom” / „Wykonaj” bez sprawdzania |
+
+Wymagania: kwadratowy PNG z przezroczystym tłem, najlepiej **32×32** (może być też 16×16 lub 64×64). Gra powiększa go do 96×96 px (64×64 na telefonie) bez rozmywania (`image-rendering: pixelated`), więc rozmiar powinien dzielić 96 bez reszty. Żeby podmienić grafikę, nadpisz pliki o tych samych nazwach i zrób commit. Obecne klatki to tylko szkic narysowany skryptem `tools/make-placeholder-sprites.py`.
+
+Gdy w systemie włączone jest „ograniczenie ruchu”, robot od razu pokazuje wynik, bez potrząsania i konfetti.
+
+## Prawa autorskie / Copyright
+
+© 2026 Kamil Kasiński. Wszelkie prawa zastrzeżone. Możesz grać na [oficjalnej stronie](https://kamkas93.github.io/sql_bartender_analyst_the_game/) i przeglądać kod, ale bez pisemnej zgody autora nie wolno kopiować, modyfikować, rozpowszechniać ani publikować gry lub jej części. Szczegóły w pliku [LICENSE](LICENSE). Biblioteki zewnętrzne zachowują swoje licencje open source (lista w `public/THIRD_PARTY_LICENSES.txt`, generowana przez `node tools/third-party-licenses.mjs`).
+
+© 2026 Kamil Kasiński. All rights reserved. See [LICENSE](LICENSE).

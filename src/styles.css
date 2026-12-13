@@ -197,3 +197,79 @@ button.done { background: var(--ok); color: #0f1f16; }
 .task .columns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
 .task .columns code { background: #1a1420; border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; color: var(--text); }
 .hint-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Robot z shakerem: krótka animacja po uruchomieniu zapytania (ok. 2 s), nie blokuje gry.
+   Klatki pixel art: public/sprites/robot/*.png; wynik pojawia się po 0.75s (RESULT_AT_MS w RobotShaker.tsx). */
+.robot-shaker {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50; pointer-events: none;
+  display: flex; align-items: center; gap: 12px;
+  background: var(--panel); border: 2px solid var(--border); border-radius: 14px;
+  padding: 8px 18px 8px 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  animation: rs-life 2.1s ease forwards;
+}
+.robot-shaker.success { animation-name: rs-life, rs-border-ok; }
+.robot-shaker.fail { animation-name: rs-life, rs-border-bad; }
+.rs-stage { position: relative; width: 96px; height: 96px; }
+.rs-sprite {
+  width: 100%; height: 100%; display: block;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
+.robot-shaker.fail .rs-sprite { animation: rs-wobble 0.1s linear 0.75s 5 alternate; }
+.robot-shaker.success .rs-sprite { animation: rs-hop 0.3s ease-out 0.75s 2; }
+.rs-confetti { position: absolute; left: 48px; top: 30px; }
+.rs-confetti i {
+  position: absolute; width: 6px; height: 6px; opacity: 0;
+  animation: rs-confetti 0.8s ease-out 0.8s forwards;
+}
+.rs-confetti i:nth-child(1) { background: #f2a541; --dx: -40px; --dy: -34px; }
+.rs-confetti i:nth-child(2) { background: #4caf7d; --dx: 36px; --dy: -36px; }
+.rs-confetti i:nth-child(3) { background: #e86fb0; --dx: 46px; --dy: -4px; }
+.rs-confetti i:nth-child(4) { background: #5fb7f0; --dx: -46px; --dy: 0px; }
+.rs-confetti i:nth-child(5) { background: #f5e050; --dx: -10px; --dy: -48px; }
+.rs-confetti i:nth-child(6) { background: #b48cf0; --dx: 16px; --dy: 28px; }
+.rs-text { display: grid; font-weight: 700; font-size: 1.1rem; min-width: 96px; }
+.rs-text > span { grid-area: 1 / 1; }
+.rs-shaking { color: var(--muted); animation: rs-hide 0.15s ease 0.7s forwards; }
+.rs-result { opacity: 0; animation: rs-show 0.2s ease 0.75s forwards; }
+.robot-shaker.success .rs-result { color: var(--ok); }
+.robot-shaker.fail .rs-result { color: var(--bad); }
+
+@keyframes rs-life {
+  0% { opacity: 0; transform: translateY(12px); }
+  8%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(8px); visibility: hidden; }
+}
+@keyframes rs-border-ok { 0%, 33% { border-color: var(--border); } 34%, 100% { border-color: var(--ok); } }
+@keyframes rs-border-bad { 0%, 33% { border-color: var(--border); } 34%, 100% { border-color: var(--bad); } }
+@keyframes rs-hide { to { opacity: 0; } }
+@keyframes rs-show { to { opacity: 1; } }
+@keyframes rs-wobble { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@keyframes rs-hop { 50% { transform: translateY(-8px); } }
+@keyframes rs-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(200deg); }
+}
+
+/* Telefon: mniejsze okienko u góry ekranu, żeby nie zasłaniało klawiatury ani przycisków. */
+@media (max-width: 700px) {
+  .robot-shaker {
+    right: auto; left: 50%; bottom: auto; top: 10px; transform: none; margin-left: -100px; width: 200px;
+    padding: 4px 12px 4px 6px; gap: 8px;
+  }
+  .rs-stage { width: 64px; height: 64px; }
+  .rs-confetti { left: 32px; top: 20px; }
+}
+
+/* Ograniczony ruch: bez potrząsania, podskoków i konfetti; od razu wynik, który znika po chwili. */
+@media (prefers-reduced-motion: reduce) {
+  .robot-shaker, .robot-shaker.success, .robot-shaker.fail { animation: rs-life-still 1.6s steps(1) forwards; }
+  .robot-shaker.success { border-color: var(--ok); }
+  .robot-shaker.fail { border-color: var(--bad); }
+  .rs-shaking, .rs-confetti { display: none; }
+  .rs-sprite { animation: none !important; }
+  .rs-result { animation: none; opacity: 1; }
+}
+@keyframes rs-life-still { 0% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+
+.site-footer { margin: 24px 0 8px; text-align: center; color: var(--muted); font-size: 0.8rem; }
+.site-footer a { color: var(--muted); }

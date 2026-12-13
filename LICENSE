@@ -1,0 +1,36 @@
+Copyright (c) 2026 Kamil Kasiński. All rights reserved.
+
+SQL Bartender Analyst (the "Game") — including its source code, level
+designs, puzzles, hints, story texts, characters and graphics — is the
+property of Kamil Kasiński and is protected by copyright law.
+
+You MAY:
+  - play the Game in your web browser on its official website.
+  - view this repository's source code on GitHub.
+
+You may NOT, without prior written permission from the author:
+  - copy, reproduce or redistribute the Game or any part of it,
+  - modify it or create derivative works based on it,
+  - publish, host or deploy it (or a modified version) on any other site,
+  - use it, or any part of it, for commercial purposes,
+  - remove or alter this notice.
+
+To ask for permission, contact the author via GitHub: https://github.com/kamkas93
+
+Third-party software included in the built Game (for example React, sql.js,
+CodeMirror) remains under its own open-source licenses. Those licenses and
+copyright notices are not affected by this notice; they are listed in
+THIRD_PARTY_LICENSES.txt, shipped with the Game.
+
+THE GAME IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+---
+
+Prawa autorskie (c) 2026 Kamil Kasiński. Wszelkie prawa zastrzeżone.
+
+Gra SQL Bartender Analyst (kod, zadania, zagadki, podpowiedzi, teksty fabularne,
+postacie i grafika) jest chroniona prawem autorskim. Możesz w nią grać na
+oficjalnej stronie i przeglądać kod na GitHubie. Kopiowanie, modyfikowanie,
+rozpowszechnianie, publikowanie na innych stronach oraz wykorzystanie
+komercyjne bez pisemnej zgody autora są zabronione. Biblioteki zewnętrzne
+(React, sql.js, CodeMirror i inne) zachowują swoje własne licencje open source.

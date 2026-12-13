@@ -246,9 +246,70 @@ export const levels: Level[] = [
     },
   },
   {
-    // Trudność 3/5: GROUP BY + HAVING
-    id: 'regulars',
+    // Trudność 3/5: pierwsze GROUP BY z COUNT(*) i ORDER BY ... DESC (pomost między zadaniem 5 a „Stałymi bywalcami”)
+    id: 'glass-count',
     difficulty: 3,
+    pack: 1,
+    title: { pl: 'Braki w szkle', en: 'Running out of glasses' },
+    character: 'manager',
+    speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
+    story: {
+      pl: 'Na zapleczu zaczyna brakować szkła, muszę coś domówić. Przy okazji jestem ciekawa: jakiego szkła używamy najczęściej? Tego zamówię najwięcej.',
+      en: 'We are running short of glasses in the back, so I need to reorder. And I am curious: which glass do we use most often? I will order the most of that one.',
+    },
+    task: {
+      pl: 'Dla każdego rodzaju szkła (glass) pokaż, w ilu koktajlach jest używany. Najczęściej używane szkło na górze.',
+      en: 'For each glass type (glass) show how many cocktails use it. The most used glass at the top.',
+    },
+    columns: ['glass', { pl: 'liczba koktajli', en: 'number of cocktails' }],
+    hints: [
+      {
+        pl: 'COUNT(*) znasz z poprzedniego zadania, ale tam liczył całą tabelę. GROUP BY glass dzieli koktajle na grupy, po jednej na każdy rodzaj szkła, i wtedy COUNT(*) liczy każdą grupę osobno.',
+        en: 'You know COUNT(*) from the previous task, but there it counted the whole table. GROUP BY glass splits the cocktails into groups, one per glass type, and then COUNT(*) counts each group separately.',
+      },
+      {
+        pl: 'GROUP BY piszesz po FROM. Na koniec posortuj malejąco po liczbie: ORDER BY COUNT(*) DESC (albo nadaj kolumnie alias i sortuj po nim).',
+        en: 'GROUP BY goes after FROM. Finally sort by the count, descending: ORDER BY COUNT(*) DESC (or give the column an alias and sort by it).',
+      },
+      'SELECT glass, COUNT(*) AS cocktails_count\nFROM cocktails\nGROUP BY glass\nORDER BY cocktails_count DESC;',
+    ],
+    solution: `SELECT glass, COUNT(*) AS cocktails_count
+FROM cocktails
+GROUP BY glass
+ORDER BY cocktails_count DESC;`,
+    check: { orderBy: [1] },
+    mistakes: [
+      {
+        query: 'SELECT glass, COUNT(*) FROM cocktails;',
+        message: {
+          pl: 'Wyszedł jeden wiersz z liczbą wszystkich koktajli, bo COUNT(*) policzył całą tabelę naraz. Dodaj GROUP BY glass, żeby liczyć osobno dla każdego szkła.',
+          en: 'You got a single row with the count of all cocktails, because COUNT(*) counted the whole table at once. Add GROUP BY glass to count each glass separately.',
+        },
+      },
+      {
+        query: 'SELECT glass, COUNT(*) AS n FROM cocktails GROUP BY glass ORDER BY n;',
+        message: {
+          pl: 'Liczby są dobre, ale na górze jest najrzadziej używane szkło. Sortuj malejąco: dopisz DESC.',
+          en: 'The numbers are right, but the least used glass is at the top. Sort descending: add DESC.',
+        },
+      },
+      {
+        query: 'SELECT glass, COUNT(*) AS n FROM cocktails GROUP BY glass ORDER BY glass;',
+        message: {
+          pl: 'Teraz szkło jest ułożone alfabetycznie. Pani Halina chce mieć na górze to, którego potrzeba najwięcej: sortuj po liczbie, malejąco.',
+          en: 'Now the glasses are in alphabetical order. Ms Halina wants the one needed most at the top: sort by the count, descending.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'Highball wygrywa: aż 8 koktajli! Pani Halina zamawia całą skrzynkę, a robot na wszelki wypadek owija łokcie folią bąbelkową. 🫧',
+      en: 'Highball wins: 8 cocktails! Ms Halina orders a whole crate, and the robot wraps its elbows in bubble wrap, just in case. 🫧',
+    },
+  },
+  {
+    // Trudność 4/5: GROUP BY + HAVING (GROUP BY i COUNT gracz zna już z zadania 6)
+    id: 'regulars',
+    difficulty: 4,
     pack: 1,
     title: { pl: 'Stali bywalcy', en: 'The regulars' },
     character: 'manager',
@@ -368,9 +429,9 @@ JOIN ingredients i ON i.id = r.ingredient_id;`,
     },
   },
   {
-    // Trudność 4/5: JOIN + LIKE na składnikach + DISTINCT
+    // Trudność 5/5: JOIN + LIKE na składnikach + DISTINCT
     id: 'rum-lover',
-    difficulty: 4,
+    difficulty: 5,
     pack: 1,
     title: { pl: 'Pirat przy barze', en: 'A pirate at the bar' },
     character: 'guest',
@@ -520,75 +581,6 @@ GROUP BY c.name ORDER BY sold DESC;`,
       en: 'Ms Halina nods: "Mojito wins again. Order more mint." 📈',
     },
   },
-  {
-    // Trudność 5/5: JOIN + GROUP BY + obliczenia na kolumnach
-    id: 'margins',
-    difficulty: 5,
-    pack: 1,
-    title: { pl: 'Na czym zarabiamy?', en: 'Where do we make money?' },
-    character: 'manager',
-    speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
-    story: {
-      pl: 'Księgowa pyta o marże. Policz, ile kosztują nas składniki każdego koktajlu i ile zostaje z ceny. Najbardziej opłacalne na górze.',
-      en: 'The accountant is asking about margins. Work out what the ingredients of each cocktail cost us and how much of the price is left. Most profitable at the top.',
-    },
-    task: {
-      pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników (suma amount × price_per_unit) i marżę (price minus koszt), posortowane od największej marży.',
-      en: 'For each cocktail show the name, the ingredient cost (sum of amount × price_per_unit) and the margin (price minus cost), sorted from the highest margin.',
-    },
-    columns: ['name', { pl: 'koszt', en: 'cost' }, { pl: 'marża', en: 'margin' }],
-    hints: [
-      {
-        pl: 'Koszt jednego składnika w koktajlu to r.amount * i.price_per_unit. Koszt całego koktajlu to SUM tych iloczynów.',
-        en: 'The cost of one ingredient in a cocktail is r.amount * i.price_per_unit. The whole cocktail costs the SUM of those products.',
-      },
-      {
-        pl: 'Pogrupuj po koktajlu. Marżę policzysz w SELECT: c.price - SUM(...). Alias możesz użyć w ORDER BY.',
-        en: 'Group by cocktail. Calculate the margin in SELECT: c.price - SUM(...). You can use the alias in ORDER BY.',
-      },
-      `SELECT c.name,
-       ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost,
-       ROUND(c.price - SUM(r.amount * i.price_per_unit), 2) AS margin
-FROM cocktails c
-JOIN recipes r ON r.cocktail_id = c.id
-JOIN ingredients i ON i.id = r.ingredient_id
-GROUP BY c.id, c.name, c.price
-ORDER BY margin DESC;`,
-    ],
-    solution: `SELECT c.name,
-       ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost,
-       ROUND(c.price - SUM(r.amount * i.price_per_unit), 2) AS margin
-FROM cocktails c
-JOIN recipes r ON r.cocktail_id = c.id
-JOIN ingredients i ON i.id = r.ingredient_id
-GROUP BY c.id, c.name, c.price
-ORDER BY margin DESC;`,
-    check: { orderBy: [2] },
-    mistakes: [
-      {
-        query: `SELECT c.name, SUM(i.price_per_unit) AS cost, c.price - SUM(i.price_per_unit) AS margin
-FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
-GROUP BY c.id ORDER BY margin DESC;`,
-        message: {
-          pl: 'Robot policzył cenę jednego mililitra każdego składnika, a nie całej porcji. Pomnóż price_per_unit przez amount.',
-          en: 'The robot added up the price of a single ml of each ingredient, not the whole portion. Multiply price_per_unit by amount.',
-        },
-      },
-      {
-        query: `SELECT c.name, SUM(r.amount * i.price_per_unit) AS cost, c.price - SUM(r.amount * i.price_per_unit) AS margin
-FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
-GROUP BY c.id ORDER BY margin;`,
-        message: {
-          pl: 'Liczby są dobre, ale na górze są najmniej opłacalne drinki. Posortuj malejąco: ORDER BY margin DESC.',
-          en: 'The numbers are right, but the least profitable drinks are at the top. Sort descending: ORDER BY margin DESC.',
-        },
-      },
-    ],
-    successMessage: {
-      pl: 'Old Fashioned wygrywa z marżą prawie 23 zł. Pani Halina: „Robot dostaje premię. W oleju”. 🛢️',
-      en: 'Old Fashioned wins with a margin of almost 23 zł. Ms Halina: "The robot gets a bonus. In oil." 🛢️',
-    },
-  },
   // ───────────── Paczka 2 (średnie–trudne) ─────────────
   {
     // Trudność 1/5 w paczce 2: IN + JOIN + DISTINCT
@@ -671,4 +663,73 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
   },
   // Seria „Awaria robota” (zadania 12–17): src/levels/breakdown.ts
   ...breakdownLevels,
+  {
+    // Trudność 4/5 w paczce 2: JOIN + GROUP BY + obliczenia na kolumnach (do grudnia 2026 było to ostatnie zadanie paczki 1)
+    id: 'margins',
+    difficulty: 4,
+    pack: 2,
+    title: { pl: 'Na czym zarabiamy?', en: 'Where do we make money?' },
+    character: 'manager',
+    speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
+    story: {
+      pl: 'Księgowa pyta o marże. Policz, ile kosztują nas składniki każdego koktajlu i ile zostaje z ceny. Najbardziej opłacalne na górze.',
+      en: 'The accountant is asking about margins. Work out what the ingredients of each cocktail cost us and how much of the price is left. Most profitable at the top.',
+    },
+    task: {
+      pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników (suma amount × price_per_unit) i marżę (price minus koszt), posortowane od największej marży.',
+      en: 'For each cocktail show the name, the ingredient cost (sum of amount × price_per_unit) and the margin (price minus cost), sorted from the highest margin.',
+    },
+    columns: ['name', { pl: 'koszt', en: 'cost' }, { pl: 'marża', en: 'margin' }],
+    hints: [
+      {
+        pl: 'Koszt jednego składnika w koktajlu to r.amount * i.price_per_unit. Koszt całego koktajlu to SUM tych iloczynów.',
+        en: 'The cost of one ingredient in a cocktail is r.amount * i.price_per_unit. The whole cocktail costs the SUM of those products.',
+      },
+      {
+        pl: 'Pogrupuj po koktajlu. Marżę policzysz w SELECT: c.price - SUM(...). Alias możesz użyć w ORDER BY.',
+        en: 'Group by cocktail. Calculate the margin in SELECT: c.price - SUM(...). You can use the alias in ORDER BY.',
+      },
+      `SELECT c.name,
+       ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost,
+       ROUND(c.price - SUM(r.amount * i.price_per_unit), 2) AS margin
+FROM cocktails c
+JOIN recipes r ON r.cocktail_id = c.id
+JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id, c.name, c.price
+ORDER BY margin DESC;`,
+    ],
+    solution: `SELECT c.name,
+       ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost,
+       ROUND(c.price - SUM(r.amount * i.price_per_unit), 2) AS margin
+FROM cocktails c
+JOIN recipes r ON r.cocktail_id = c.id
+JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id, c.name, c.price
+ORDER BY margin DESC;`,
+    check: { orderBy: [2] },
+    mistakes: [
+      {
+        query: `SELECT c.name, SUM(i.price_per_unit) AS cost, c.price - SUM(i.price_per_unit) AS margin
+FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id ORDER BY margin DESC;`,
+        message: {
+          pl: 'Robot policzył cenę jednego mililitra każdego składnika, a nie całej porcji. Pomnóż price_per_unit przez amount.',
+          en: 'The robot added up the price of a single ml of each ingredient, not the whole portion. Multiply price_per_unit by amount.',
+        },
+      },
+      {
+        query: `SELECT c.name, SUM(r.amount * i.price_per_unit) AS cost, c.price - SUM(r.amount * i.price_per_unit) AS margin
+FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id ORDER BY margin;`,
+        message: {
+          pl: 'Liczby są dobre, ale na górze są najmniej opłacalne drinki. Posortuj malejąco: ORDER BY margin DESC.',
+          en: 'The numbers are right, but the least profitable drinks are at the top. Sort descending: ORDER BY margin DESC.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'Old Fashioned wygrywa z marżą prawie 23 zł. Pani Halina: „Robot dostaje premię. W oleju”. 🛢️',
+      en: 'Old Fashioned wins with a margin of almost 23 zł. Ms Halina: "The robot gets a bonus. In oil." 🛢️',
+    },
+  },
 ];
