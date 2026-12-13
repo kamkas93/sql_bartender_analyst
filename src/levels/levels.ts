@@ -84,6 +84,8 @@ export const levels: Level[] = [
       'SELECT name, price FROM cocktails WHERE is_alcoholic = 0;',
     ],
     solution: 'SELECT name, price FROM cocktails WHERE is_alcoholic = 0;',
+    // Kolejność kolumn dowolna: price, name też jest dobrze (prośba Kamila).
+    check: { anyColumnOrder: true },
     mistakes: [
       {
         query: 'SELECT name, price FROM cocktails WHERE is_alcoholic = 1;',

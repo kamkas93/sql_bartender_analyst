@@ -199,6 +199,25 @@ describe('awaria robota', () => {
     expect(checkResult(swapped.result, exp.result, { orderBy: [1] }).correct).toBe(false);
   });
 
+  it('przy dobrych danych w złej kolejności kolumn mówi wprost, żeby zmienić kolejność', () => {
+    const exp = db.run('SELECT name, price FROM cocktails WHERE price <= 25 ORDER BY price;');
+    const swapped = db.run('SELECT price, name FROM cocktails WHERE price <= 25 ORDER BY price;');
+    if (!exp.ok || !swapped.ok) throw new Error('query failed');
+    const v = checkResult(swapped.result, exp.result, { orderBy: [1] }, 'pl');
+    expect(v.correct).toBe(false);
+    expect(!v.correct && v.columnOrder).toBe(true);
+    expect(!v.correct && v.reason).toMatch(/Prawie dobrze.*name, price/);
+  });
+
+  it('w „Kierowcy” kolejność kolumn jest dowolna', () => {
+    const level = levels.find((l) => l.id === 'no-alcohol')!;
+    expect(evaluate(level, 'pl', 'SELECT price, name FROM cocktails WHERE is_alcoholic = 0;')).toBeTruthy();
+    const exp = db.run(tr(level.solution, 'pl'));
+    const swapped = db.run('SELECT price, name FROM cocktails WHERE is_alcoholic = 0;');
+    if (!exp.ok || !swapped.ok) throw new Error('query failed');
+    expect(checkResult(swapped.result, exp.result, level.check).correct).toBe(true);
+  });
+
   it('paczka 2 ma po najwyżej dwa zadania na poziom', () => {
     expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
   });

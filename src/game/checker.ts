@@ -11,6 +11,7 @@ const msg = {
     content: 'Liczba wierszy się zgadza, ale ich zawartość jest inna niż oczekiwana.',
     duplicates: 'W wyniku są powtórzone wiersze. Bez nich wynik byłby poprawny. Spróbuj SELECT DISTINCT.',
     order: 'Dane się zgadzają, ale kolejność wierszy jest inna niż oczekiwana.',
+    columnOrder: (cols: string) => `Prawie dobrze! Dane się zgadzają, tylko kolumny są w innej kolejności. Ustaw je tak: ${cols}.`,
   },
   en: {
     noRows: 'The query returned no rows. Check the conditions in WHERE.',
@@ -20,6 +21,7 @@ const msg = {
     content: 'The row count matches, but the contents differ from what was expected.',
     duplicates: 'The result has duplicate rows. Without them it would be correct. Try SELECT DISTINCT.',
     order: 'The data matches, but the row order differs from what was expected.',
+    columnOrder: (cols: string) => `Almost there! The data is right, only the columns are in a different order. Put them like this: ${cols}.`,
   },
 };
 
@@ -64,7 +66,9 @@ function alignColumns(player: QueryResult, expected: QueryResult): QueryResult {
   return player;
 }
 
-export type CheckVerdict = { correct: true } | { correct: false; reason: string; mistake?: boolean };
+export type CheckVerdict =
+  | { correct: true }
+  | { correct: false; reason: string; mistake?: boolean; /** Dobre dane, zła kolejność kolumn. */ columnOrder?: boolean };
 
 /** Normalizacja wartości: liczby zaokrąglamy, żeby 12.5 i 12.50000001 były równe. */
 function norm(v: SqlValue): string {
@@ -118,6 +122,10 @@ export function checkResult(
     return { correct: false, reason: m.rows(expected.rows.length, player.rows.length) };
   }
   if (!sameMultiset(player.rows, expected.rows)) {
+    // Dane mogą być dobre, tylko w innej kolejności kolumn: mówimy o tym wprost.
+    if (alignColumns(player, expected) !== player) {
+      return { correct: false, reason: m.columnOrder(expected.columns.join(', ')), columnOrder: true };
+    }
     return { correct: false, reason: m.content };
   }
   if (opts.orderBy?.length) {
