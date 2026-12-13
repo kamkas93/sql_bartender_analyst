@@ -283,7 +283,8 @@ export const levels: Level[] = [
 FROM cocktails
 GROUP BY glass
 ORDER BY cocktails_count DESC;`,
-    check: { orderBy: [1] },
+    // Kolejność kolumn dowolna: COUNT(*), glass też jest dobrze (prośba Kamila).
+    check: { orderBy: [1], anyColumnOrder: true },
     mistakes: [
       {
         query: 'SELECT glass, COUNT(*) FROM cocktails;',

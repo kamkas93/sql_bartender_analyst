@@ -186,6 +186,19 @@ describe('awaria robota', () => {
     session.close();
   });
 
+  it('w „Braki w szkle” kolejność kolumn jest dowolna, ale sortowanie dalej się liczy', () => {
+    const level = levels.find((l) => l.id === 'glass-count')!;
+    const exp = db.run(tr(level.solution, 'pl'));
+    const swapped = db.run('SELECT COUNT(*), glass FROM cocktails GROUP BY glass ORDER BY 1 DESC;');
+    const swappedAsc = db.run('SELECT COUNT(*) AS n, glass FROM cocktails GROUP BY glass ORDER BY n;');
+    if (!exp.ok || !swapped.ok || !swappedAsc.ok) throw new Error('query failed');
+    expect(checkResult(swapped.result, exp.result, level.check).correct).toBe(true);
+    expect(checkResult(swappedAsc.result, exp.result, level.check).correct).toBe(false);
+    expect(tr(findMistake('', swappedAsc.result, level.mistakes, (q) => db.run(q), level.check) ?? '', 'pl')).toMatch(/DESC/);
+    // Bez tej opcji (inne zadania) zamienione kolumny są błędem.
+    expect(checkResult(swapped.result, exp.result, { orderBy: [1] }).correct).toBe(false);
+  });
+
   it('paczka 2 ma po najwyżej dwa zadania na poziom', () => {
     expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
   });
