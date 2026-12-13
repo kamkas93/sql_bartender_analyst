@@ -57,7 +57,7 @@ const content: Record<
   }
 > = {
   pl: {
-    title: '🍸 Witaj w barze „Pod Kluczem Głównym”',
+    title: '🍸 Witaj w Primary Key Bar',
     steps: [
       {
         sprite: 'pani-halina',
