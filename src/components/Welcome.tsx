@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Lang } from '../i18n';
 import type { CharacterSprite } from '../levels/types';
 import { CharacterAvatar } from './CharacterAvatar';
+import { BASE_TIP, COLUMNS_PENALTY, HINT_PERCENT, PACK_MULTIPLIER } from '../game/tips';
 
 const SEEN_KEY = 'sql-bartender-welcome-seen';
 
@@ -34,7 +35,26 @@ interface Step {
  */
 const content: Record<
   Lang,
-  { title: string; steps: Step[]; howTitle: string; how: string[]; next: string; back: string; skip: string; start: string; close: string }
+  {
+    title: string;
+    steps: Step[];
+    howTitle: string;
+    how: string[];
+    tipsTitle: string;
+    tipsIntro: string;
+    stars: string;
+    tip: string;
+    hints: string;
+    hintRow: (n: number) => string;
+    solutionRow: string;
+    columnsRow: string;
+    tipsNotes: string[];
+    next: string;
+    back: string;
+    skip: string;
+    start: string;
+    close: string;
+  }
 > = {
   pl: {
     title: '🍸 Witaj w barze „Pod Kluczem Głównym”',
@@ -63,6 +83,18 @@ const content: Record<
           'Goście (i ja) mówimy po ludzku. Ty tłumaczysz to na zapytania SQL, a RX-8 robi resztę. Dobre zapytanie to zadowolony gość. Złe zapytanie to iskrzący robot i wpis do mojego zeszytu. 📒 Zaczynamy pierwszą zmianę?',
         ],
       },
+    ],
+    tipsTitle: '💰 Napiwki',
+    tipsIntro: 'Za każde zaliczone zadanie gość zostawia napiwek. Im trudniejsze zadanie, tym wyższy napiwek:',
+    stars: 'Trudność',
+    tip: 'Napiwek',
+    hints: 'Ile dostajesz',
+    hintRow: (n) => (n === 0 ? 'bez podpowiedzi' : `${n} ${n === 1 ? 'podpowiedź' : 'podpowiedzi'}`),
+    solutionRow: 'gotowe rozwiązanie (ostatnia podpowiedź)',
+    columnsRow: '„Pokaż kolumny wyniku”',
+    tipsNotes: [
+      `Paczka 2 płaci ×${String(PACK_MULTIPLIER[2]).replace('.', ',')}, paczka 3 ×${PACK_MULTIPLIER[3]}.`,
+      'Napiwek dostajesz tylko za pierwsze zaliczenie zadania. Suma jest u góry ekranu.',
     ],
     howTitle: '📋 Jak grać',
     how: [
@@ -107,6 +139,18 @@ const content: Record<
         ],
       },
     ],
+    tipsTitle: '💰 Tips',
+    tipsIntro: 'Every solved task earns a tip from the guest. The harder the task, the bigger the tip:',
+    stars: 'Difficulty',
+    tip: 'Tip',
+    hints: 'You get',
+    hintRow: (n) => (n === 0 ? 'no hints' : `${n} ${n === 1 ? 'hint' : 'hints'}`),
+    solutionRow: 'ready-made solution (last hint)',
+    columnsRow: '"Show result columns"',
+    tipsNotes: [
+      `Pack 2 pays ×${PACK_MULTIPLIER[2]}, pack 3 ×${PACK_MULTIPLIER[3]}.`,
+      'You get a tip only the first time you solve a task. The total is at the top of the screen.',
+    ],
     howTitle: '📋 How to play',
     how: [
       '🙋 Read what the guest wants and the goal marked with 🎯.',
@@ -125,10 +169,22 @@ const content: Record<
 };
 
 /** Okno powitalne z tłem fabularnym: kim jest gracz i dlaczego obsługuje robota. */
-export function Welcome({ lang, onClose, langSwitch }: { lang: Lang; onClose: () => void; langSwitch?: ReactNode }) {
+export function Welcome({
+  lang,
+  onClose,
+  langSwitch,
+  rulesFirst = false,
+}: {
+  lang: Lang;
+  onClose: () => void;
+  langSwitch?: ReactNode;
+  /** Otwórz od razu na zasadach gry (przycisk „Zasady gry”), a nie na fabule. */
+  rulesFirst?: boolean;
+}) {
   const c = content[lang];
-  const total = c.steps.length + 1;
-  const [step, setStep] = useState(0);
+  // Kroki: fabuła (postacie), potem „Jak grać” i „Napiwki”.
+  const total = c.steps.length + 2;
+  const [step, setStep] = useState(rulesFirst ? c.steps.length : 0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const last = step === total - 1;
 
@@ -176,7 +232,7 @@ export function Welcome({ lang, onClose, langSwitch }: { lang: Lang; onClose: ()
               ))}
             </div>
           </div>
-        ) : (
+        ) : step === c.steps.length ? (
           <div className="welcome-how" key={step}>
             <h3>{c.howTitle}</h3>
             <ul>
@@ -184,6 +240,58 @@ export function Welcome({ lang, onClose, langSwitch }: { lang: Lang; onClose: ()
                 <li key={i}>{h}</li>
               ))}
             </ul>
+          </div>
+        ) : (
+          <div className="welcome-how welcome-tips" key={step}>
+            <h3>{c.tipsTitle}</h3>
+            <p>{c.tipsIntro}</p>
+            <div className="tips-tables">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{c.stars}</th>
+                    <th>{c.tip}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(BASE_TIP).map(([d, zl]) => (
+                    <tr key={d}>
+                      <td className="stars">{'★'.repeat(Number(d))}</td>
+                      <td>{zl} zł</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <table>
+                <thead>
+                  <tr>
+                    <th>💡</th>
+                    <th>{c.hints}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {HINT_PERCENT.map((pct, n) => (
+                    <tr key={n}>
+                      <td>{c.hintRow(n)}</td>
+                      <td>{pct}%</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td>{c.solutionRow}</td>
+                    <td>0%</td>
+                  </tr>
+                  <tr>
+                    <td>{c.columnsRow}</td>
+                    <td>−{COLUMNS_PENALTY}%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            {c.tipsNotes.map((n, i) => (
+              <p key={i} className="muted small">
+                {n}
+              </p>
+            ))}
           </div>
         )}
         <div className="welcome-dots" aria-hidden="true">
