@@ -16,8 +16,18 @@ beforeAll(async () => {
 
 describe('poziomy', () => {
   it('paczka 1 ma po dwa zadania na każdy poziom trudności, ułożone rosnąco', () => {
-    const pack = levels.slice(0, 10).map((l) => l.difficulty);
+    const pack = levels.filter((l) => l.pack === 1).map((l) => l.difficulty);
     expect(pack).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+  });
+
+  it('każda paczka jest posortowana i ma najwyżej dwa zadania na poziom, a zadania idą paczkami', () => {
+    const packs = levels.map((l) => l.pack);
+    expect([...packs].sort()).toEqual(packs);
+    for (const p of new Set(packs)) {
+      const d = levels.filter((l) => l.pack === p).map((l) => l.difficulty);
+      expect([...d].sort()).toEqual(d);
+      for (let k = 1; k <= 5; k++) expect(d.filter((x) => x === k).length).toBeLessThanOrEqual(2);
+    }
   });
 
   it('mają unikalne id', () => {
@@ -26,30 +36,34 @@ describe('poziomy', () => {
 
   for (const level of levels) {
     it(`${level.id}: rozwiązanie wzorcowe działa i zwraca dane`, () => {
-      const res = db.run(level.solution);
+      const res = db.run(tr(level.solution, 'pl'));
       expect(res.ok).toBe(true);
       if (res.ok) expect(res.result.rows.length).toBeGreaterThan(0);
     });
 
     it(`${level.id}: rozwiązanie daje ten sam kształt wyniku w obu językach bazy`, () => {
-      const pl = new GameDatabase(SQL, seeds.pl).run(level.solution);
-      const en = new GameDatabase(SQL, seeds.en).run(level.solution);
+      const pl = new GameDatabase(SQL, seeds.pl).run(tr(level.solution, 'pl'));
+      const en = new GameDatabase(SQL, seeds.en).run(tr(level.solution, 'en'));
       if (!pl.ok || !en.ok) throw new Error('solution failed');
       expect(en.result.rows.length).toBe(pl.result.rows.length);
       expect(en.result.columns.length).toBe(pl.result.columns.length);
+      expect(pl.result.rows.length).toBeGreaterThan(0);
     });
 
     it(`${level.id}: wszystkie teksty mają obie wersje językowe`, () => {
-      const texts = [level.title, level.speaker, level.story, level.task, level.successMessage, ...level.hints, ...(level.mistakes ?? []).map((m) => m.message)];
+      const texts = [level.solution, level.title, level.speaker, level.story, level.task, level.successMessage, ...level.hints, ...(level.mistakes ?? []).map((m) => m.message)];
       for (const text of texts) {
         for (const lang of ['pl', 'en'] as Lang[]) expect(tr(text, lang).length).toBeGreaterThan(0);
       }
     });
 
     it(`${level.id}: ostatnia podpowiedź jest poprawnym rozwiązaniem`, () => {
-      const hint = db.run(tr(level.hints[level.hints.length - 1], 'pl'));
-      const expected = db.run(level.solution);
-      expect(hint.ok && expected.ok && checkResult(hint.result, expected.result, level.check).correct).toBe(true);
+      for (const lang of ['pl', 'en'] as Lang[]) {
+        const langDb = new GameDatabase(SQL, seeds[lang]);
+        const hint = langDb.run(tr(level.hints[level.hints.length - 1], lang));
+        const expected = langDb.run(tr(level.solution, lang));
+        expect(hint.ok && expected.ok && checkResult(hint.result, expected.result, level.check).correct).toBe(true);
+      }
     });
   }
 });
@@ -94,12 +108,16 @@ describe('typowe błędy', () => {
   for (const level of levels) {
     for (const [i, m] of (level.mistakes ?? []).entries()) {
       if (!m.query) continue;
-      it(`${level.id}: błąd ${i + 1} działa, jest niepoprawny i zostaje rozpoznany`, () => {
-        const wrong = db.run(m.query!);
-        const expected = db.run(level.solution);
-        if (!wrong.ok || !expected.ok) throw new Error(wrong.ok ? 'solution' : wrong.error);
-        expect(checkResult(wrong.result, expected.result, level.check).correct).toBe(false);
-        expect(findMistake(m.query!, wrong.result, level.mistakes, (q) => db.run(q), level.check)).toBe(m.message);
+      it(`${level.id}: błąd ${i + 1} działa, jest niepoprawny i zostaje rozpoznany (PL i EN)`, () => {
+        for (const lang of ['pl', 'en'] as Lang[]) {
+          const langDb = new GameDatabase(SQL, seeds[lang]);
+          const query = tr(m.query!, lang);
+          const wrong = langDb.run(query);
+          const expected = langDb.run(tr(level.solution, lang));
+          if (!wrong.ok || !expected.ok) throw new Error(wrong.ok ? 'solution' : wrong.error);
+          expect(checkResult(wrong.result, expected.result, level.check).correct).toBe(false);
+          expect(findMistake(query, wrong.result, level.mistakes, (q) => langDb.run(q), level.check, lang)).toBe(m.message);
+        }
       });
     }
   }
@@ -126,7 +144,7 @@ describe('typowe błędy', () => {
 describe('dane', () => {
   it('Strawberry Mojito i Mai Tai zawierają rum w obu językach', () => {
     for (const seed of [seeds.pl, seeds.en]) {
-      const r = new GameDatabase(SQL, seed).run(levels.find((l) => l.id === 'rum-lover')!.solution);
+      const r = new GameDatabase(SQL, seed).run(tr(levels.find((l) => l.id === 'rum-lover')!.solution, 'pl'));
       if (!r.ok) throw new Error(r.error);
       const names = r.result.rows.map((row) => row[0]);
       expect(names).toEqual(expect.arrayContaining(['Strawberry Mojito', 'Mai Tai']));

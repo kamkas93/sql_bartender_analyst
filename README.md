@@ -70,6 +70,15 @@ Paczka 1 (łatwe–średnie) ma 10 zadań, po dwa na każdy poziom trudności:
 | ★★★★ | Robot zapomniał przepisu, Pirat przy barze | JOIN trzech tabel, JOIN + LIKE |
 | ★★★★★ | Raport dla managera, Na czym zarabiamy? | JOIN + GROUP BY + daty, obliczenia i marże |
 
+Paczka 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowie:
+
+| Trudność | Zadania | Czego uczą |
+|---|---|---|
+| ★ | Coś kwaśnego | IN (lista wartości) + JOIN + DISTINCT |
+
+Nowe zadanie oznacz polami `pack` i `difficulty`. Gdy `solution` porównuje nazwy składników
+(różne w PL i EN), podaj je jako `{ pl: '…', en: '…' }`; to samo dotyczy `query` w `mistakes`.
+
 ## Jak dodać własne zadanie
 
 Dopisz obiekt na końcu tablicy w `src/levels/levels.ts`:
@@ -78,7 +87,8 @@ Dopisz obiekt na końcu tablicy w `src/levels/levels.ts`:
 {
   // Trudność 4/5
   id: 'gin-lover',                 // unikalny identyfikator
-  difficulty: 4,                   // 1–5, widoczne w grze jako gwiazdki
+  difficulty: 4,                   // 1–5 w obrębie paczki, widoczne w grze jako gwiazdki
+  pack: 1,                         // 1 = łatwe–średnie, 2 = średnie–trudne, 3 = bardzo trudne
   title: { pl: 'Fan ginu', en: 'Gin lover' },
   character: 'guest',              // 'guest' | 'manager' | 'robot'
   avatar: '🧔',                     // opcjonalnie: własna ikonka postaci

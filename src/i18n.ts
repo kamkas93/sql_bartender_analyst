@@ -59,6 +59,7 @@ export const ui = {
     solutionError: 'Błąd w zapytaniu wzorcowym poziomu:',
     language: 'Język',
     difficulty: 'Trudność',
+    pack: (n: number) => `Paczka ${n}`,
   },
   en: {
     loading: '🍸 The robot is polishing glasses…',
@@ -92,5 +93,6 @@ export const ui = {
     solutionError: 'Error in the level reference query:',
     language: 'Language',
     difficulty: 'Difficulty',
+    pack: (n: number) => `Pack ${n}`,
   },
 } as const;

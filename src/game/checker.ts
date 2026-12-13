@@ -1,6 +1,6 @@
 import type { SqlValue } from 'sql.js';
 import type { QueryResult } from '../db/database';
-import type { Lang } from '../i18n';
+import { tr, type Lang, type Text } from '../i18n';
 
 const msg = {
   pl: {
@@ -110,16 +110,17 @@ export function checkResult(
 export function findMistake<T>(
   playerSql: string,
   player: QueryResult,
-  mistakes: { query?: string; pattern?: RegExp; message: T }[] | undefined,
+  mistakes: { query?: Text; pattern?: RegExp; message: T }[] | undefined,
   runQuery: (sql: string) => { ok: true; result: QueryResult } | { ok: false; error: string },
   opts: CheckOptions = {},
+  lang: Lang = 'pl',
 ): T | null {
   for (const m of mistakes ?? []) {
     if (m.pattern?.test(playerSql)) {
       return m.message;
     }
     if (m.query) {
-      const wrong = runQuery(m.query);
+      const wrong = runQuery(tr(m.query, lang));
       if (wrong.ok && checkResult(player, wrong.result, opts).correct) return m.message;
     }
   }

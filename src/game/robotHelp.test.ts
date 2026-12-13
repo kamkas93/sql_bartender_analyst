@@ -35,6 +35,7 @@ describe('tłumaczenie błędów', () => {
   it('literówka w słowie kluczowym', () => expect(errorOf('SELECT name FORM cocktails')).toMatch(/FROM/));
   it('niejednoznaczna kolumna', () =>
     expect(errorOf('SELECT name FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id')).toMatch(/kilku tabelach/));
+  it('= z listą zamiast IN', () => expect(errorOf("SELECT * FROM ingredients WHERE name = ('Gin', 'Wódka')")).toMatch(/IN/));
   it('niezamknięty tekst', () => expect(errorOf("SELECT * FROM cocktails WHERE name = 'Mojito")).toMatch(/apostrof/));
   it('nie podpowiada przy zupełnie innym słowie', () => expect(closest('xyzxyz', ['name', 'price'])).toBeNull());
 });

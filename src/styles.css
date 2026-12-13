@@ -118,3 +118,6 @@ td.null { color: var(--muted); font-style: italic; }
 .difficulty { margin: -4px 0 10px; font-size: 0.85rem; color: var(--muted); }
 .stars { color: var(--accent); letter-spacing: 2px; margin-left: 4px; }
 .stars.off { color: var(--border); margin-left: 0; }
+.pack { display: flex; gap: 6px; align-items: center; padding: 3px 8px 3px 10px; border: 1px solid var(--border); border-radius: 22px; }
+.pack-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-right: 2px; }
+.levels { flex-wrap: wrap; justify-content: flex-end; }

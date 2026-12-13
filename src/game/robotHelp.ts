@@ -69,6 +69,7 @@ const M = {
       `Nie rozumiem polecenia w okolicy „${w}”. Sprawdź kolejność: SELECT … FROM … JOIN … WHERE … GROUP BY … ORDER BY …`,
     incomplete: 'Polecenie urywa się w połowie. Może brakuje zamykającego nawiasu, apostrofu albo końca warunku?',
     quote: "Tekst w apostrofach nie został zamknięty. Każdy tekst musi mieć apostrof na początku i na końcu, np. 'Mojito'.",
+    rowValue: 'Znak = porównuje z jedną wartością, a w nawiasie jest ich kilka. Do sprawdzania listy wartości służy IN: kolumna IN (\'A\', \'B\').',
     aggregate: 'Funkcji takich jak SUM czy COUNT nie można używać w WHERE. Do warunków na sumach służy HAVING (po GROUP BY).',
     generic: (e: string) => `Robot nie zrozumiał polecenia: ${e}`,
     onArithmetic: (on: string) =>
@@ -102,6 +103,7 @@ const M = {
       `I can't understand the order near "${w}". Check the clause order: SELECT … FROM … JOIN … WHERE … GROUP BY … ORDER BY …`,
     incomplete: 'The order stops halfway. Maybe a closing bracket, quote or the end of a condition is missing?',
     quote: "A text value in quotes was not closed. Every text needs a quote at the start and the end, e.g. 'Mojito'.",
+    rowValue: "The = sign compares with one value, but the brackets hold several. To check a list of values use IN: column IN ('A', 'B').",
     aggregate: 'Functions like SUM or COUNT cannot be used in WHERE. Use HAVING (after GROUP BY) for conditions on totals.',
     generic: (e: string) => `The robot did not understand the order: ${e}`,
     onArithmetic: (on: string) =>
@@ -159,6 +161,7 @@ export function explainError(error: string, schema: SchemaInfo, lang: Lang = 'pl
   if (/incomplete input/i.test(error)) return t.incomplete;
   if (/unrecognized token: "'/i.test(error)) return t.quote;
   if (/misuse of aggregate/i.test(error)) return t.aggregate;
+  if (/row value misused/i.test(error)) return t.rowValue;
   return t.generic(error);
 }
 

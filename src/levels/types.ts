@@ -10,7 +10,7 @@ export type Character = 'guest' | 'manager' | 'robot';
  * - `pattern`: wyrażenie regularne sprawdzane na tekście zapytania gracza (dodaj flagę i, np. /price\s*</i).
  */
 export interface Mistake {
-  query?: string;
+  query?: Text;
   pattern?: RegExp;
   message: Text;
 }
@@ -27,6 +27,11 @@ export interface Level {
    * 3 = funkcje agregujące i GROUP BY, 4 = JOIN, 5 = JOIN + GROUP BY + obliczenia.
    */
   difficulty: 1 | 2 | 3 | 4 | 5;
+  /**
+   * Paczka zadań: 1 = łatwe–średnie, 2 = średnie–trudne, 3 = bardzo trudne.
+   * W każdej pełnej paczce jest po dwa zadania na każdy poziom trudności (liczony w obrębie paczki).
+   */
+  pack: 1 | 2 | 3;
   /** Kto zleca zadanie: gość, manager albo sam robot. */
   character: Character;
   /** Własna ikonka postaci (emoji). Domyślnie zależy od `character`. */
@@ -39,8 +44,11 @@ export interface Level {
   task: Text;
   /** Podpowiedzi odkrywane po kolei. */
   hints: Text[];
-  /** Zapytanie wzorcowe: wynik gracza porównujemy z jego wynikiem. */
-  solution: string;
+  /**
+   * Zapytanie wzorcowe: wynik gracza porównujemy z jego wynikiem.
+   * Jeśli porównuje nazwy składników (różne w PL i EN), podaj { pl, en }.
+   */
+  solution: Text;
   check?: CheckOptions;
   /** Typowe błędy z podpowiedziami w klimacie gry, pokazywane zamiast ogólnego komunikatu. */
   mistakes?: Mistake[];

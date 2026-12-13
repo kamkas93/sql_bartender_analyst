@@ -8,12 +8,13 @@ import type { Level } from './types';
  * Rozwiązanie musi działać na obu wersjach bazy (seed.sql i seed.en.sql),
  * więc nie porównuj w nim nazw składników, tylko np. nazwy koktajli, które są wspólne.
  */
-// Paczka 1 (łatwe–średnie): po dwa zadania na każdy poziom trudności 1–5.
+// Paczka 1 (łatwe–średnie): po dwa zadania na każdy poziom trudności 1–5. Paczka 2 zaczyna się niżej.
 export const levels: Level[] = [
   {
     // Trudność 1/5
     id: 'menu',
     difficulty: 1,
+    pack: 1,
     title: { pl: 'Pierwszy gość', en: 'The first guest' },
     character: 'guest',
     speaker: { pl: 'Ania, stolik 3', en: 'Ania, table 3' },
@@ -56,6 +57,7 @@ export const levels: Level[] = [
     // Trudność 1/5
     id: 'no-alcohol',
     difficulty: 1,
+    pack: 1,
     title: { pl: 'Kierowca', en: 'The driver' },
     character: 'guest',
     speaker: { pl: 'Bartek, stolik 7', en: 'Bartek, table 7' },
@@ -97,6 +99,7 @@ export const levels: Level[] = [
     // Trudność 2/5
     id: 'budget',
     difficulty: 2,
+    pack: 1,
     title: { pl: 'Ograniczony budżet', en: 'On a budget' },
     character: 'guest',
     speaker: { pl: 'Celina, stolik 1', en: 'Celina, table 1' },
@@ -146,6 +149,7 @@ export const levels: Level[] = [
     // Trudność 2/5: LIKE i symbol %
     id: 'mojito-fan',
     difficulty: 2,
+    pack: 1,
     title: { pl: 'Fanka Mojito', en: 'The Mojito fan' },
     character: 'guest',
     speaker: { pl: 'Gosia, stolik 4', en: 'Gosia, table 4' },
@@ -194,6 +198,7 @@ export const levels: Level[] = [
     // Trudność 3/5: funkcje agregujące bez GROUP BY
     id: 'menu-stats',
     difficulty: 3,
+    pack: 1,
     title: { pl: 'Karta w liczbach', en: 'The menu in numbers' },
     character: 'manager',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
@@ -242,6 +247,7 @@ export const levels: Level[] = [
     // Trudność 3/5: GROUP BY + HAVING
     id: 'regulars',
     difficulty: 3,
+    pack: 1,
     title: { pl: 'Stali bywalcy', en: 'The regulars' },
     character: 'manager',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
@@ -295,6 +301,7 @@ ORDER BY orders_count DESC;`,
     // Trudność 4/5
     id: 'mojito-recipe',
     difficulty: 4,
+    pack: 1,
     title: { pl: 'Robot zapomniał przepisu', en: 'The robot forgot the recipe' },
     character: 'robot',
     speaker: { pl: 'Robo-barman RX-8', en: 'Robo-bartender RX-8' },
@@ -361,6 +368,7 @@ JOIN ingredients i ON i.id = r.ingredient_id;`,
     // Trudność 4/5: JOIN + LIKE na składnikach + DISTINCT
     id: 'rum-lover',
     difficulty: 4,
+    pack: 1,
     title: { pl: 'Pirat przy barze', en: 'A pirate at the bar' },
     character: 'guest',
     avatar: '🏴‍☠️',
@@ -437,6 +445,7 @@ WHERE i.name LIKE '%rum%';`,
     // Trudność 5/5
     id: 'yesterday-report',
     difficulty: 5,
+    pack: 1,
     title: { pl: 'Raport dla managera', en: 'A report for the manager' },
     character: 'manager',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
@@ -511,6 +520,7 @@ GROUP BY c.name ORDER BY sold DESC;`,
     // Trudność 5/5: JOIN + GROUP BY + obliczenia na kolumnach
     id: 'margins',
     difficulty: 5,
+    pack: 1,
     title: { pl: 'Na czym zarabiamy?', en: 'Where do we make money?' },
     character: 'manager',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
@@ -572,6 +582,86 @@ GROUP BY c.id ORDER BY margin;`,
     successMessage: {
       pl: 'Old Fashioned wygrywa z marżą prawie 23 zł. Pani Halina: „Robot dostaje premię. W oleju”. 🛢️',
       en: 'Old Fashioned wins with a margin of almost 23 zł. Ms Halina: "The robot gets a bonus. In oil." 🛢️',
+    },
+  },
+  // ───────────── Paczka 2 (średnie–trudne) ─────────────
+  {
+    // Trudność 1/5 w paczce 2: IN + JOIN + DISTINCT
+    id: 'sour-drinks',
+    difficulty: 1,
+    pack: 2,
+    title: { pl: 'Coś kwaśnego', en: 'Something sour' },
+    character: 'guest',
+    speaker: { pl: 'Leon, stolik 2', en: 'Leon, table 2' },
+    story: {
+      pl: 'Nie lubię słodkich drinków. Co macie kwaśnego?',
+      en: "I don't like sweet drinks. What do you have that's sour?",
+    },
+    task: {
+      pl: 'Pokaż nazwy koktajli, które zawierają przynajmniej jeden kwaśny składnik: sok z limonki, sok z cytryny albo limonkę. Każdy koktajl tylko raz.',
+      en: 'Show the names of cocktails that contain at least one sour ingredient: lime juice, lemon juice or lime. Each cocktail only once.',
+    },
+    hints: [
+      {
+        pl: "Zamiast pisać name = 'A' OR name = 'B' OR name = 'C', możesz napisać name IN ('A', 'B', 'C').",
+        en: "Instead of name = 'A' OR name = 'B' OR name = 'C', you can write name IN ('A', 'B', 'C').",
+      },
+      {
+        pl: 'Nazwy składników sprawdź w tabeli ingredients (przycisk „podejrzyj”). Koktajl z dwoma kwaśnymi składnikami pojawi się dwa razy, więc dodaj DISTINCT.',
+        en: 'Check the exact ingredient names in the ingredients table (the "peek" button). A cocktail with two sour ingredients will appear twice, so add DISTINCT.',
+      },
+      {
+        pl: "SELECT DISTINCT c.name\nFROM cocktails c\nJOIN recipes r ON r.cocktail_id = c.id\nJOIN ingredients i ON i.id = r.ingredient_id\nWHERE i.name IN ('Sok z limonki', 'Sok z cytryny', 'Limonka');",
+        en: "SELECT DISTINCT c.name\nFROM cocktails c\nJOIN recipes r ON r.cocktail_id = c.id\nJOIN ingredients i ON i.id = r.ingredient_id\nWHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');",
+      },
+    ],
+    solution: {
+      pl: `SELECT DISTINCT c.name
+FROM cocktails c
+JOIN recipes r ON r.cocktail_id = c.id
+JOIN ingredients i ON i.id = r.ingredient_id
+WHERE i.name IN ('Sok z limonki', 'Sok z cytryny', 'Limonka');`,
+      en: `SELECT DISTINCT c.name
+FROM cocktails c
+JOIN recipes r ON r.cocktail_id = c.id
+JOIN ingredients i ON i.id = r.ingredient_id
+WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
+    },
+    mistakes: [
+      {
+        query: {
+          pl: "SELECT DISTINCT c.name FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id WHERE i.name IN ('Sok z limonki', 'Sok z cytryny');",
+          en: "SELECT DISTINCT c.name FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id WHERE i.name IN ('Lime juice', 'Lemon juice');",
+        },
+        message: {
+          pl: 'Brakuje Shirley Temple! Kawałek limonki też jest kwaśny. Dopisz do listy IN trzeci składnik: limonkę.',
+          en: 'Shirley Temple is missing! A piece of lime is sour too. Add the third ingredient, lime, to the IN list.',
+        },
+      },
+      {
+        query: {
+          pl: "SELECT DISTINCT c.name FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id WHERE i.name = 'Sok z limonki';",
+          en: "SELECT DISTINCT c.name FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id WHERE i.name = 'Lime juice';",
+        },
+        message: {
+          pl: 'Robot szukał tylko soku z limonki, więc pominął drinki z cytryną. Znak = porównuje z jedną wartością. Żeby sprawdzić całą listę, użyj IN (...).',
+          en: 'The robot only looked for lime juice, so it missed the lemon drinks. The = sign compares with one value. To check a whole list, use IN (...).',
+        },
+      },
+      {
+        query: {
+          pl: "SELECT DISTINCT c.name FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id WHERE i.name IN ('Sok z limonki', 'Sok z cytryny', 'Limonka') AND c.is_alcoholic = 1;",
+          en: "SELECT DISTINCT c.name FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime') AND c.is_alcoholic = 1;",
+        },
+        message: {
+          pl: 'Leon nie mówił nic o alkoholu. Pokaż też kwaśne drinki bezalkoholowe.',
+          en: 'Leon said nothing about alcohol. Show the sour alcohol-free drinks too.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'Leon wybiera Whiskey Sour i krzywi się z zadowoleniem. Robot notuje: „gość lubi kwaśne”. 🍋',
+      en: 'Leon picks a Whiskey Sour and puckers up happily. The robot notes: "guest likes sour". 🍋',
     },
   },
 ];

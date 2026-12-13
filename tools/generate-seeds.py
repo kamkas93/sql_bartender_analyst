@@ -59,7 +59,7 @@ cocktails = [
  ("Virgin Mojito","highball","budowany",18,0,[("Sok z limonki",25),("Syrop cukrowy",20),("Mięta",8),("Woda gazowana",150)]),
  ("Shirley Temple","highball","budowany",16,0,[("Piwo imbirowe",150),("Syrop grenadina",20),("Limonka",1)]),
  ("Virgin Colada","hurricane","blendowany",19,0,[("Mleczko kokosowe",50),("Sok ananasowy",120)]),
- ("Sunset Lemonade","highball","budowany",15,0,[("Sok z cytryny",30),("Sok pomarańczowy",80),("Syrop grenadina",10),("Woda gazowana",60)]),
+ ("Sunset Lemonade","highball","budowany",15,0,[("Sok z cytryny",30),("Sok pomarańczowy",80),("Syrop grenadina",10),("Woda gazowana",60),("Limonka",1)]),
  ("Strawberry Mojito","highball","budowany",30,1,[("Biały rum",50),("Sok z limonki",25),("Syrop cukrowy",15),("Mięta",8),("Truskawki",3),("Woda gazowana",60)]),
  ("Mai Tai","old fashioned","wstrząsany",34,1,[("Biały rum",30),("Ciemny rum",30),("Triple sec",15),("Sok z limonki",25),("Syrop migdałowy",15)]),
 ]

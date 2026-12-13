@@ -119,14 +119,14 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
         setVerdict(null);
         return;
       }
-      const expected = db.run(level.solution);
+      const expected = db.run(tr(level.solution, lang));
       if (!expected.ok) {
         setVerdict({ correct: false, reason: `${t.solutionError} ${expected.error}` });
         return;
       }
       let v = checkResult(res.result, expected.result, level.check, lang);
       if (!v.correct) {
-        const hint = findMistake(query, res.result, level.mistakes, (q) => db.run(q), level.check);
+        const hint = findMistake(query, res.result, level.mistakes, (q) => db.run(q), level.check, lang);
         if (hint) {
           v = { correct: false, reason: tr(hint, lang), mistake: true };
           setNotes([]); // podpowiedź z zadania jest ważniejsza niż ogólne uwagi
@@ -166,15 +166,22 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
       <header>
         <h1>🍸 SQL Bartender Analyst</h1>
         <nav className="levels">
-          {levels.map((l, i) => (
-            <button
-              key={l.id}
-              className={`level-dot ${i === index ? 'active' : ''} ${solvedSet.has(l.id) ? 'solved' : ''}`}
-              onClick={() => goTo(i)}
-              title={`${tr(l.title, lang)} (${'★'.repeat(l.difficulty)})`}
-            >
-              {solvedSet.has(l.id) ? '✓' : i + 1}
-            </button>
+          {[...new Set(levels.map((l) => l.pack))].map((pack) => (
+            <div key={pack} className="pack">
+              <span className="pack-label">{t.pack(pack)}</span>
+              {levels.map((l, i) =>
+                l.pack !== pack ? null : (
+                  <button
+                    key={l.id}
+                    className={`level-dot ${i === index ? 'active' : ''} ${solvedSet.has(l.id) ? 'solved' : ''}`}
+                    onClick={() => goTo(i)}
+                    title={`${tr(l.title, lang)} (${'★'.repeat(l.difficulty)})`}
+                  >
+                    {solvedSet.has(l.id) ? '✓' : i + 1}
+                  </button>
+                ),
+              )}
+            </div>
           ))}
           {confirmReset ? (
             <span className="confirm">
@@ -200,7 +207,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               {t.task} {index + 1}: {tr(level.title, lang)}
             </h2>
             <p className="difficulty" title={t.difficulty}>
-              {t.difficulty}: <span className="stars">{'★'.repeat(level.difficulty)}</span>
+              {t.pack(level.pack)} · {t.difficulty}: <span className="stars">{'★'.repeat(level.difficulty)}</span>
               <span className="stars off">{'★'.repeat(5 - level.difficulty)}</span>
             </p>
             <div className="bubble">
