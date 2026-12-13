@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { sql, SQLite } from '@codemirror/lang-sql';
 import { keymap } from '@codemirror/view';
 import { Prec } from '@codemirror/state';
 import type { SqlJsStatic } from 'sql.js';
-import { GameDatabase, type QueryOutcome } from './db/database';
+import { GameDatabase, type GameSession, type QueryOutcome } from './db/database';
 import { loadSqlJs } from './db/loadSql';
 import { seeds } from './db/seeds';
 import { levels } from './levels/levels';
@@ -15,6 +15,8 @@ import { loadLang, saveLang, tr, ui, type Lang } from './i18n';
 import { ResultTable } from './components/ResultTable';
 import { SchemaPanel } from './components/SchemaPanel';
 import { LanguageSwitch } from './components/LanguageSwitch';
+import { Workbench } from './components/Workbench';
+import { contentsQuery, describeDiff } from './game/workbench';
 
 const avatars = { guest: '🙋', manager: '👩‍💼', robot: '🤖' } as const;
 
@@ -56,9 +58,36 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   const [hintsShown, setHintsShown] = useState(0);
   const [confirmReset, setConfirmReset] = useState(false);
   const [notes, setNotes] = useState<string[]>([]);
+
+  // Zadania zmieniające dane (seria „Awaria robota”) działają na sesji, której stan zostaje między poleceniami.
+  const setupSql = level.setup ? tr(level.setup, lang) : '';
+  const stateMode = !!level.stateQuery;
+  const sessionRef = useRef<GameSession | null>(null);
+  const historyRef = useRef<string[]>([]);
+  const [tick, setTick] = useState(0);
+  const refresh = () => setTick((n) => n + 1);
+
+  const startSession = useCallback(() => {
+    sessionRef.current?.close();
+    sessionRef.current = setupSql ? db.session(setupSql) : null;
+    historyRef.current = [];
+    setTick((n) => n + 1);
+  }, [db, setupSql]);
+
+  useEffect(() => {
+    startSession();
+    return () => {
+      sessionRef.current?.close();
+      sessionRef.current = null;
+    };
+  }, [startSession]);
+
+  const baseSchema = useMemo(() => db.schema(), [db]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const schema = useMemo(() => sessionRef.current?.schema() ?? baseSchema, [baseSchema, tick]);
   const schemaInfo = useMemo<SchemaInfo>(
-    () => ({ tables: db.schema().map((s) => ({ name: s.table, columns: s.columns.map((c) => c.name), rowCount: s.rowCount })) }),
-    [db],
+    () => ({ tables: schema.map((s) => ({ name: s.table, columns: s.columns.map((c) => c.name), rowCount: s.rowCount })) }),
+    [schema],
   );
 
   const solvedSet = useMemo(() => new Set(progress.solved), [progress.solved]);
@@ -108,7 +137,12 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
         setNotes([t.emptyEditor]);
         return;
       }
-      const res = db.run(query);
+      const session = sessionRef.current;
+      const res = session ? session.run(query) : db.run(query);
+      if (session) {
+        if (res.ok) historyRef.current.push(query);
+        refresh();
+      }
       setOutcome(res);
       const robotNotes = [
         ...lintQuery(query, lang),
@@ -119,14 +153,14 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
         setVerdict(null);
         return;
       }
-      const expected = db.run(tr(level.solution, lang));
+      const expected = db.run(tr(level.solution, lang), setupSql);
       if (!expected.ok) {
         setVerdict({ correct: false, reason: `${t.solutionError} ${expected.error}` });
         return;
       }
       let v = checkResult(res.result, expected.result, level.check, lang);
       if (!v.correct) {
-        const hint = findMistake(query, res.result, level.mistakes, (q) => db.run(q), level.check, lang);
+        const hint = findMistake(query, res.result, level.mistakes, (q) => db.run(q, setupSql), level.check, lang);
         if (hint) {
           v = { correct: false, reason: tr(hint, lang), mistake: true };
           setNotes([]); // podpowiedź z zadania jest ważniejsza niż ogólne uwagi
@@ -140,8 +174,56 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [db, level, progress, solvedSet, schemaInfo, lang],
+    [db, level, progress, solvedSet, schemaInfo, lang, setupSql],
   );
+
+  /** Sprawdza stan tabel roboczych (zadania z `stateQuery`). */
+  const checkState = () => {
+    const session = sessionRef.current;
+    if (!session || !level.stateQuery) return;
+    const solution = tr(level.solution, lang);
+    const player = session.run(level.stateQuery);
+    const expected = db.stateAfter(setupSql, solution, level.stateQuery);
+    if (!player.ok || !expected.ok) {
+      setVerdict({ correct: false, reason: `${t.solutionError} ${!expected.ok ? expected.error : ''}` });
+      return;
+    }
+    let v = checkResult(player.result, expected.result, level.check, lang);
+    if (!v.correct) {
+      const hint = findMistake(
+        historyRef.current.join('\n'),
+        player.result,
+        level.mistakes,
+        (q) => db.stateAfter(setupSql, q, level.stateQuery!),
+        level.check,
+        lang,
+      );
+      let reason = hint ? tr(hint, lang) : t.stateNotYet;
+      if (!hint && level.diffTable) {
+        const got = session.run(contentsQuery(level.diffTable));
+        const want = db.stateAfter(setupSql, solution, contentsQuery(level.diffTable));
+        const diff = got.ok && want.ok ? describeDiff(level.diffTable, got.result, want.result, lang) : null;
+        if (diff) reason = diff;
+      }
+      v = { correct: false, reason, mistake: true };
+    }
+    setVerdict(v);
+    if (v.correct && !solvedSet.has(level.id)) {
+      updateProgress({ ...progress, solved: [...progress.solved, level.id] });
+    }
+  };
+
+  const pourDownSink = () => {
+    const sql = 'DELETE FROM shaker;';
+    run(sql, false);
+    setNotes([t.sinkDone(sql)]);
+  };
+
+  const restartLevel = () => {
+    startSession();
+    clearFeedback();
+    setNotes([t.restartDone]);
+  };
 
   const extensions = useMemo(
     () => [
@@ -151,14 +233,14 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
           {
             key: 'Mod-Enter',
             run: (view) => {
-              run(view.state.doc.toString(), true);
+              run(view.state.doc.toString(), !stateMode);
               return true;
             },
           },
         ]),
       ),
     ],
-    [run],
+    [run, stateMode],
   );
 
   return (
@@ -202,7 +284,15 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
 
       <main>
         <aside>
-          <section className="panel story">
+          {level.event === 'breakdown' && (
+            <div className="breakdown-banner" role="alert">
+              <span className="spark">⚡</span> {t.breakdownBanner(
+                levels.filter((l) => l.event === 'breakdown').indexOf(level) + 1,
+                levels.filter((l) => l.event === 'breakdown').length,
+              )} <span className="spark">⚡</span>
+            </div>
+          )}
+          <section className={`panel story ${level.event ?? ''}`}>
             <h2>
               {t.task} {index + 1}: {tr(level.title, lang)}
             </h2>
@@ -211,7 +301,9 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               <span className="stars off">{'★'.repeat(5 - level.difficulty)}</span>
             </p>
             <div className="bubble">
-              <span className="avatar">{level.avatar ?? avatars[level.character]}</span>
+              <span className={`avatar ${level.event === 'breakdown' && level.avatar === '💥' ? 'sparking' : ''}`}>
+                {level.avatar ?? avatars[level.character]}
+              </span>
               <div>
                 <strong>{tr(level.speaker, lang)}</strong>
                 <p>{tr(level.story, lang)}</p>
@@ -231,7 +323,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               )}
             </div>
           </section>
-          <SchemaPanel key={lang} db={db} lang={lang} onPeek={(q) => run(q, false)} />
+          <SchemaPanel schema={schema} lang={lang} onPeek={(q) => run(q, false)} />
         </aside>
 
         <section className="workspace">
@@ -245,12 +337,27 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               basicSetup={{ autocompletion: true }}
             />
             <div className="actions">
-              <button onClick={() => run(code, true)}>{t.serve}</button>
-              <button className="secondary" onClick={() => run(code, false)}>
-                {t.runOnly}
-              </button>
+              {stateMode ? (
+                <>
+                  <button onClick={() => run(code, false)}>{t.execute}</button>
+                  <button className="done" onClick={checkState}>
+                    {t.checkState}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button onClick={() => run(code, true)}>{t.serve}</button>
+                  <button className="secondary" onClick={() => run(code, false)}>
+                    {t.runOnly}
+                  </button>
+                </>
+              )}
             </div>
           </div>
+
+          {sessionRef.current && (
+            <Workbench session={sessionRef.current} tick={tick} lang={lang} onSink={pourDownSink} onRestart={restartLevel} />
+          )}
 
           {verdict && (
             <div className={`panel verdict ${verdict.correct ? 'ok' : 'bad'}`}>

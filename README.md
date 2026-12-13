@@ -75,6 +75,22 @@ Paczka 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowi
 | Trudność | Zadania | Czego uczą |
 |---|---|---|
 | ★ | Coś kwaśnego | IN (lista wartości) + JOIN + DISTINCT |
+| ★★ | Awaria! Do shakera, Ups, ręka się omsknęła | INSERT … VALUES, UPDATE i DELETE z WHERE |
+| ★★★ | Wstrząśnięte czy zmieszane?, Przelej do kieliszka | INSERT … SELECT, DELETE |
+| ★★★★ | Robot wraca | JOIN czterech tabel |
+
+### Seria „Awaria robota” (zadania 12–16)
+
+Robot RX-8 ma awarię, a gracz ręcznie robi Daiquiri dla krytyka Pana Zenona, zmieniając dane
+w tabelach roboczych `shaker`, `prep` i `glass` (`src/levels/breakdown.ts`, `src/game/workbench.ts`).
+Stan tych tabel zostaje między poleceniami, a „🚰 Wylej do zlewu” (`DELETE FROM shaker;`) i „↺ Od nowa” go czyszczą.
+
+Takie zadania mają dodatkowe pola:
+
+- `setup`: SQL wykonywany na starcie (tworzy tabele robocze, np. wypełnia shaker),
+- `stateQuery`: zapytanie odczytujące stan; gra porównuje stan gracza ze stanem po wykonaniu `solution`,
+- `diffTable`: `'shaker'` lub `'glass'`, wtedy robot wypisuje różnice składnik po składniku („za dużo: Biały rum…”),
+- `event: 'breakdown'`: czerwony baner awarii; w `mistakes` pole `query` to błędne polecenia zmieniające dane.
 
 Nowe zadanie oznacz polami `pack` i `difficulty`. Gdy `solution` porównuje nazwy składników
 (różne w PL i EN), podaj je jako `{ pl: '…', en: '…' }`; to samo dotyczy `query` w `mistakes`.

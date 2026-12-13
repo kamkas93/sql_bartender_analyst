@@ -56,4 +56,21 @@ export interface Level {
   starterSql?: Text;
   /** Komunikat po zaliczeniu. */
   successMessage: Text;
+
+  // ── Zadania, w których gracz zmienia dane (INSERT/UPDATE/DELETE) ──
+  /**
+   * SQL wykonywany przy starcie zadania (np. tworzy tabele robocze i wypełnia shaker).
+   * Jeśli jest ustawiony, stan bazy zostaje między poleceniami gracza aż do „Od nowa”.
+   */
+  setup?: Text;
+  /**
+   * Zapytanie odczytujące stan po zmianach. Jeśli jest ustawione, zadanie sprawdza STAN bazy:
+   * porównujemy wynik stateQuery u gracza z wynikiem po wykonaniu `solution` na świeżej bazie.
+   * Wtedy `query` w `mistakes` to błędne polecenia zmieniające dane.
+   */
+  stateQuery?: string;
+  /** Tabela (shaker/glass), dla której robot wypisze różnice składnik po składniku. */
+  diffTable?: 'shaker' | 'glass';
+  /** Wydarzenie specjalne, np. seria „Awaria robota”, ze swoim wyglądem. */
+  event?: 'breakdown';
 }

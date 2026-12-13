@@ -1,4 +1,5 @@
 import type { Level } from './types';
+import { breakdownLevels } from './breakdown';
 
 /**
  * Lista poziomów gry. Żeby dodać nowe zadanie, dopisz obiekt na końcu tablicy.
@@ -664,4 +665,6 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
       en: 'Leon picks a Whiskey Sour and puckers up happily. The robot notes: "guest likes sour". 🍋',
     },
   },
+  // Seria „Awaria robota” (zadania 12–16): src/levels/breakdown.ts
+  ...breakdownLevels,
 ];

@@ -1,9 +1,7 @@
-import { useState } from 'react';
-import type { GameDatabase } from '../db/database';
+import type { TableInfo } from '../db/database';
 import { ui, type Lang } from '../i18n';
 
-export function SchemaPanel({ db, lang, onPeek }: { db: GameDatabase; lang: Lang; onPeek: (sql: string) => void }) {
-  const [schema] = useState(() => db.schema());
+export function SchemaPanel({ schema, lang, onPeek }: { schema: TableInfo[]; lang: Lang; onPeek: (sql: string) => void }) {
   const t = ui[lang];
   return (
     <section className="panel">

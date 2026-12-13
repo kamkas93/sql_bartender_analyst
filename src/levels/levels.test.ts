@@ -6,6 +6,7 @@ import { levels } from './levels';
 import { seeds } from '../db/seeds';
 import { tr, type Lang } from '../i18n';
 import type { SqlJsStatic } from 'sql.js';
+import type { Level } from './types';
 
 let SQL: SqlJsStatic;
 let db: GameDatabase;
@@ -13,6 +14,13 @@ beforeAll(async () => {
   SQL = await initSqlJs();
   db = new GameDatabase(SQL, seeds.pl);
 });
+
+/** Wynik polecenia w kontekście zadania: wynik zapytania albo stan tabel po zmianach. */
+function evaluate(level: Level, lang: Lang, sql: string) {
+  const langDb = new GameDatabase(SQL, seeds[lang]);
+  const setup = level.setup ? tr(level.setup, lang) : '';
+  return level.stateQuery ? langDb.stateAfter(setup, sql, level.stateQuery) : langDb.run(sql, setup);
+}
 
 describe('poziomy', () => {
   it('paczka 1 ma po dwa zadania na każdy poziom trudności, ułożone rosnąco', () => {
@@ -36,14 +44,14 @@ describe('poziomy', () => {
 
   for (const level of levels) {
     it(`${level.id}: rozwiązanie wzorcowe działa i zwraca dane`, () => {
-      const res = db.run(tr(level.solution, 'pl'));
+      const res = evaluate(level, 'pl', tr(level.solution, 'pl'));
       expect(res.ok).toBe(true);
       if (res.ok) expect(res.result.rows.length).toBeGreaterThan(0);
     });
 
     it(`${level.id}: rozwiązanie daje ten sam kształt wyniku w obu językach bazy`, () => {
-      const pl = new GameDatabase(SQL, seeds.pl).run(tr(level.solution, 'pl'));
-      const en = new GameDatabase(SQL, seeds.en).run(tr(level.solution, 'en'));
+      const pl = evaluate(level, 'pl', tr(level.solution, 'pl'));
+      const en = evaluate(level, 'en', tr(level.solution, 'en'));
       if (!pl.ok || !en.ok) throw new Error('solution failed');
       expect(en.result.rows.length).toBe(pl.result.rows.length);
       expect(en.result.columns.length).toBe(pl.result.columns.length);
@@ -59,9 +67,8 @@ describe('poziomy', () => {
 
     it(`${level.id}: ostatnia podpowiedź jest poprawnym rozwiązaniem`, () => {
       for (const lang of ['pl', 'en'] as Lang[]) {
-        const langDb = new GameDatabase(SQL, seeds[lang]);
-        const hint = langDb.run(tr(level.hints[level.hints.length - 1], lang));
-        const expected = langDb.run(tr(level.solution, lang));
+        const hint = evaluate(level, lang, tr(level.hints[level.hints.length - 1], lang));
+        const expected = evaluate(level, lang, tr(level.solution, lang));
         expect(hint.ok && expected.ok && checkResult(hint.result, expected.result, level.check).correct).toBe(true);
       }
     });
@@ -110,13 +117,12 @@ describe('typowe błędy', () => {
       if (!m.query) continue;
       it(`${level.id}: błąd ${i + 1} działa, jest niepoprawny i zostaje rozpoznany (PL i EN)`, () => {
         for (const lang of ['pl', 'en'] as Lang[]) {
-          const langDb = new GameDatabase(SQL, seeds[lang]);
           const query = tr(m.query!, lang);
-          const wrong = langDb.run(query);
-          const expected = langDb.run(tr(level.solution, lang));
+          const wrong = evaluate(level, lang, query);
+          const expected = evaluate(level, lang, tr(level.solution, lang));
           if (!wrong.ok || !expected.ok) throw new Error(wrong.ok ? 'solution' : wrong.error);
           expect(checkResult(wrong.result, expected.result, level.check).correct).toBe(false);
-          expect(findMistake(query, wrong.result, level.mistakes, (q) => langDb.run(q), level.check, lang)).toBe(m.message);
+          expect(findMistake(query, wrong.result, level.mistakes, (q) => evaluate(level, lang, q), level.check, lang)).toBe(m.message);
         }
       });
     }
@@ -158,5 +164,29 @@ describe('dane', () => {
     if (!a.ok || !b.ok) throw new Error('query failed');
     const v = checkResult(a.result, b.result);
     expect(!v.correct && v.reason).toMatch(/DISTINCT/);
+  });
+});
+
+describe('awaria robota', () => {
+  it('stan zostaje między poleceniami w sesji, a różnice są opisane', async () => {
+    const { contentsQuery, describeDiff } = await import('../game/workbench');
+    const level = levels.find((l) => l.id === 'breakdown-shaker')!;
+    const session = db.session(tr(level.setup!, 'pl'));
+    session.run('INSERT INTO shaker VALUES (1, 30);');
+    session.run('INSERT INTO shaker VALUES (1, 30), (13, 25);');
+    const got = session.run(contentsQuery('shaker'));
+    const want = db.stateAfter(tr(level.setup!, 'pl'), tr(level.solution, 'pl'), contentsQuery('shaker'));
+    if (!got.ok || !want.ok) throw new Error('query failed');
+    expect(describeDiff('shaker', got.result, want.result, 'pl')).toMatch(/brakuje: Syrop cukrowy/);
+    session.run('INSERT INTO shaker VALUES (18, 15);');
+    const state = session.run(level.stateQuery!);
+    const expected = db.stateAfter(tr(level.setup!, 'pl'), tr(level.solution, 'pl'), level.stateQuery!);
+    if (!state.ok || !expected.ok) throw new Error('query failed');
+    expect(checkResult(state.result, expected.result).correct).toBe(true);
+    session.close();
+  });
+
+  it('paczka 2 ma po najwyżej dwa zadania na poziom', () => {
+    expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 2, 2, 3, 3, 4]);
   });
 });

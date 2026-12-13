@@ -3,7 +3,9 @@ import { ui, type Lang } from '../i18n';
 
 export function ResultTable({ result, lang, maxRows = 200 }: { result: QueryResult; lang: Lang; maxRows?: number }) {
   const t = ui[lang];
-  if (result.columns.length === 0) return <p className="muted">{t.emptyResult}</p>;
+  if (result.columns.length === 0) {
+    return <p className="muted">{result.changes ? t.changed(result.changes) : t.emptyResult}</p>;
+  }
   const rows = result.rows.slice(0, maxRows);
   return (
     <div className="table-wrap">
