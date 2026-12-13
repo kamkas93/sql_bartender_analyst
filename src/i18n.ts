@@ -86,6 +86,7 @@ export const ui = {
     method: 'metoda',
     glassType: 'szkło',
     workbench: '🛠️ Stół roboczy',
+    atTheBar: 'Przy barze siedzi',
     breakdownBanner: (step: number, total: number) => `AWARIA ROBOTA · krok ${step}/${total}`,
   },
   en: {
@@ -147,6 +148,7 @@ export const ui = {
     method: 'method',
     glassType: 'glass',
     workbench: '🛠️ Workbench',
+    atTheBar: 'Sitting at the bar',
     breakdownBanner: (step: number, total: number) => `ROBOT BREAKDOWN · step ${step}/${total}`,
   },
 } as const;

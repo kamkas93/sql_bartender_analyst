@@ -194,6 +194,18 @@ Wymagania: kwadratowy PNG z przezroczystym tłem, najlepiej **32×32** (może by
 
 Gdy w systemie włączone jest „ograniczenie ruchu”, robot od razu pokazuje wynik, bez potrząsania i konfetti.
 
+## Postacie (pixel art)
+
+W dymku z wypowiedzią zamiast emoji stoi animowana postać. Każda ma swój folder w `public/sprites/characters/` z czterema klatkami PNG 32×32:
+
+| Plik | Kiedy jest pokazywany |
+|---|---|
+| `gesture1.png`, `gesture2.png` | na zmianę na początku pętli (macha, uśmiecha się, pobrzękuje kluczykami…) |
+| `idle.png` | postać stoi |
+| `blink.png` | mrugnięcie co jakiś czas |
+
+Pętla trwa ok. 5 s (klatka po 250 ms). Gra powiększa klatki do 64×64 px (48×48 na telefonie). Postacie: `pani-halina`, `pan-zenon`, `ania`, `bartek`, `celina`, `gosia`, `leon`. Zadanie wskazuje postać polem `sprite` (np. `sprite: 'gosia'`), a pole `audience` pokazuje kogoś, kto przygląda się z boku: tak przy awarii robota przy barze siedzi Pan Zenon. Nową postać dopisz do `CHARACTER_SPRITES` w `src/levels/types.ts`; `npm test` sprawdza, czy ma wszystkie klatki. Obecne rysunki to szkic ze skryptu `tools/make-character-sprites.py`: podmień pliki na własne (te same nazwy).
+
 ## Prawa autorskie / Copyright
 
 © 2026 Kamil Kasiński. Wszelkie prawa zastrzeżone. Możesz grać na [oficjalnej stronie](https://kamkas93.github.io/sql_bartender_analyst_the_game/) i przeglądać kod, ale bez pisemnej zgody autora nie wolno kopiować, modyfikować, rozpowszechniać ani publikować gry lub jej części. Szczegóły w pliku [LICENSE](LICENSE). Biblioteki zewnętrzne zachowują swoje licencje open source (lista w `public/THIRD_PARTY_LICENSES.txt`, generowana przez `node tools/third-party-licenses.mjs`).

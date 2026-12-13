@@ -3,6 +3,10 @@ import type { Text } from '../i18n';
 
 export type Character = 'guest' | 'manager' | 'robot';
 
+/** Postacie narysowane w pixel art (foldery w public/sprites/characters/). */
+export const CHARACTER_SPRITES = ['pani-halina', 'pan-zenon', 'ania', 'bartek', 'celina', 'gosia', 'leon'] as const;
+export type CharacterSprite = (typeof CHARACTER_SPRITES)[number];
+
 /**
  * Typowy błąd gracza i podpowiedź, która go wyjaśnia.
  * Błąd rozpoznajemy na dwa sposoby (wystarczy jeden):
@@ -36,6 +40,13 @@ export interface Level {
   character: Character;
   /** Własna ikonka postaci (emoji). Domyślnie zależy od `character`. */
   avatar?: string;
+  /**
+   * Animowana postać pixel art zamiast emoji: nazwa folderu w public/sprites/characters/
+   * (np. 'pani-halina'). Gdy brak, pokazujemy `avatar` albo emoji zależne od `character`.
+   */
+  sprite?: CharacterSprite;
+  /** Postać, która przygląda się zadaniu przy barze (np. Pan Zenon podczas awarii robota). */
+  audience?: { sprite: CharacterSprite; name: Text };
   /** Imię postaci wyświetlane w dymku. */
   speaker: Text;
   /** Wypowiedź postaci (fabuła). */

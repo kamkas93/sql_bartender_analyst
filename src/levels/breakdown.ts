@@ -23,6 +23,7 @@ const robot = {
   character: 'robot' as const,
   avatar: '💥',
   speaker: { pl: 'RX-8 (tryb awaryjny)', en: 'RX-8 (emergency mode)' },
+  audience: { sprite: 'pan-zenon' as const, name: { pl: 'Pan Zenon', en: 'Mr Zenon' } },
   event: 'breakdown' as const,
   pack: 2 as const,
 };

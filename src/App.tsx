@@ -17,6 +17,7 @@ import { ResultTable } from './components/ResultTable';
 import { SchemaPanel } from './components/SchemaPanel';
 import { LanguageSwitch } from './components/LanguageSwitch';
 import { Workbench } from './components/Workbench';
+import { CharacterAvatar } from './components/CharacterAvatar';
 import { RobotShaker, type RobotMood, type RobotShow } from './components/RobotShaker';
 import { contentsQuery, describeDiff } from './game/workbench';
 
@@ -360,13 +361,23 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               <span className="stars off">{'★'.repeat(5 - level.difficulty)}</span>
             </p>
             <div className="bubble">
-              <span className={`avatar ${level.event === 'breakdown' && level.avatar === '💥' ? 'sparking' : ''}`}>
-                {level.avatar ?? avatars[level.character]}
-              </span>
-              <div>
+              {level.sprite ? (
+                <CharacterAvatar sprite={level.sprite} label={tr(level.speaker, lang)} />
+              ) : (
+                <span className={`avatar ${level.event === 'breakdown' && level.avatar === '💥' ? 'sparking' : ''}`}>
+                  {level.avatar ?? avatars[level.character]}
+                </span>
+              )}
+              <div className="bubble-text">
                 <strong>{tr(level.speaker, lang)}</strong>
                 <p>{tr(level.story, lang)}</p>
               </div>
+              {level.audience && (
+                <figure className="audience" title={`${t.atTheBar}: ${tr(level.audience.name, lang)}`}>
+                  <CharacterAvatar sprite={level.audience.sprite} label={tr(level.audience.name, lang)} />
+                  <figcaption>{tr(level.audience.name, lang)}</figcaption>
+                </figure>
+              )}
             </div>
             <p className="task">
               🎯 {tr(level.task, lang)}
