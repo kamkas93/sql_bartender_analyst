@@ -81,6 +81,7 @@ Dopisz obiekt na końcu tablicy w `src/levels/levels.ts`:
   difficulty: 4,                   // 1–5, widoczne w grze jako gwiazdki
   title: { pl: 'Fan ginu', en: 'Gin lover' },
   character: 'guest',              // 'guest' | 'manager' | 'robot'
+  avatar: '🧔',                     // opcjonalnie: własna ikonka postaci
   speaker: { pl: 'Filip, stolik 5', en: 'Filip, table 5' },
   story: { pl: 'Uwielbiam gin! Co macie z ginem?', en: 'I love gin! What do you have with gin?' },
   task: { pl: 'Pokaż nazwy koktajli zawierających gin.', en: 'Show the names of cocktails that contain gin.' },

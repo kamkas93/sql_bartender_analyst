@@ -204,7 +204,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               <span className="stars off">{'★'.repeat(5 - level.difficulty)}</span>
             </p>
             <div className="bubble">
-              <span className="avatar">{avatars[level.character]}</span>
+              <span className="avatar">{level.avatar ?? avatars[level.character]}</span>
               <div>
                 <strong>{tr(level.speaker, lang)}</strong>
                 <p>{tr(level.story, lang)}</p>

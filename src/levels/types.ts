@@ -29,6 +29,8 @@ export interface Level {
   difficulty: 1 | 2 | 3 | 4 | 5;
   /** Kto zleca zadanie: gość, manager albo sam robot. */
   character: Character;
+  /** Własna ikonka postaci (emoji). Domyślnie zależy od `character`. */
+  avatar?: string;
   /** Imię postaci wyświetlane w dymku. */
   speaker: Text;
   /** Wypowiedź postaci (fabuła). */
