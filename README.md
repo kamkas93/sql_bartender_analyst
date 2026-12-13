@@ -49,6 +49,12 @@ W grze „dziś” to 13 grudnia 2026, a zamówienia są z 11, 12 i 13 grudnia.
 
 Kolumny tekstowe mają `COLLATE NOCASE`, więc `WHERE name = 'mojito'` znajdzie „Mojito”. Uwaga: SQLite ignoruje wielkość liter tylko dla liter łacińskich bez ogonków (A–Z).
 
+## Hosting (GitHub Pages)
+
+Każdy push do `main` buduje grę i publikuje ją na https://kamkas93.github.io/sql_bartender_analyst_the_game/
+(workflow `.github/workflows/deploy.yml`). Jednorazowo trzeba włączyć Pages:
+Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+
 ## Odblokowywanie zadań i tryb DEV
 
 Kolejne zadanie otwiera się dopiero po rozwiązaniu poprzedniego (zablokowane mają 🔒).
