@@ -10,6 +10,11 @@ import { WORKBENCH_TABLES } from '../game/workbench';
  * Każde zadanie zaczyna od stanu opisanego w `setup`, więc da się je grać osobno.
  */
 
+const RECIPE_LOOKUP = `SELECT i.name, r.ingredient_id, r.amount, i.unit
+FROM recipes r
+JOIN cocktails c ON c.id = r.cocktail_id
+JOIN ingredients i ON i.id = r.ingredient_id
+WHERE c.name = 'Gimlet';`;
 const SHAKER_STATE = 'SELECT ingredient_id, SUM(amount) FROM shaker GROUP BY ingredient_id;';
 const GIMLET_IN_SHAKER = 'INSERT INTO shaker VALUES (4, 60), (13, 20), (18, 15);';
 const GIMLET_PREP = "INSERT INTO prep SELECT method, glass FROM cocktails WHERE name = 'Gimlet';";
@@ -24,18 +29,71 @@ const robot = {
 
 export const breakdownLevels: Level[] = [
   {
+    // Trudność 1/5 w paczce 2: SELECT z JOIN-em trzech tabel (sprawdzenie przepisu)
+    id: 'breakdown-recipe',
+    difficulty: 1,
+    ...robot,
+    title: { pl: 'Awaria! Sprawdź przepis', en: 'Breakdown! Check the recipe' },
+    story: {
+      pl: 'BZZT… KRZZ… Moje ramię zwarło się z dystrybutorem syropu i teraz z łokcia lecą iskry. 🔥 Przechodzę w tryb awaryjny. A przy barze siedzi Pan Zenon, najsurowszy krytyk kulinarny w mieście, i zamówił Gimleta. Dziś to Ty jesteś moimi rękami. Ja umiem już tylko wykonywać polecenia SQL… i trochę dymić. Zanim cokolwiek wlejesz, sprawdź przepis, bo moja pamięć przepisów też poszła z dymem. Tabela recipes zna tylko numery, więc połącz ją z nazwami.',
+      en: 'BZZT… KRZZ… My arm short-circuited with the syrup dispenser and now my elbow is throwing sparks. 🔥 Switching to emergency mode. And at the bar sits Mr Zenon, the harshest food critic in town, and he ordered a Gimlet. Today you are my hands. All I can still do is run SQL commands… and smoke a little. Before you pour anything, check the recipe, because my recipe memory went up in smoke too. The recipes table only knows numbers, so join it with the names.',
+    },
+    task: {
+      pl: 'Pokaż przepis na Gimleta: nazwę składnika, jego ingredient_id, ilość (amount) i jednostkę (unit). Te liczby przydadzą się w następnym kroku.',
+      en: 'Show the Gimlet recipe: the ingredient name, its ingredient_id, the amount and the unit. You will need these numbers in the next step.',
+    },
+    hints: [
+      {
+        pl: 'Potrzebujesz trzech tabel: cocktails (nazwa drinka), recipes (ilości) i ingredients (nazwy i jednostki).',
+        en: 'You need three tables: cocktails (drink name), recipes (amounts) and ingredients (names and units).',
+      },
+      {
+        pl: 'Łańcuch to cocktails → recipes → ingredients: recipes.cocktail_id = cocktails.id oraz recipes.ingredient_id = ingredients.id.',
+        en: 'The chain is cocktails → recipes → ingredients: recipes.cocktail_id = cocktails.id and recipes.ingredient_id = ingredients.id.',
+      },
+      RECIPE_LOOKUP,
+    ],
+    setup: WORKBENCH_TABLES,
+    solution: RECIPE_LOOKUP,
+    starterSql: { pl: '-- Najpierw przepis. Do shakera przejdziemy w następnym kroku.\nSELECT ', en: '-- Recipe first. We will get to the shaker in the next step.\nSELECT ' },
+    mistakes: [
+      {
+        query: `SELECT i.name, r.ingredient_id, r.amount, i.unit FROM recipes r
+JOIN ingredients i ON i.id = r.ingredient_id;`,
+        message: {
+          pl: 'RX-8 wyświetlił przepisy na wszystkie drinki naraz i zaczął się przegrzewać. Pan Zenon zamówił tylko Gimleta! Dodaj cocktails i WHERE c.name = \'Gimlet\'.',
+          en: "RX-8 displayed every drink's recipe at once and started overheating. Mr Zenon only ordered a Gimlet! Add cocktails and WHERE c.name = 'Gimlet'.",
+        },
+      },
+      {
+        query: `SELECT i.name, i.id, r.amount, i.unit FROM ingredients i
+JOIN recipes r ON i.id = r.ingredient_id
+JOIN cocktails c ON c.id = i.id
+WHERE c.name = 'Gimlet';`,
+        message: {
+          pl: 'Robot pomylił numery koktajli z numerami składników! cocktails.id i ingredients.id to dwie różne numeracje. Koktajl łącz z przepisem: cocktails.id = recipes.cocktail_id.',
+          en: 'The robot mixed up cocktail numbers with ingredient numbers! cocktails.id and ingredients.id are two separate numberings. Join the cocktail to the recipe: cocktails.id = recipes.cocktail_id.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'RX-8: „Przepis odzyskany: 60 ml ginu, 20 ml soku z limonki, 15 ml syropu. Zapisz sobie te ingredient_id, zaraz się przydadzą”. 📜',
+      en: 'RX-8: "Recipe recovered: 60 ml gin, 20 ml lime juice, 15 ml syrup. Note those ingredient_id values, you will need them in a moment." 📜',
+    },
+  },
+  {
     // Trudność 2/5 w paczce 2: INSERT INTO ... VALUES
     id: 'breakdown-shaker',
     difficulty: 2,
     ...robot,
-    title: { pl: 'Awaria! Do shakera', en: 'Breakdown! Into the shaker' },
+    title: { pl: 'Do shakera!', en: 'Into the shaker!' },
     story: {
-      pl: 'BZZT… KRZZ… Moje ramię zwarło się z dystrybutorem syropu i teraz z łokcia lecą iskry. 🔥 Przechodzę w tryb awaryjny. A przy barze siedzi Pan Zenon, najsurowszy krytyk kulinarny w mieście, i zamówił Gimleta. Dziś to Ty jesteś moimi rękami. Ja umiem już tylko wykonywać polecenia SQL… i trochę dymić.',
-      en: 'BZZT… KRZZ… My arm short-circuited with the syrup dispenser and now my elbow is throwing sparks. 🔥 Switching to emergency mode. And at the bar sits Mr Zenon, the harshest food critic in town, and he ordered a Gimlet. Today you are my hands. All I can still do is run SQL commands… and smoke a little.',
+      pl: 'Mam przepis, a Ty masz ingredient_id i ilości. Pan Zenon zaczyna bębnić palcami o bar. Czas wlać składniki do shakera. Moje ramię tylko iskrzy, więc robisz to Ty, poleceniem INSERT. 🔥',
+      en: 'I have the recipe, and you have the ingredient_id values and amounts. Mr Zenon starts drumming his fingers on the bar. Time to put the ingredients into the shaker. My arm only throws sparks, so you do it, with an INSERT command. 🔥',
     },
     task: {
-      pl: 'Wrzuć do tabeli shaker składniki Gimleta w ilościach z przepisu (tabela recipes). Każdy składnik to jeden wiersz (ingredient_id, amount). Na koniec kliknij „Gotowe, sprawdź!”.',
-      en: 'Put the Gimlet ingredients into the shaker table in the amounts from the recipe (recipes table). Each ingredient is one row (ingredient_id, amount). When done, click "Done, check it!".',
+      pl: 'Wrzuć do tabeli shaker składniki Gimleta w ilościach z przepisu, który znalazłeś w poprzednim kroku. Każdy składnik to jeden wiersz (ingredient_id, amount). Na koniec kliknij „Gotowe, sprawdź!”.',
+      en: 'Put the Gimlet ingredients into the shaker table in the amounts from the recipe you found in the previous step. Each ingredient is one row (ingredient_id, amount). When done, click "Done, check it!".',
     },
     hints: [
       {
