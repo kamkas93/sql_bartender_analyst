@@ -4,7 +4,7 @@ import type { Text } from '../i18n';
 export type Character = 'guest' | 'manager' | 'robot';
 
 /** Postacie narysowane w pixel art (foldery w public/sprites/characters/). */
-export const CHARACTER_SPRITES = ['pani-halina', 'pan-zenon', 'ania', 'bartek', 'celina', 'gosia', 'leon', 'jack', 'rx-8', 'rx-8-awaria'] as const;
+export const CHARACTER_SPRITES = ['pani-halina', 'pan-zenon', 'ania', 'bartek', 'celina', 'gosia', 'ula', 'leon', 'jack', 'rx-8', 'rx-8-awaria'] as const;
 export type CharacterSprite = (typeof CHARACTER_SPRITES)[number];
 
 /**

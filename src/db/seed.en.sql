@@ -68,6 +68,7 @@ INSERT INTO ingredients VALUES (26, 'Angostura bitters', 'garnish', 'dash', 0.05
 INSERT INTO ingredients VALUES (27, 'Cane sugar', 'garnish', 'teaspoon', 0.15, 0, 200);
 INSERT INTO ingredients VALUES (28, 'Strawberries', 'garnish', 'piece', 0.8, 0, 60);
 INSERT INTO ingredients VALUES (29, 'Orgeat syrup', 'syrup', 'ml', 0.06, 0, 700);
+INSERT INTO ingredients VALUES (30, 'Agave syrup', 'syrup', 'ml', 0.05, 0, 600);
 
 INSERT INTO cocktails VALUES (1, 'Mojito', 'highball', 'built', 28, 1);
 INSERT INTO cocktails VALUES (2, 'Cuba Libre', 'highball', 'built', 24, 1);
@@ -90,6 +91,8 @@ INSERT INTO cocktails VALUES (18, 'Sunset Lemonade', 'highball', 'built', 15, 0)
 INSERT INTO cocktails VALUES (19, 'Strawberry Mojito', 'highball', 'built', 30, 1);
 INSERT INTO cocktails VALUES (20, 'Mai Tai', 'old fashioned', 'shaken', 34, 1);
 INSERT INTO cocktails VALUES (21, 'Gimlet', 'coupe', 'shaken', 28, 1);
+INSERT INTO cocktails VALUES (22, 'Strawberry Margarita', 'coupe', 'blended', 31, 1);
+INSERT INTO cocktails VALUES (23, 'Tommy''s Margarita', 'old fashioned', 'shaken', 30, 1);
 
 INSERT INTO recipes VALUES (1, 1, 50);
 INSERT INTO recipes VALUES (1, 13, 25);
@@ -166,6 +169,14 @@ INSERT INTO recipes VALUES (20, 29, 15);
 INSERT INTO recipes VALUES (21, 4, 60);
 INSERT INTO recipes VALUES (21, 13, 20);
 INSERT INTO recipes VALUES (21, 18, 15);
+INSERT INTO recipes VALUES (22, 5, 50);
+INSERT INTO recipes VALUES (22, 6, 15);
+INSERT INTO recipes VALUES (22, 13, 25);
+INSERT INTO recipes VALUES (22, 28, 4);
+INSERT INTO recipes VALUES (22, 18, 10);
+INSERT INTO recipes VALUES (23, 5, 60);
+INSERT INTO recipes VALUES (23, 13, 30);
+INSERT INTO recipes VALUES (23, 30, 15);
 
 INSERT INTO orders VALUES (1, '2026-12-11 17:12', 7, 'Bartek');
 INSERT INTO orders VALUES (2, '2026-12-11 17:44', 9, 'Wiktor');

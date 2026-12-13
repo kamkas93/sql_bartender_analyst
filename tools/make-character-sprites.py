@@ -297,6 +297,38 @@ def gosia(st):
     if st == "blink": blink(c, s0)
     return c
 
+def ula(st):
+    """Ula, fanka Margarity (zadanie 4, dedykowane żonie Kamila): długie włosy, kolczyki, Margarita z solą na rancie."""
+    happy = st in ('gesture1', 'gesture2'); g2 = st == 'gesture2'
+    c = C(); skin = "light"; s0 = SKIN[skin][0]
+    top, td = "#e0607e", "#b54862"
+    base(c, skin, top, td, lambda c: c.r(13, 21, 18, 22, "#f08aa2"))
+    hair, hd, hl = "#6b4430", "#4a2d1f", "#8d5d40"
+    c.r(10, 4, 21, 8, hair); c.r(11, 3, 20, 3, hd)
+    c.r(8, 7, 9, 22, hair); c.r(22, 7, 23, 22, hair)                     # long hair down to the shoulders
+    c.r(7, 12, 7, 21, hd); c.r(24, 12, 24, 21, hd)
+    c.r(10, 9, 12, 9, hair); c.r(19, 9, 21, 9, hair); c.d(10, 10, hair); c.d(21, 10, hair)
+    c.row(5, 12, 17, hl); c.d(18, 4, hl)                                  # shine
+    c.d(9, 14, "#f2c94c"); c.d(22, 14, "#f2c94c")                         # earrings
+    eyes(c, "happy" if happy else "open")
+    mouth(c, "grin" if happy else "smile"); blush(c)
+    # margarita: salted rim, lime wedge; glass goes up in gestures ("cheers!"), hearts float
+    gx, gy = 19, (19 if happy else 21)
+    for i in range(7): c.d(gx+i, gy, WHITE if i % 2 == 0 else "#dfe6ee")
+    c.row(gy+1, gx, gx+6, "#e4f29a"); c.row(gy+2, gx+1, gx+5, "#e4f29a"); c.row(gy+3, gx+2, gx+4, "#c9e070")
+    c.d(gx+1, gy+1, "#f7fbd8")
+    c.r(gx+3, gy+4, gx+3, gy+6, "#cfe3ea"); c.row(gy+7, gx+1, gx+5, "#cfe3ea")
+    c.d(gx+6, gy-1, "#6cc04a"); c.d(gx+7, gy-1, "#8fdc6e"); c.d(gx+7, gy-2, "#6cc04a")
+    hand(c, gx+2, gy+4, skin)
+    if happy:
+        for i, (x, y) in enumerate(((gx-2, gy-3), (gx+9, gy-2)) if g2 else ((gx-1, gy-2), (gx+8, gy-4))):
+            c.d(x, y, "#fff3a8")                                          # clink sparkle
+        hy = 5 if g2 else 7                                               # tiny heart
+        for (x, y) in ((3,hy),(5,hy),(2,hy+1),(3,hy+1),(4,hy+1),(5,hy+1),(6,hy+1),(3,hy+2),(4,hy+2),(5,hy+2),(4,hy+3)):
+            c.d(x, y, "#e2566b")
+    if st == "blink": blink(c, s0)
+    return c
+
 def leon(st):
     happy = st in ('gesture1', 'gesture2'); g2 = st == 'gesture2'
     c = C(); skin = "mid"; s0 = SKIN[skin][0]
@@ -454,6 +486,7 @@ CHARS = [
     ("bartek", "Bartek, stolik 7", bartek),
     ("celina", "Celina, stolik 1", celina),
     ("gosia", "Gosia, stolik 4", gosia),
+    ("ula", "Ula, stolik 4", ula),
     ("leon", "Leon, stolik 2", leon),
     ("jack", "Jack, stolik 9", jack),
     ("rx-8", "Robo-barman RX-8", rx8),
@@ -472,7 +505,10 @@ FRAMES = ("idle", "blink", "gesture1", "gesture2")
 OUT = Path(__file__).resolve().parent.parent / "public" / "sprites" / "characters"
 
 if __name__ == "__main__":
+    import sys
+    only = set(sys.argv[1:])  # np. python3 tools/make-character-sprites.py ula
     for slug, label, fn in CHARS:
+        if only and slug not in only: continue
         d = OUT / slug
         d.mkdir(parents=True, exist_ok=True)
         for fname in FRAMES:

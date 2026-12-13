@@ -39,6 +39,7 @@ ingredients = [
  ("Cukier trzcinowy","dodatek","łyżeczka",0.15,0,200),
  ("Truskawki","dodatek","sztuka",0.80,0,60),
  ("Syrop migdałowy","syrop","ml",0.06,0,700),
+ ("Syrop z agawy","syrop","ml",0.05,0,600),
 ]
 # name, glass, method, price, is_alcoholic, recipe [(ingredient, amount)]
 cocktails = [
@@ -63,6 +64,9 @@ cocktails = [
  ("Strawberry Mojito","highball","budowany",30,1,[("Biały rum",50),("Sok z limonki",25),("Syrop cukrowy",15),("Mięta",8),("Truskawki",3),("Woda gazowana",60)]),
  ("Mai Tai","old fashioned","wstrząsany",34,1,[("Biały rum",30),("Ciemny rum",30),("Triple sec",15),("Sok z limonki",25),("Syrop migdałowy",15)]),
  ("Gimlet","coupe","wstrząsany",28,1,[("Gin",60),("Sok z limonki",20),("Syrop cukrowy",15)]),
+ # Margarity dla Uli (zadanie 4). Nie ma ich jeszcze w zamówieniach, więc raporty się nie zmieniają.
+ ("Strawberry Margarita","coupe","blendowany",31,1,[("Tequila",50),("Triple sec",15),("Sok z limonki",25),("Truskawki",4),("Syrop cukrowy",10)]),
+ ("Tommy's Margarita","old fashioned","wstrząsany",30,1,[("Tequila",60),("Sok z limonki",30),("Syrop z agawy",15)]),
 ]
 def q(s): return "'" + s.replace("'","''") + "'"
 
@@ -76,6 +80,7 @@ EN = {
     "Woda gazowana": "Soda water", "Piwo imbirowe": "Ginger beer", "Mleczko kokosowe": "Coconut cream",
     "Espresso": "Espresso", "Mięta": "Mint", "Limonka": "Lime", "Angostura": "Angostura bitters",
     "Cukier trzcinowy": "Cane sugar", "Truskawki": "Strawberries", "Syrop migdałowy": "Orgeat syrup",
+    "Syrop z agawy": "Agave syrup",
     # kategorie / categories
     "alkohol": "spirit", "likier": "liqueur", "wino": "wine", "sok": "juice", "syrop": "syrup", "napój": "mixer",
     "dodatek": "garnish", "inne": "other",

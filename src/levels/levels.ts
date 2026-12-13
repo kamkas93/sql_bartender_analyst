@@ -150,21 +150,21 @@ export const levels: Level[] = [
     },
   },
   {
-    // Trudność 2/5: LIKE i symbol %
-    id: 'mojito-fan',
+    // Trudność 2/5: LIKE i symbol %. Zadanie dedykowane Uli, żonie autora gry. 💛
+    id: 'margarita-fan',
     difficulty: 2,
     pack: 1,
-    title: { pl: 'Fanka Mojito', en: 'The Mojito fan' },
+    title: { pl: 'Fanka Margarity', en: 'The Margarita fan' },
     character: 'guest',
-    sprite: 'gosia',
-    speaker: { pl: 'Gosia, stolik 4', en: 'Gosia, table 4' },
+    sprite: 'ula',
+    speaker: { pl: 'Ula, stolik 4', en: 'Ula, table 4' },
     story: {
-      pl: 'Uwielbiam Mojito we wszystkich odmianach! Macie coś jeszcze z Mojito w nazwie?',
-      en: 'I love Mojito in every version! Do you have anything else with Mojito in the name?',
+      pl: 'Cześć, robocie! Margarita to moja miłość od pierwszego łyka: sól na rancie, limonka i trochę słońca w kieliszku. 🍋 Macie może jakieś inne Margarity niż klasyczna?',
+      en: 'Hi, robot! Margarita has been my love since the first sip: salt on the rim, lime and a little sunshine in a glass. 🍋 Do you have any other Margaritas besides the classic one?',
     },
     task: {
-      pl: 'Pokaż nazwę i cenę wszystkich koktajli, które mają w nazwie słowo „Mojito” (w dowolnym miejscu).',
-      en: 'Show the name and price of every cocktail with the word "Mojito" anywhere in its name.',
+      pl: 'Pokaż nazwę i cenę wszystkich koktajli, które mają w nazwie słowo „Margarita” (w dowolnym miejscu).',
+      en: 'Show the name and price of every cocktail with the word "Margarita" anywhere in its name.',
     },
     hints: [
       {
@@ -172,31 +172,31 @@ export const levels: Level[] = [
         en: 'LIKE searches for a piece of text. The % sign means "any sequence of characters".',
       },
       {
-        pl: "'%Mojito%' pasuje do tekstu, w którym Mojito jest na początku, w środku albo na końcu.",
-        en: "'%Mojito%' matches text with Mojito at the start, in the middle or at the end.",
+        pl: "'%Margarita%' pasuje do tekstu, w którym Margarita jest na początku, w środku albo na końcu.",
+        en: "'%Margarita%' matches text with Margarita at the start, in the middle or at the end.",
       },
-      "SELECT name, price FROM cocktails WHERE name LIKE '%Mojito%';",
+      "SELECT name, price FROM cocktails WHERE name LIKE '%Margarita%';",
     ],
-    solution: "SELECT name, price FROM cocktails WHERE name LIKE '%Mojito%';",
+    solution: "SELECT name, price FROM cocktails WHERE name LIKE '%Margarita%';",
     mistakes: [
       {
-        query: "SELECT name, price FROM cocktails WHERE name = 'Mojito';",
+        query: "SELECT name, price FROM cocktails WHERE name = 'Margarita';",
         message: {
-          pl: `Robot znalazł tylko klasyczne Mojito. Znak = szuka dokładnie takiego tekstu, a 'Mojito%' tylko nazw zaczynających się od Mojito. Żeby znaleźć też „Virgin Mojito” i „Strawberry Mojito”, użyj LIKE '%Mojito%'.`,
-          en: `The robot found only the classic Mojito. The = sign looks for exactly that text, and 'Mojito%' only for names starting with Mojito. To find "Virgin Mojito" and "Strawberry Mojito" too, use LIKE '%Mojito%'.`,
+          pl: `Robot znalazł tylko klasyczną Margaritę. Znak = szuka dokładnie takiego tekstu, a 'Margarita%' tylko nazw zaczynających się od Margarita. Żeby znaleźć też „Strawberry Margarita” i „Tommy's Margarita”, użyj LIKE '%Margarita%'.`,
+          en: `The robot found only the classic Margarita. The = sign looks for exactly that text, and 'Margarita%' only for names starting with Margarita. To find "Strawberry Margarita" and "Tommy's Margarita" too, use LIKE '%Margarita%'.`,
         },
       },
       {
-        pattern: /LIKE\s*'mojito'/i,
+        pattern: /LIKE\s*'margarita'/i,
         message: {
-          pl: 'LIKE bez znaku % działa jak zwykłe =. Dodaj % przed i po słowie Mojito.',
-          en: 'LIKE without % works just like =. Add % before and after the word Mojito.',
+          pl: 'LIKE bez znaku % działa jak zwykłe =. Dodaj % przed i po słowie Margarita.',
+          en: 'LIKE without % works just like =. Add % before and after the word Margarita.',
         },
       },
     ],
     successMessage: {
-      pl: 'Gosia zamawia wszystkie trzy Mojito naraz, „żeby porównać”. Robot nie dyskutuje i dorzuca truskawkę. 🍓',
-      en: 'Gosia orders all three Mojitos at once "to compare". The robot does not argue and adds an extra strawberry. 🍓',
+      pl: 'Ula zamawia wszystkie trzy Margarity, „żeby porównać”. Robot robi ze soli na rancie małe serduszka, a cały bar wznosi toast za Ulę. 💛🍸',
+      en: 'Ula orders all three Margaritas "to compare". The robot shapes the salt on the rims into tiny hearts, and the whole bar raises a toast to Ula. 💛🍸',
     },
   },
   {
