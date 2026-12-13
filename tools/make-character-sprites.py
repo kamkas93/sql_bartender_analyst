@@ -336,6 +336,117 @@ def leon(st):
     if st == "blink": blink(c, s0)
     return c
 
+def jack(st):
+    """Pirat Jack: trójgraniasty kapelusz, opaska na oku, ruda broda, kufel rumu. Gest: wznosi toast i śpiewa szanty."""
+    happy = st in ('gesture1', 'gesture2'); g2 = st == 'gesture2'
+    c = C(); skin = "mid"; s0, sd = SKIN[skin]
+    shirt, sh2 = "#e9e2d0", "#3f6fc4"
+    vest, vd = "#5a3a2a", "#43291d"
+    def neck(c):
+        c.r(12, 21, 19, 31, shirt)
+        for y in (23, 25, 27, 29, 31): c.row(y, 12, 19, sh2)          # marine stripes
+        c.r(8, 22, 11, 31, vest); c.r(20, 22, 23, 31, vest)          # open vest
+        c.d(11, 25, "#e2b84a"); c.d(11, 28, "#e2b84a")               # buttons
+    base(c, skin, vd, "#33201a", neck)
+    # tricorn hat
+    hat, hd, trim = "#2a2235", "#3d3450", "#e2b84a"
+    c.r(6, 5, 25, 7, hat); c.r(9, 2, 22, 4, hat); c.r(12, 1, 19, 1, hat)
+    c.d(5, 4, hat); c.d(26, 4, hat); c.r(5, 5, 5, 6, hat); c.r(26, 5, 26, 6, hat)
+    c.row(7, 6, 25, trim); c.d(5, 4, trim); c.d(26, 4, trim)
+    c.r(14, 3, 17, 5, WHITE); c.d(15, 4, hat); c.d(16, 4, hat); c.d(14, 5, hat) ; c.d(17, 5, hat)  # little skull
+    c.d(12, 2, hd); c.d(20, 3, hd)
+    # hair + red beard
+    hair, beard = "#b5532a", "#d9703a"
+    c.r(9, 8, 10, 13, hair); c.r(21, 8, 22, 13, hair); c.d(9, 14, hair); c.d(22, 14, hair)
+    c.r(10, 15, 21, 18, beard); c.r(11, 19, 20, 19, beard); c.r(13, 20, 18, 21, beard); c.r(15, 22, 16, 22, beard)
+    c.d(14, 21, "#e2b84a"); c.d(17, 21, "#e2b84a")                   # beard beads
+    c.r(14, 15, 17, 15, s0)
+    # eye patch over right eye, strap across forehead
+    c.r(17, 11, 19, 13, "#1f1a24"); c.d(16, 10, "#1f1a24"); c.d(15, 9, "#1f1a24"); c.d(20, 10, "#1f1a24"); c.d(21, 9, "#1f1a24")
+    c.row(10, 12, 14, "#7a3a1f")                                     # brow
+    if happy: c.d(12, 12, EYE); c.d(13, 11, EYE); c.d(14, 12, EYE)   # ^ eye
+    else: c.r(13, 12, 13, 13, EYE); c.d(12, 12, WHITE)
+    # mouth: open when singing
+    if st == "gesture1": c.r(14, 16, 17, 17, MOUTH); c.row(16, 14, 17, WHITE)
+    elif st == "gesture2": c.r(15, 16, 16, 17, MOUTH)
+    else: c.row(16, 14, 17, MOUTH); c.d(13, 15, MOUTH)
+    # rum tankard: on the table when idle, raised for a toast in gestures
+    wood, wd, foam = "#9c6a3a", "#6e4524", "#f4f1ea"
+    ty = 20 if g2 else 22 if happy else 25
+    tx = 20
+    c.r(tx, ty, tx+4, ty+6, wood); c.row(ty+2, tx, tx+4, wd); c.row(ty+5, tx, tx+4, wd)
+    c.r(tx+5, ty+2, tx+5, ty+4, wd); c.d(tx+6, ty+3, wd)            # handle
+    c.r(tx, ty-1, tx+4, ty-1, foam); c.d(tx+1, ty-2, foam); c.d(tx+3, ty-2, foam)
+    hand(c, tx-2, ty+3, skin)
+    if happy:                                                        # music notes (sea shanty)
+        ny = 9 if g2 else 11
+        nx = 2
+        c.r(nx+1, ny, nx+1, ny+3, "#f2cf4a"); c.r(nx, ny+3, nx+1, ny+4, "#f2cf4a"); c.d(nx+2, ny, "#f2cf4a"); c.d(nx+3, ny+1, "#f2cf4a")
+        c.d(4, ny-4, "#f2cf4a"); c.d(5, ny-5, "#f2cf4a")
+    if st == "blink": blink(c, s0)
+    return c
+
+
+# ---------------------------------------------------------------- RX-8
+# Robot rysujemy tymi samymi funkcjami co klatki z shakerem (tools/make-placeholder-sprites.py),
+# żeby wyglądał tak samo. RX-8 macha ręką, a w trybie awaryjnym iskrzy mu łokieć.
+
+def _robot_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("robot_sprites", Path(__file__).with_name("make-placeholder-sprites.py"))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+def _from_robot(m, rc):
+    """Zamienia płótno robota (litery kolorów) na nasze (kolory hex)."""
+    c = C()
+    hexc = {k: "#%02x%02x%02x" % v[:3] for k, v in m.C.items()}
+    for y in range(H):
+        for x in range(W):
+            if rc.px[y][x]: c.p[y][x] = hexc[rc.px[y][x]]
+    return c
+
+def _robot_blink(m, rc):
+    rc.rect(12, 8, 19, 9, "b"); rc.rect(12, 9, 13, 9, "o"); rc.rect(18, 9, 19, 9, "o")
+
+def rx8(st):
+    m = _robot_module(); rc = m.Canvas()
+    happy = st in ("gesture1", "gesture2")
+    m.body(rc, eyes="happy" if happy else "normal", mouth="smile" if happy else "flat")
+    m.arm_down(rc, "l")
+    if happy:  # macha prawą ręką
+        m.arm_up(rc, "r", top=7 if st == "gesture1" else 9)
+        if st == "gesture1": rc.rect(25, 4, 25, 5, "l")
+        else: rc.rect(21, 6, 21, 7, "l")
+        rc.dot(16, 1, "y"); rc.dot(17, 1, "y")      # antena świeci
+    else:
+        m.arm_down(rc, "r"); m.shaker(rc, 25, 17)
+    if st == "blink": _robot_blink(m, rc)
+    return _from_robot(m, rc)
+
+def rx8_emergency(st):
+    m = _robot_module(); rc = m.Canvas()
+    m.body(rc, eyes="normal", mouth="sad")
+    m.arm_down(rc, "l"); m.arm_down(rc, "r")
+    rc.rect(23, 19, 24, 20, "r")                     # rozgrzany łokieć
+    sparks = {
+        "idle": ((26, 18), (25, 21)),
+        "blink": ((26, 18), (25, 21)),
+        "gesture1": ((26, 17), (28, 19), (26, 21), (29, 15)),
+        "gesture2": ((27, 19), (25, 16), (28, 22), (30, 18)),
+    }[st]
+    for x, y in sparks:
+        rc.dot(x, y, "y")
+    if st == "gesture1":
+        rc.dot(27, 18, "a"); rc.dot(28, 17, "y")
+    if st == "gesture2":
+        rc.rect(19, 0, 20, 1, "k"); rc.dot(22, 1, "k")   # dymek z anteny
+        rc.dot(26, 19, "a")
+    if st in ("gesture1", "gesture2"):
+        rc.rect(12, 8, 13, 9, "r"); rc.rect(18, 8, 19, 9, "r")   # oczy na czerwono (alarm)
+    if st == "blink": _robot_blink(m, rc)
+    return _from_robot(m, rc)
+
 CHARS = [
     ("pani-halina", "Pani Halina, managerka", halina),
     ("pan-zenon", "Pan Zenon, krytyk kulinarny", zenon),
@@ -344,6 +455,9 @@ CHARS = [
     ("celina", "Celina, stolik 1", celina),
     ("gosia", "Gosia, stolik 4", gosia),
     ("leon", "Leon, stolik 2", leon),
+    ("jack", "Jack, stolik 9", jack),
+    ("rx-8", "Robo-barman RX-8", rx8),
+    ("rx-8-awaria", "RX-8 w trybie awaryjnym", rx8_emergency),
 ]
 
 def to_img(g, scale=1):

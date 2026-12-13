@@ -22,6 +22,7 @@ const GIMLET_PREP = "INSERT INTO prep SELECT method, glass FROM cocktails WHERE 
 const robot = {
   character: 'robot' as const,
   avatar: '💥',
+  sprite: 'rx-8-awaria' as const,
   speaker: { pl: 'RX-8 (tryb awaryjny)', en: 'RX-8 (emergency mode)' },
   audience: { sprite: 'pan-zenon' as const, name: { pl: 'Pan Zenon', en: 'Mr Zenon' } },
   event: 'breakdown' as const,
@@ -314,6 +315,7 @@ UNION ALL SELECT 'shaker', ingredient_id, SUM(amount) FROM shaker GROUP BY ingre
     difficulty: 4,
     ...robot,
     avatar: '🤖',
+    sprite: 'rx-8' as const,
     speaker: { pl: 'RX-8 (po restarcie)', en: 'RX-8 (rebooted)' },
     title: { pl: 'Robot wraca', en: 'The robot is back' },
     story: {

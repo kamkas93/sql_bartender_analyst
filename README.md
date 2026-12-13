@@ -205,7 +205,7 @@ W dymku z wypowiedzią zamiast emoji stoi animowana postać. Każda ma swój fol
 | `idle.png` | postać stoi |
 | `blink.png` | mrugnięcie co jakiś czas |
 
-Pętla trwa ok. 5 s (klatka po 250 ms). Gra powiększa klatki do 64×64 px (48×48 na telefonie). Postacie: `pani-halina`, `pan-zenon`, `ania`, `bartek`, `celina`, `gosia`, `leon`. Zadanie wskazuje postać polem `sprite` (np. `sprite: 'gosia'`), a pole `audience` pokazuje kogoś, kto przygląda się z boku: tak przy awarii robota przy barze siedzi Pan Zenon. Nową postać dopisz do `CHARACTER_SPRITES` w `src/levels/types.ts`; `npm test` sprawdza, czy ma wszystkie klatki. Obecne rysunki to szkic ze skryptu `tools/make-character-sprites.py`: podmień pliki na własne (te same nazwy).
+Pętla trwa ok. 5 s (klatka po 250 ms). Gra powiększa klatki do 64×64 px (48×48 na telefonie). Postacie: `pani-halina`, `pan-zenon`, `ania`, `bartek`, `celina`, `gosia`, `leon`, `jack`, `rx-8` (robot w dymku, macha ręką) i `rx-8-awaria` (robot z iskrzącym łokciem w zadaniach z awarią). Klatki RX-8 rysuje ten sam skrypt z elementów robota z shakera. Zadanie wskazuje postać polem `sprite` (np. `sprite: 'gosia'`), a pole `audience` pokazuje kogoś, kto przygląda się z boku: tak przy awarii robota przy barze siedzi Pan Zenon. Nową postać dopisz do `CHARACTER_SPRITES` w `src/levels/types.ts`; `npm test` sprawdza, czy ma wszystkie klatki. Obecne rysunki to szkic ze skryptu `tools/make-character-sprites.py`: podmień pliki na własne (te same nazwy).
 
 ## Prawa autorskie / Copyright
 
