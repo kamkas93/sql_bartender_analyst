@@ -78,8 +78,8 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   const [showColumns, setShowColumns] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [notes, setNotes] = useState<string[]>([]);
-  // Okno powitalne z fabułą: samo przy pierwszej wizycie, potem z przycisku „📜 Fabuła”.
-  const [showWelcome, setShowWelcome] = useState(() => !welcomeSeen());
+  // Okno powitalne: przy pierwszej wizycie od fabuły, z przycisku „📜 Zasady gry” od zasad (fabuła jest krok wstecz).
+  const [showWelcome, setShowWelcome] = useState<false | 'story' | 'rules'>(() => (welcomeSeen() ? false : 'story'));
   // Robot z shakerem pokazuje się na chwilę po każdym uruchomieniu zapytania.
   const [robot, setRobot] = useState<RobotShow | null>(null);
   const robotTimer = useRef<number | undefined>(undefined);
@@ -370,7 +370,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
           <span className="tip-total" title={t.tipTotalTitle}>
             💰 {totalTips} zł
           </span>
-          <button className="secondary" onClick={() => setShowWelcome(true)} title={t.storyTitle}>
+          <button className="secondary" onClick={() => setShowWelcome('rules')} title={t.storyTitle}>
             {t.story}
           </button>
           <LanguageSwitch lang={lang} onChange={changeLang} label={t.language} />
@@ -541,6 +541,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
         <Welcome
           lang={lang}
           onClose={() => setShowWelcome(false)}
+          rulesFirst={showWelcome === 'rules'}
           langSwitch={<LanguageSwitch lang={lang} onChange={changeLang} label={t.language} />}
         />
       )}

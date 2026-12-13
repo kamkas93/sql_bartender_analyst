@@ -323,3 +323,9 @@ button.done { background: var(--ok); color: #0f1f16; }
 }
 .tip-info { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
 .tip-earned { margin: 8px 0; font-weight: 700; color: var(--accent); }
+.welcome-tips p { margin: 0 0 8px; line-height: 1.45; }
+.tips-tables { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.tips-tables table { border-collapse: collapse; font-size: 0.9rem; }
+.tips-tables th, .tips-tables td { text-align: left; padding: 3px 10px 3px 0; border-bottom: 1px solid var(--border); }
+.tips-tables th { color: var(--muted); font-weight: 600; }
+.tips-tables .stars { color: var(--accent); }
