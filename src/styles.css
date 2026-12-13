@@ -315,3 +315,11 @@ button.done { background: var(--ok); color: #0f1f16; }
   .welcome-bubble .character-sprite { width: 64px; height: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { .welcome { animation: none; } }
+
+/* Napiwki */
+.tip-total {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: #3a2a1a; color: var(--accent); font-weight: 700; white-space: nowrap;
+}
+.tip-info { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+.tip-earned { margin: 8px 0; font-weight: 700; color: var(--accent); }

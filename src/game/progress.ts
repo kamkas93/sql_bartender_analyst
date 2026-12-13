@@ -1,8 +1,14 @@
 const KEY = 'sql-bartender-progress-v1';
 
+import type { Aids } from './tips';
+
 export interface Progress {
   solved: string[];
   current: number;
+  /** Napiwek (zł) zdobyty za każde zaliczone zadanie. */
+  tips?: Record<string, number>;
+  /** Pomoc użyta w zadaniu (podpowiedzi, kolumny); zapisana, żeby nie dało się jej „wyzerować” wyjściem z zadania. */
+  aids?: Record<string, Aids>;
 }
 
 export function loadProgress(): Progress {

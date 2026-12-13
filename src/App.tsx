@@ -11,6 +11,7 @@ import { levels } from './levels/levels';
 import { checkResult, findMistake, type CheckVerdict } from './game/checker';
 import { explainError, lintQuery, sanityCheck, type SchemaInfo } from './game/robotHelp';
 import { loadProgress, saveProgress, type Progress } from './game/progress';
+import { tipAmount, tipPercent, type Aids } from './game/tips';
 import { loadLang, saveLang, tr, ui, type Lang } from './i18n';
 import { devAvailable, loadDevMode, saveDevMode, isUnlocked } from './game/unlock';
 import { ResultTable } from './components/ResultTable';
@@ -129,6 +130,14 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
 
   const allDone = levels.every((l) => solvedSet.has(l.id));
 
+  // Napiwki: zależą od trudności zadania i od użytej pomocy (src/game/tips.ts).
+  const noAids: Aids = { hints: 0, columns: false };
+  const aidsFor = (id: string, p: Progress = progress): Aids => p.aids?.[id] ?? noAids;
+  const aids = aidsFor(level.id);
+  const totalTips = Object.values(progress.tips ?? {}).reduce((a, b) => a + b, 0);
+  const levelTip = progress.tips?.[level.id];
+  const [earned, setEarned] = useState<number | null>(null);
+
   const updateProgress = (p: Progress) => {
     setProgress(p);
     saveProgress(p);
@@ -140,11 +149,29 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
     setNotes([]);
   };
 
-  const resetLevelView = (i: number) => {
+  const resetLevelView = (i: number, p: Progress = progress) => {
+    const a = aidsFor(levels[i].id, p);
     setCode(starter(i));
-    setHintsShown(0);
-    setShowColumns(false);
+    setHintsShown(a.hints);
+    setShowColumns(a.columns);
+    setEarned(null);
     clearFeedback();
+  };
+
+  /** Zapisuje użytą pomoc (tylko w niezaliczonych zadaniach, bo napiwek już wypłacono). */
+  const takeAid = (change: Partial<Aids>) => {
+    if (change.hints !== undefined) setHintsShown(change.hints);
+    if (change.columns !== undefined) setShowColumns(change.columns);
+    if (solvedSet.has(level.id)) return;
+    updateProgress({ ...progress, aids: { ...progress.aids, [level.id]: { ...aids, ...change } } });
+  };
+
+  /** Zaliczenie zadania: zapisujemy je i wypłacamy napiwek (tylko za pierwszym razem). */
+  const markSolved = () => {
+    if (solvedSet.has(level.id)) return;
+    const tip = tipAmount(level, aids);
+    setEarned(tip);
+    updateProgress({ ...progress, solved: [...progress.solved, level.id], tips: { ...progress.tips, [level.id]: tip } });
   };
 
   const goTo = (i: number) => {
@@ -153,8 +180,9 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   };
 
   const newShift = () => {
-    updateProgress({ solved: [], current: 0 });
-    resetLevelView(0);
+    const fresh: Progress = { solved: [], current: 0 };
+    updateProgress(fresh);
+    resetLevelView(0, fresh);
     setConfirmReset(false);
   };
 
@@ -213,9 +241,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
       }
       setVerdict(v);
       if (!quiet) shake(v.correct ? 'success' : 'fail');
-      if (v.correct && !solvedSet.has(level.id)) {
-        updateProgress({ ...progress, solved: [...progress.solved, level.id] });
-      }
+      if (v.correct) markSolved();
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [db, level, progress, solvedSet, schemaInfo, lang, setupSql, columnLabels, shake],
@@ -254,9 +280,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
     }
     setVerdict(v);
     shake(v.correct ? 'success' : 'fail');
-    if (v.correct && !solvedSet.has(level.id)) {
-      updateProgress({ ...progress, solved: [...progress.solved, level.id] });
-    }
+    if (v.correct) markSolved();
   };
 
   const pourDownSink = () => {
@@ -343,6 +367,9 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               🛠 DEV {devMode ? 'ON' : 'OFF'}
             </button>
           )}
+          <span className="tip-total" title={t.tipTotalTitle}>
+            💰 {totalTips} zł
+          </span>
           <button className="secondary" onClick={() => setShowWelcome(true)} title={t.storyTitle}>
             {t.story}
           </button>
@@ -406,16 +433,29 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               ))}
               <div className="hint-buttons">
                 {hintsShown < level.hints.length && (
-                  <button className="secondary" onClick={() => setHintsShown(hintsShown + 1)}>
+                  <button
+                    className="secondary"
+                    onClick={() => takeAid({ hints: hintsShown + 1 })}
+                    title={levelTip === undefined ? t.tipAfter(tipPercent(level.hints.length, { ...aids, hints: hintsShown + 1 })) : undefined}
+                  >
                     {hintsShown === level.hints.length - 1 ? t.showSolution : t.hint} ({hintsShown + 1}/{level.hints.length})
                   </button>
                 )}
                 {!showColumns && columnLabels.length > 0 && (
-                  <button className="secondary" onClick={() => setShowColumns(true)}>
+                  <button
+                    className="secondary"
+                    onClick={() => takeAid({ columns: true })}
+                    title={levelTip === undefined ? t.tipAfter(tipPercent(level.hints.length, { ...aids, columns: true })) : undefined}
+                  >
                     {t.showColumns}
                   </button>
                 )}
               </div>
+              <p className="tip-info">
+                {levelTip !== undefined
+                  ? t.tipEarnedHere(levelTip)
+                  : t.tipNow(tipAmount(level, aids), tipPercent(level.hints.length, aids))}
+              </p>
             </div>
           </section>
           <SchemaPanel schema={schema} lang={lang} onPeek={(q) => run(q, false, true)} />
@@ -459,6 +499,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               {verdict.correct ? (
                 <>
                   <strong>{t.bravo}</strong> {tr(level.successMessage, lang)}
+                  {earned !== null && <p className="tip-earned">{t.tipEarned(earned, tipPercent(level.hints.length, aids))}</p>}
                   {index < levels.length - 1 && <button onClick={() => goTo(index + 1)}>{t.nextTask}</button>}
                   {allDone && <p>{t.allDone}</p>}
                 </>
