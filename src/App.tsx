@@ -34,6 +34,7 @@ function Game({ db }: { db: GameDatabase }) {
   const [outcome, setOutcome] = useState<QueryOutcome | null>(null);
   const [verdict, setVerdict] = useState<CheckVerdict | null>(null);
   const [hintsShown, setHintsShown] = useState(0);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const solvedSet = useMemo(() => new Set(progress.solved), [progress.solved]);
   const allDone = levels.every((l) => solvedSet.has(l.id));
@@ -43,12 +44,22 @@ function Game({ db }: { db: GameDatabase }) {
     saveProgress(p);
   };
 
-  const goTo = (i: number) => {
-    updateProgress({ ...progress, current: i });
+  const resetLevelView = (i: number) => {
     setCode(levels[i].starterSql ?? '');
     setOutcome(null);
     setVerdict(null);
     setHintsShown(0);
+  };
+
+  const goTo = (i: number) => {
+    updateProgress({ ...progress, current: i });
+    resetLevelView(i);
+  };
+
+  const newShift = () => {
+    updateProgress({ solved: [], current: 0 });
+    resetLevelView(0);
+    setConfirmReset(false);
   };
 
   const run = useCallback(
@@ -111,6 +122,19 @@ function Game({ db }: { db: GameDatabase }) {
               {solvedSet.has(l.id) ? '✓' : i + 1}
             </button>
           ))}
+          {confirmReset ? (
+            <span className="confirm">
+              Wyczyścić postęp?
+              <button onClick={newShift}>Tak</button>
+              <button className="secondary" onClick={() => setConfirmReset(false)}>
+                Anuluj
+              </button>
+            </span>
+          ) : (
+            <button className="secondary" onClick={() => setConfirmReset(true)} title="Zacznij grę od nowa">
+              🍸 Nowa zmiana
+            </button>
+          )}
         </nav>
       </header>
 

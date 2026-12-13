@@ -97,4 +97,4 @@ Porównanie po wyniku (`query`) działa niezależnie od aliasów i formatowania 
 
 Po dodaniu poziomu uruchom `npm test`: test sprawdza, że rozwiązanie działa, ostatnia podpowiedź jest poprawna, a każdy błąd z `mistakes` jest faktycznie błędny i rozpoznawany.
 
-Postęp gracza zapisuje się w `localStorage` przeglądarki.
+Postęp gracza zapisuje się w `localStorage` przeglądarki. Przycisk „🍸 Nowa zmiana” (po potwierdzeniu) czyści postęp, a numerki u góry pozwalają przejść do dowolnego zadania.

@@ -21,7 +21,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 h1 { margin: 0; font-size: 1.6rem; color: var(--accent); }
 h2 { margin: 0 0 10px; font-size: 1.05rem; }
 
-.levels { display: flex; gap: 8px; }
+.levels { display: flex; gap: 8px; align-items: center; }
+.levels > .secondary { margin-left: 12px; }
+.confirm { display: flex; gap: 8px; align-items: center; margin-left: 12px; }
 .level-dot {
   width: 36px; height: 36px; border-radius: 50%; padding: 0;
   background: var(--panel); border: 2px solid var(--border); color: var(--text);
