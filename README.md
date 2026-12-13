@@ -79,7 +79,7 @@ Paczka 1 (łatwe–średnie) ma 10 zadań, po dwa na każdy poziom trudności:
 | Trudność | Zadania | Czego uczą |
 |---|---|---|
 | ★ | Pierwszy gość, Kierowca | SELECT, WHERE |
-| ★★ | Ograniczony budżet, Fanka Mojito | ORDER BY, LIKE z % |
+| ★★ | Ograniczony budżet, Fanka Margarity | ORDER BY, LIKE z % |
 | ★★★ | Karta w liczbach, Braki w szkle | COUNT/AVG/MIN/MAX, GROUP BY + COUNT(*) + ORDER BY DESC |
 | ★★★★ | Stali bywalcy, Robot zapomniał przepisu | GROUP BY + HAVING, JOIN trzech tabel |
 | ★★★★★ | Pirat przy barze, Raport dla managera | JOIN + LIKE + DISTINCT, JOIN + GROUP BY + daty |

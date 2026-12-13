@@ -100,7 +100,7 @@ describe('sprawdzanie wyników', () => {
   it('zapytanie gracza nie psuje bazy', () => {
     db.run('DELETE FROM cocktails');
     const res = db.run('SELECT COUNT(*) FROM cocktails');
-    expect(res.ok && res.result.rows[0][0]).toBe(21);
+    expect(res.ok && res.result.rows[0][0]).toBe(23);
   });
 });
 
