@@ -2,6 +2,8 @@
   "name": "sql-bartender-analyst",
   "private": true,
   "version": "0.1.0",
+  "license": "UNLICENSED",
+  "author": "Kamil Kasiński",
   "type": "module",
   "scripts": {
     "dev": "vite",

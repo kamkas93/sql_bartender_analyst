@@ -178,3 +178,24 @@ Podpowiedzi z `mistakes` w zadaniu mają pierwszeństwo przed tymi ogólnymi.
 Po dodaniu poziomu uruchom `npm test`: test sprawdza, że rozwiązanie działa, ostatnia podpowiedź jest poprawna, każdy błąd z `mistakes` jest faktycznie błędny i rozpoznawany, a wszystkie teksty mają wersję PL i EN.
 
 Postęp gracza zapisuje się w `localStorage` przeglądarki. Przycisk „🍸 Nowa zmiana” (po potwierdzeniu) czyści postęp, a numerki u góry pozwalają przejść do dowolnego zadania.
+
+## Grafika robota (pixel art)
+
+Po uruchomieniu zapytania w rogu ekranu (na telefonie u góry) na ok. 2 s pojawia się robot: potrząsa shakerem, a potem cieszy się z dobrej odpowiedzi albo iskrzy przy błędzie. Klatki animacji to zwykłe pliki PNG w `public/sprites/robot/`:
+
+| Plik | Kiedy jest pokazywany |
+|---|---|
+| `shake1.png`, `shake2.png` | na zmianę, 6 klatek po 120 ms (potrząsanie shakerem) |
+| `success.png` | dobra odpowiedź |
+| `fail.png` | błąd w zapytaniu albo zła odpowiedź |
+| `idle.png` | zwykłe „Tylko uruchom” / „Wykonaj” bez sprawdzania |
+
+Wymagania: kwadratowy PNG z przezroczystym tłem, najlepiej **32×32** (może być też 16×16 lub 64×64). Gra powiększa go do 96×96 px (64×64 na telefonie) bez rozmywania (`image-rendering: pixelated`), więc rozmiar powinien dzielić 96 bez reszty. Żeby podmienić grafikę, nadpisz pliki o tych samych nazwach i zrób commit. Obecne klatki to tylko szkic narysowany skryptem `tools/make-placeholder-sprites.py`.
+
+Gdy w systemie włączone jest „ograniczenie ruchu”, robot od razu pokazuje wynik, bez potrząsania i konfetti.
+
+## Prawa autorskie / Copyright
+
+© 2026 Kamil Kasiński. Wszelkie prawa zastrzeżone. Możesz grać na [oficjalnej stronie](https://kamkas93.github.io/sql_bartender_analyst_the_game/) i przeglądać kod, ale bez pisemnej zgody autora nie wolno kopiować, modyfikować, rozpowszechniać ani publikować gry lub jej części. Szczegóły w pliku [LICENSE](LICENSE). Biblioteki zewnętrzne zachowują swoje licencje open source (lista w `public/THIRD_PARTY_LICENSES.txt`, generowana przez `node tools/third-party-licenses.mjs`).
+
+© 2026 Kamil Kasiński. All rights reserved. See [LICENSE](LICENSE).
