@@ -76,3 +76,13 @@ td.null { color: var(--muted); font-style: italic; }
 .robot-notes p { margin: 4px 0; line-height: 1.45; }
 .muted { color: var(--muted); }
 .small { font-size: 0.82rem; }
+
+.lang-switch {
+  display: inline-flex; margin-left: 12px; padding: 3px; gap: 2px;
+  background: #15111a; border: 1px solid var(--border); border-radius: 10px;
+}
+.lang-switch button {
+  background: transparent; color: var(--muted); border-radius: 7px;
+  padding: 6px 16px; font-size: 0.85rem; font-weight: 600;
+}
+.lang-switch button.active { background: var(--panel); color: var(--text); box-shadow: 0 0 0 1px var(--border); }

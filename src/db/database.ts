@@ -1,5 +1,4 @@
 import type { Database, SqlJsStatic, SqlValue } from 'sql.js';
-import seedSql from './seed.sql?raw';
 
 export interface QueryResult {
   columns: string[];
@@ -17,7 +16,7 @@ export type QueryOutcome =
 export class GameDatabase {
   private readonly snapshot: Uint8Array;
 
-  constructor(private readonly SQL: SqlJsStatic, seed: string = seedSql) {
+  constructor(private readonly SQL: SqlJsStatic, seed: string) {
     const db = new SQL.Database();
     db.run(seed);
     this.snapshot = db.export();
@@ -30,7 +29,6 @@ export class GameDatabase {
 
   /** Wykonuje zapytanie i zwraca wynik ostatniej instrukcji, która coś zwróciła. */
   run(sql: string): QueryOutcome {
-    if (!sql.trim()) return { ok: false, error: 'Robot czeka na polecenie, a edytor jest pusty.' };
     const db = this.open();
     try {
       const results = db.exec(sql);

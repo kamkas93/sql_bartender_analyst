@@ -1,7 +1,9 @@
 import type { QueryResult } from '../db/database';
+import { ui, type Lang } from '../i18n';
 
-export function ResultTable({ result, maxRows = 200 }: { result: QueryResult; maxRows?: number }) {
-  if (result.columns.length === 0) return <p className="muted">Zapytanie wykonane, ale nie zwróciło żadnych danych.</p>;
+export function ResultTable({ result, lang, maxRows = 200 }: { result: QueryResult; lang: Lang; maxRows?: number }) {
+  const t = ui[lang];
+  if (result.columns.length === 0) return <p className="muted">{t.emptyResult}</p>;
   const rows = result.rows.slice(0, maxRows);
   return (
     <div className="table-wrap">
@@ -26,8 +28,8 @@ export function ResultTable({ result, maxRows = 200 }: { result: QueryResult; ma
         </tbody>
       </table>
       <p className="muted small">
-        {result.rows.length} {result.rows.length === 1 ? 'wiersz' : 'wierszy'}
-        {result.rows.length > maxRows && ` (pokazano pierwsze ${maxRows})`}
+        {t.rows(result.rows.length)}
+        {result.rows.length > maxRows && t.shownFirst(maxRows)}
       </p>
     </div>
   );

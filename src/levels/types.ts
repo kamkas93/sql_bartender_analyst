@@ -1,4 +1,5 @@
 import type { CheckOptions } from '../game/checker';
+import type { Text } from '../i18n';
 
 export type Character = 'guest' | 'manager' | 'robot';
 
@@ -11,29 +12,33 @@ export type Character = 'guest' | 'manager' | 'robot';
 export interface Mistake {
   query?: string;
   pattern?: RegExp;
-  message: string;
+  message: Text;
 }
 
+/**
+ * Pola typu Text podajesz jako { pl: '…', en: '…' }.
+ * Zwykły string oznacza ten sam tekst w obu językach (przydatne np. dla SQL).
+ */
 export interface Level {
   id: string;
-  title: string;
+  title: Text;
   /** Kto zleca zadanie: gość, manager albo sam robot. */
   character: Character;
   /** Imię postaci wyświetlane w dymku. */
-  speaker: string;
+  speaker: Text;
   /** Wypowiedź postaci (fabuła). */
-  story: string;
+  story: Text;
   /** Konkretne polecenie dla gracza: co ma zwrócić zapytanie. */
-  task: string;
+  task: Text;
   /** Podpowiedzi odkrywane po kolei. */
-  hints: string[];
+  hints: Text[];
   /** Zapytanie wzorcowe: wynik gracza porównujemy z jego wynikiem. */
   solution: string;
   check?: CheckOptions;
   /** Typowe błędy z podpowiedziami w klimacie gry, pokazywane zamiast ogólnego komunikatu. */
   mistakes?: Mistake[];
   /** Tekst startowy w edytorze. */
-  starterSql?: string;
+  starterSql?: Text;
   /** Komunikat po zaliczeniu. */
-  successMessage: string;
+  successMessage: Text;
 }

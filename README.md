@@ -28,7 +28,9 @@ Inne polecenia:
 
 ```
 src/
-  db/seed.sql        # schemat i dane startowe (koktajle, składniki, przepisy, zamówienia)
+  db/seed.sql        # schemat i dane startowe po polsku (koktajle, składniki, przepisy, zamówienia)
+  db/seed.en.sql     # to samo po angielsku (nazwy składników, kategorie, szkło, metody)
+  i18n.ts            # teksty interfejsu PL/EN i zapamiętany wybór języka
   db/database.ts     # uruchamianie zapytań, każde na świeżej kopii bazy
   levels/levels.ts   # lista zadań — tu dopisujesz nowe poziomy
   game/checker.ts    # porównanie wyniku gracza z wynikiem zapytania wzorcowego
@@ -47,6 +49,15 @@ W grze „dziś” to 13 grudnia 2026, a zamówienia są z 11, 12 i 13 grudnia.
 
 Kolumny tekstowe mają `COLLATE NOCASE`, więc `WHERE name = 'mojito'` znajdzie „Mojito”. Uwaga: SQLite ignoruje wielkość liter tylko dla liter łacińskich bez ogonków (A–Z).
 
+## Wersja językowa (PL / EN)
+
+Przełącznik PL/EN jest w prawym górnym rogu, a wybór zapisuje się w przeglądarce.
+Każdy język ma własną wersję bazy: po angielsku składniki to np. „White rum” zamiast „Biały rum”.
+Nazwy koktajli, liczby i daty są takie same w obu wersjach.
+
+Obie bazy generuje skrypt `tools/generate-seeds.py`. Żeby zmienić dane, edytuj skrypt i uruchom
+`python3 tools/generate-seeds.py`, dzięki czemu oba pliki zostaną zgodne.
+
 ## Jak dodać własne zadanie
 
 Dopisz obiekt na końcu tablicy w `src/levels/levels.ts`:
@@ -54,21 +65,24 @@ Dopisz obiekt na końcu tablicy w `src/levels/levels.ts`:
 ```ts
 {
   id: 'gin-lover',                 // unikalny identyfikator
-  title: 'Fan ginu',
+  title: { pl: 'Fan ginu', en: 'Gin lover' },
   character: 'guest',              // 'guest' | 'manager' | 'robot'
-  speaker: 'Filip, stolik 5',
-  story: 'Uwielbiam gin! Co macie z ginem?',
-  task: 'Pokaż nazwy koktajli zawierających gin.',
-  hints: ['Podpowiedź 1', 'Podpowiedź 2', 'Ostatnia podpowiedź = pełne rozwiązanie'],
+  speaker: { pl: 'Filip, stolik 5', en: 'Filip, table 5' },
+  story: { pl: 'Uwielbiam gin! Co macie z ginem?', en: 'I love gin! What do you have with gin?' },
+  task: { pl: 'Pokaż nazwy koktajli zawierających gin.', en: 'Show the names of cocktails that contain gin.' },
+  hints: [
+    { pl: 'Podpowiedź 1', en: 'Hint 1' },
+    'SELECT ...',                  // zwykły string = ten sam tekst w obu językach (np. SQL)
+  ],
   solution: `SELECT c.name FROM cocktails c
 JOIN recipes r ON r.cocktail_id = c.id
 JOIN ingredients i ON i.id = r.ingredient_id
 WHERE i.name = 'Gin';`,
-  successMessage: 'Filip dostaje Negroni i jest zachwycony.',
+  successMessage: { pl: 'Filip dostaje Negroni i jest zachwycony.', en: 'Filip gets a Negroni and is delighted.' },
 }
 ```
 
-Gra uruchamia zapytanie gracza i `solution`, a potem porównuje wyniki. Domyślnie nazwy kolumn
+Rozwiązanie musi działać na obu bazach, więc porównuj w nim nazwy koktajli (wspólne), a nie składników. Gra uruchamia zapytanie gracza i `solution`, a potem porównuje wyniki. Domyślnie nazwy kolumn
 i kolejność wierszy nie mają znaczenia. Opcje w polu `check`:
 
 - `orderBy: [1]`: wiersze muszą być posortowane wg kolumny o indeksie 1 (liczone od 0); remisy mogą być w dowolnej kolejności,
@@ -83,12 +97,12 @@ mistakes: [
   {
     // błędne zapytanie: jeśli wynik gracza jest taki sam, pokazujemy message
     query: `SELECT ... JOIN cocktails c ON c.id = i.id ...`,
-    message: 'Robot pomylił numery koktajli z numerami składników!',
+    message: { pl: 'Robot pomylił numery koktajli z numerami składników!', en: 'The robot mixed up cocktail and ingredient numbers!' },
   },
   {
     // albo wzorzec szukany w tekście zapytania gracza
     pattern: /ordered_at\s*=\s*'2026-12-12'/i,
-    message: 'Kolumna ordered_at zawiera też godzinę...',
+    message: { pl: 'Kolumna ordered_at zawiera też godzinę...', en: 'The ordered_at column also holds the time...' },
   },
 ],
 ```
@@ -105,6 +119,6 @@ Niezależnie od zadania robot (`src/game/robotHelp.ts`):
 
 Podpowiedzi z `mistakes` w zadaniu mają pierwszeństwo przed tymi ogólnymi.
 
-Po dodaniu poziomu uruchom `npm test`: test sprawdza, że rozwiązanie działa, ostatnia podpowiedź jest poprawna, a każdy błąd z `mistakes` jest faktycznie błędny i rozpoznawany.
+Po dodaniu poziomu uruchom `npm test`: test sprawdza, że rozwiązanie działa, ostatnia podpowiedź jest poprawna, każdy błąd z `mistakes` jest faktycznie błędny i rozpoznawany, a wszystkie teksty mają wersję PL i EN.
 
 Postęp gracza zapisuje się w `localStorage` przeglądarki. Przycisk „🍸 Nowa zmiana” (po potwierdzeniu) czyści postęp, a numerki u góry pozwalają przejść do dowolnego zadania.

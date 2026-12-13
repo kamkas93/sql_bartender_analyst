@@ -1,5 +1,25 @@
 import type { SqlValue } from 'sql.js';
 import type { QueryResult } from '../db/database';
+import type { Lang } from '../i18n';
+
+const msg = {
+  pl: {
+    noRows: 'Zapytanie nie zwróciło żadnego wiersza. Sprawdź warunki w WHERE.',
+    columns: (want: number, got: number) => `Oczekiwano ${want} kolumn, a Twoje zapytanie zwraca ${got}.`,
+    names: (cols: string) => `Kolumny powinny nazywać się: ${cols}.`,
+    rows: (want: number, got: number) => `Oczekiwano ${want} wierszy, a Twoje zapytanie zwraca ${got}.`,
+    content: 'Liczba wierszy się zgadza, ale ich zawartość jest inna niż oczekiwana.',
+    order: 'Dane się zgadzają, ale kolejność wierszy jest inna niż oczekiwana.',
+  },
+  en: {
+    noRows: 'The query returned no rows. Check the conditions in WHERE.',
+    columns: (want: number, got: number) => `Expected ${want} columns, but your query returns ${got}.`,
+    names: (cols: string) => `The columns should be named: ${cols}.`,
+    rows: (want: number, got: number) => `Expected ${want} rows, but your query returns ${got}.`,
+    content: 'The row count matches, but the contents differ from what was expected.',
+    order: 'The data matches, but the row order differs from what was expected.',
+  },
+};
 
 export interface CheckOptions {
   /**
@@ -37,31 +57,31 @@ function sameMultiset(a: SqlValue[][], b: SqlValue[][]): boolean {
   return true;
 }
 
-export function checkResult(player: QueryResult, expected: QueryResult, opts: CheckOptions = {}): CheckVerdict {
+export function checkResult(
+  player: QueryResult,
+  expected: QueryResult,
+  opts: CheckOptions = {},
+  lang: Lang = 'pl',
+): CheckVerdict {
+  const m = msg[lang];
   if (player.rows.length === 0 && expected.rows.length > 0) {
-    return { correct: false, reason: 'Zapytanie nie zwróciło żadnego wiersza. Sprawdź warunki w WHERE.' };
+    return { correct: false, reason: m.noRows };
   }
   if (player.columns.length !== expected.columns.length) {
-    return {
-      correct: false,
-      reason: `Oczekiwano ${expected.columns.length} kolumn, a Twoje zapytanie zwraca ${player.columns.length}.`,
-    };
+    return { correct: false, reason: m.columns(expected.columns.length, player.columns.length) };
   }
   if (opts.checkColumnNames) {
     const want = expected.columns.map((c) => c.toLowerCase());
     const got = player.columns.map((c) => c.toLowerCase());
     if (want.some((c, i) => c !== got[i])) {
-      return { correct: false, reason: `Kolumny powinny nazywać się: ${expected.columns.join(', ')}.` };
+      return { correct: false, reason: m.names(expected.columns.join(', ')) };
     }
   }
   if (player.rows.length !== expected.rows.length) {
-    return {
-      correct: false,
-      reason: `Oczekiwano ${expected.rows.length} wierszy, a Twoje zapytanie zwraca ${player.rows.length}.`,
-    };
+    return { correct: false, reason: m.rows(expected.rows.length, player.rows.length) };
   }
   if (!sameMultiset(player.rows, expected.rows)) {
-    return { correct: false, reason: 'Liczba wierszy się zgadza, ale ich zawartość jest inna niż oczekiwana.' };
+    return { correct: false, reason: m.content };
   }
   if (opts.orderBy?.length) {
     // Dzielimy oczekiwany wynik na bloki o tym samym kluczu sortowania
@@ -72,7 +92,7 @@ export function checkResult(player: QueryResult, expected: QueryResult, opts: Ch
       let end = start + 1;
       while (end < expected.rows.length && key(expected.rows[end]) === key(expected.rows[start])) end++;
       if (!sameMultiset(player.rows.slice(start, end), expected.rows.slice(start, end))) {
-        return { correct: false, reason: 'Dane się zgadzają, ale kolejność wierszy jest inna niż oczekiwana.' };
+        return { correct: false, reason: m.order };
       }
       start = end;
     }
@@ -81,13 +101,13 @@ export function checkResult(player: QueryResult, expected: QueryResult, opts: Ch
 }
 
 /** Zwraca podpowiedź dla pierwszego rozpoznanego typowego błędu albo null. */
-export function findMistake(
+export function findMistake<T>(
   playerSql: string,
   player: QueryResult,
-  mistakes: { query?: string; pattern?: RegExp; message: string }[] | undefined,
+  mistakes: { query?: string; pattern?: RegExp; message: T }[] | undefined,
   runQuery: (sql: string) => { ok: true; result: QueryResult } | { ok: false; error: string },
   opts: CheckOptions = {},
-): string | null {
+): T | null {
   for (const m of mistakes ?? []) {
     if (m.pattern?.test(playerSql)) {
       return m.message;

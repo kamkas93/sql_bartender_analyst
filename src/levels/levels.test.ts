@@ -3,10 +3,15 @@ import initSqlJs from 'sql.js';
 import { GameDatabase } from '../db/database';
 import { checkResult, findMistake } from '../game/checker';
 import { levels } from './levels';
+import { seeds } from '../db/seeds';
+import { tr, type Lang } from '../i18n';
+import type { SqlJsStatic } from 'sql.js';
 
+let SQL: SqlJsStatic;
 let db: GameDatabase;
 beforeAll(async () => {
-  db = new GameDatabase(await initSqlJs());
+  SQL = await initSqlJs();
+  db = new GameDatabase(SQL, seeds.pl);
 });
 
 describe('poziomy', () => {
@@ -21,8 +26,23 @@ describe('poziomy', () => {
       if (res.ok) expect(res.result.rows.length).toBeGreaterThan(0);
     });
 
+    it(`${level.id}: rozwiązanie daje ten sam kształt wyniku w obu językach bazy`, () => {
+      const pl = new GameDatabase(SQL, seeds.pl).run(level.solution);
+      const en = new GameDatabase(SQL, seeds.en).run(level.solution);
+      if (!pl.ok || !en.ok) throw new Error('solution failed');
+      expect(en.result.rows.length).toBe(pl.result.rows.length);
+      expect(en.result.columns.length).toBe(pl.result.columns.length);
+    });
+
+    it(`${level.id}: wszystkie teksty mają obie wersje językowe`, () => {
+      const texts = [level.title, level.speaker, level.story, level.task, level.successMessage, ...level.hints, ...(level.mistakes ?? []).map((m) => m.message)];
+      for (const text of texts) {
+        for (const lang of ['pl', 'en'] as Lang[]) expect(tr(text, lang).length).toBeGreaterThan(0);
+      }
+    });
+
     it(`${level.id}: ostatnia podpowiedź jest poprawnym rozwiązaniem`, () => {
-      const hint = db.run(level.hints[level.hints.length - 1]);
+      const hint = db.run(tr(level.hints[level.hints.length - 1], 'pl'));
       const expected = db.run(level.solution);
       expect(hint.ok && expected.ok && checkResult(hint.result, expected.result, level.check).correct).toBe(true);
     });
@@ -86,7 +106,7 @@ describe('typowe błędy', () => {
       where koktajl.name = 'mojito'`;
     const res = db.run(sql);
     if (!res.ok) throw new Error(res.error);
-    expect(findMistake(sql, res.result, level.mistakes, (q) => db.run(q), level.check)).toMatch(/pomylił numery/);
+    expect(tr(findMistake(sql, res.result, level.mistakes, (q) => db.run(q), level.check) ?? '', 'pl')).toMatch(/pomylił numery/);
   });
 
   it('rozpoznaje porównanie daty z godziną', () => {
@@ -94,6 +114,6 @@ describe('typowe błędy', () => {
     const sql = "SELECT c.name, SUM(quantity) FROM order_items JOIN orders o ON o.id = order_id JOIN cocktails c ON c.id = cocktail_id WHERE o.ordered_at = '2026-12-12' GROUP BY c.name";
     const res = db.run(sql);
     if (!res.ok) throw new Error(res.error);
-    expect(findMistake(sql, res.result, level.mistakes, (q) => db.run(q), level.check)).toMatch(/godzinę/);
+    expect(tr(findMistake(sql, res.result, level.mistakes, (q) => db.run(q), level.check) ?? '', 'pl')).toMatch(/godzinę/);
   });
 });

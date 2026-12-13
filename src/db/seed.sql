@@ -1,36 +1,35 @@
--- Dane startowe gry SQL Bartender Analyst.
--- Możesz je swobodnie edytować: plik jest wczytywany przy starcie gry.
+-- Dane startowe gry SQL Bartender Analyst (PL). Plik generowany przez tools/generate-seeds.py.
 
 CREATE TABLE ingredients (
   id INTEGER PRIMARY KEY,
-  name TEXT NOT NULL COLLATE NOCASE,          -- nazwa składnika
-  category TEXT NOT NULL COLLATE NOCASE,      -- alkohol, likier, wino, sok, syrop, napój, dodatek, inne
-  unit TEXT NOT NULL COLLATE NOCASE,          -- jednostka: ml, listek, sztuka, kropla, łyżeczka
-  price_per_unit REAL NOT NULL,-- koszt zakupu jednej jednostki (zł)
-  abv REAL NOT NULL,           -- zawartość alkoholu w %
-  stock REAL NOT NULL          -- stan magazynu w jednostkach
+  name TEXT NOT NULL COLLATE NOCASE,      -- nazwa składnika
+  category TEXT NOT NULL COLLATE NOCASE,  -- alkohol, likier, wino, sok, syrop, napój, dodatek, inne
+  unit TEXT NOT NULL COLLATE NOCASE,      -- jednostka: ml, listek, sztuka, kropla, łyżeczka
+  price_per_unit REAL NOT NULL,           -- koszt zakupu jednej jednostki (zł)
+  abv REAL NOT NULL,                      -- zawartość alkoholu w %
+  stock REAL NOT NULL                     -- stan magazynu w jednostkach
 );
 
 CREATE TABLE cocktails (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL COLLATE NOCASE,
-  glass TEXT NOT NULL COLLATE NOCASE,         -- rodzaj szkła
-  method TEXT NOT NULL COLLATE NOCASE,        -- budowany, wstrząsany, mieszany, blendowany
-  price REAL NOT NULL,         -- cena w karcie (zł)
-  is_alcoholic INTEGER NOT NULL -- 1 = z alkoholem, 0 = bezalkoholowy
+  glass TEXT NOT NULL COLLATE NOCASE,     -- rodzaj szkła
+  method TEXT NOT NULL COLLATE NOCASE,    -- budowany, wstrząsany, mieszany, blendowany
+  price REAL NOT NULL,                    -- cena w karcie (zł)
+  is_alcoholic INTEGER NOT NULL           -- 1 = z alkoholem, 0 = bezalkoholowy
 );
 
 CREATE TABLE recipes (
   cocktail_id INTEGER NOT NULL REFERENCES cocktails(id),
   ingredient_id INTEGER NOT NULL REFERENCES ingredients(id),
-  amount REAL NOT NULL,        -- ilość w jednostce składnika
+  amount REAL NOT NULL,                   -- ilość w jednostce składnika
   PRIMARY KEY (cocktail_id, ingredient_id)
 );
 
 CREATE TABLE orders (
   id INTEGER PRIMARY KEY,
-  ordered_at TEXT NOT NULL COLLATE NOCASE,    -- data i godzina 'RRRR-MM-DD GG:MM'
-  table_no INTEGER NOT NULL,   -- numer stolika
+  ordered_at TEXT NOT NULL COLLATE NOCASE, -- data i godzina 'RRRR-MM-DD GG:MM'
+  table_no INTEGER NOT NULL,               -- numer stolika
   guest_name TEXT NOT NULL COLLATE NOCASE
 );
 

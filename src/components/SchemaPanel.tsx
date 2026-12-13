@@ -1,28 +1,30 @@
 import { useState } from 'react';
 import type { GameDatabase } from '../db/database';
+import { ui, type Lang } from '../i18n';
 
-export function SchemaPanel({ db, onPeek }: { db: GameDatabase; onPeek: (sql: string) => void }) {
+export function SchemaPanel({ db, lang, onPeek }: { db: GameDatabase; lang: Lang; onPeek: (sql: string) => void }) {
   const [schema] = useState(() => db.schema());
+  const t = ui[lang];
   return (
     <section className="panel">
-      <h2>🗄️ Zaplecze (tabele)</h2>
-      {schema.map((t) => (
-        <details key={t.table}>
+      <h2>{t.backroom}</h2>
+      {schema.map((tbl) => (
+        <details key={tbl.table}>
           <summary>
-            <code>{t.table}</code>
+            <code>{tbl.table}</code>
             <button
               className="link"
-              title="Podejrzyj kilka wierszy"
+              title={t.peekTitle}
               onClick={(e) => {
                 e.preventDefault();
-                onPeek(`SELECT * FROM ${t.table} LIMIT 10;`);
+                onPeek(`SELECT * FROM ${tbl.table} LIMIT 10;`);
               }}
             >
-              podejrzyj
+              {t.peek}
             </button>
           </summary>
           <ul>
-            {t.columns.map((c) => (
+            {tbl.columns.map((c) => (
               <li key={c.name}>
                 <code>{c.name}</code> <span className="muted small">{c.type}</span>
               </li>

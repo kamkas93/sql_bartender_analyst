@@ -1,12 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import initSqlJs from 'sql.js';
 import { GameDatabase } from '../db/database';
+import { seeds } from '../db/seeds';
 import { closest, explainError, lintQuery, sanityCheck, type SchemaInfo } from './robotHelp';
 
 let db: GameDatabase;
 let schema: SchemaInfo;
 beforeAll(async () => {
-  db = new GameDatabase(await initSqlJs());
+  db = new GameDatabase(await initSqlJs(), seeds.pl);
   schema = { tables: db.schema().map((t) => ({ name: t.table, columns: t.columns.map((c) => c.name), rowCount: t.rowCount })) };
 });
 
@@ -65,5 +66,16 @@ WHERE date(o.ordered_at) = '2026-12-12' GROUP BY c.name`),
     const r = db.run(sql);
     if (!r.ok) throw new Error(r.error);
     expect(sanityCheck(sql, r.result.rows.length, schema)).toEqual([]);
+  });
+});
+
+describe('wersja angielska', () => {
+  it('tłumaczy błąd po angielsku', () => {
+    const r = db.run('SELECT nmae FROM cocktails');
+    if (r.ok) throw new Error('expected error');
+    expect(explainError(r.error, schema, 'en')).toMatch(/Did you mean "name"/);
+  });
+  it('uwagi po angielsku', () => {
+    expect(lintQuery('SELECT * FROM orders o JOIN order_items oi ON o.id - oi.order_id', 'en')[0]).toMatch(/arithmetic sign/);
   });
 });
