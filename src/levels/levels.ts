@@ -195,8 +195,8 @@ export const levels: Level[] = [
       },
     ],
     successMessage: {
-      pl: 'Ula zamawia wszystkie trzy Margarity, „żeby porównać”. Robot robi ze soli na rancie małe serduszka, a cały bar wznosi toast za Ulę. 💛🍸',
-      en: 'Ula orders all three Margaritas "to compare". The robot shapes the salt on the rims into tiny hearts, and the whole bar raises a toast to Ula. 💛🍸',
+      pl: 'Ula zamawia wszystkie trzy Margarity, „żeby porównać”. Robot robi ze soli na rancie małe serduszka. 💛🍸',
+      en: 'Ula orders all three Margaritas "to compare". The robot shapes the salt on the rims into tiny hearts. 💛🍸',
     },
   },
   {
