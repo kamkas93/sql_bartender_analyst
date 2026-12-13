@@ -279,3 +279,39 @@ button.done { background: var(--ok); color: #0f1f16; }
 
 .site-footer { margin: 24px 0 8px; text-align: center; color: var(--muted); font-size: 0.8rem; }
 .site-footer a { color: var(--muted); }
+
+/* Okno powitalne z fabułą */
+.welcome-backdrop {
+  position: fixed; inset: 0; z-index: 100; background: rgba(10, 6, 14, 0.72);
+  display: grid; place-items: center; padding: 16px; overflow-y: auto;
+}
+.welcome {
+  position: relative; width: min(600px, 100%); padding: 22px 24px 18px; outline: none;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6); border-color: var(--accent);
+  animation: welcome-in 0.25s ease-out;
+}
+.welcome-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 28px 14px 0; }
+.welcome h2 { margin: 0; font-size: 1.3rem; color: var(--accent); }
+.welcome h3 { margin: 0 0 8px; }
+.welcome-close {
+  position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; padding: 0;
+  background: transparent; border: none; color: var(--muted); font-size: 1.1rem;
+}
+.welcome-close:hover { color: var(--text); }
+.welcome-bubble { min-height: 190px; align-items: flex-start; }
+.welcome-bubble .character-sprite { width: 96px; height: 96px; }
+.welcome-bubble p { margin: 8px 0 0; }
+.welcome-how { min-height: 190px; }
+.welcome-how ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+.welcome-dots { display: flex; justify-content: center; gap: 6px; margin: 14px 0 10px; }
+.welcome-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.welcome-dots span.on { background: var(--accent); }
+.welcome-actions { display: flex; justify-content: space-between; gap: 8px; }
+@keyframes welcome-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 700px) {
+  .welcome { padding: 18px 14px 14px; }
+  .welcome h2 { font-size: 1.1rem; }
+  .welcome-bubble, .welcome-how { min-height: 0; }
+  .welcome-bubble .character-sprite { width: 64px; height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { .welcome { animation: none; } }
