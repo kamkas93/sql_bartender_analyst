@@ -143,7 +143,7 @@ i kolejność wierszy nie mają znaczenia. Opcje w polu `check`:
 
 - `orderBy: [1]`: wiersze muszą być posortowane wg kolumny o indeksie 1 (liczone od 0); remisy mogą być w dowolnej kolejności,
 - `checkColumnNames: true`: nazwy kolumn muszą się zgadzać (np. gdy zadanie wymaga aliasu),
-- `anyColumnOrder: true`: kolumny mogą być w dowolnej kolejności (np. `COUNT(*), glass` zamiast `glass, COUNT(*)`); indeksy w `orderBy` dotyczą kolumn z `solution`. Włączone w „Braki w szkle”.
+- `anyColumnOrder: true`: kolumny mogą być w dowolnej kolejności (np. `COUNT(*), glass` zamiast `glass, COUNT(*)`); indeksy w `orderBy` dotyczą kolumn z `solution`. Włączone w „Kierowca” i „Braki w szkle”. W pozostałych zadaniach gra przy dobrych danych w złej kolejności kolumn pisze wprost: „Prawie dobrze! … Ustaw je tak: …”.
 
 ### Typowe błędy z podpowiedziami
 

@@ -200,7 +200,9 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
       if (!v.correct && res.result.columns.length !== expected.result.columns.length && res.result.rows.length > 0) {
         v = { correct: false, reason: t.wrongColumns(columnLabels.join(', '), res.result.columns.length) };
       }
-      if (!v.correct) {
+      if (!v.correct && v.columnOrder) {
+        v = { ...v, reason: t.columnOrder(columnLabels.join(', ')) };
+      } else if (!v.correct) {
         const hint = findMistake(query, res.result, level.mistakes, (q) => db.run(q, setupSql), level.check, lang);
         if (hint) {
           v = { correct: false, reason: tr(hint, lang), mistake: true };
