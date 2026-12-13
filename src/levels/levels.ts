@@ -173,8 +173,8 @@ export const levels: Level[] = [
       {
         query: "SELECT name, price FROM cocktails WHERE name = 'Mojito';",
         message: {
-          pl: `Robot znalazł tylko klasyczne Mojito. Znak = szuka dokładnie takiego tekstu, a 'Mojito%' tylko nazw zaczynających się od Mojito. Żeby znaleźć też „Virgin Mojito”, użyj LIKE '%Mojito%'.`,
-          en: `The robot found only the classic Mojito. The = sign looks for exactly that text, and 'Mojito%' only for names starting with Mojito. To find "Virgin Mojito" too, use LIKE '%Mojito%'.`,
+          pl: `Robot znalazł tylko klasyczne Mojito. Znak = szuka dokładnie takiego tekstu, a 'Mojito%' tylko nazw zaczynających się od Mojito. Żeby znaleźć też „Virgin Mojito” i „Strawberry Mojito”, użyj LIKE '%Mojito%'.`,
+          en: `The robot found only the classic Mojito. The = sign looks for exactly that text, and 'Mojito%' only for names starting with Mojito. To find "Virgin Mojito" and "Strawberry Mojito" too, use LIKE '%Mojito%'.`,
         },
       },
       {
@@ -186,8 +186,8 @@ export const levels: Level[] = [
       },
     ],
     successMessage: {
-      pl: 'Gosia zamawia oba Mojito naraz, „żeby porównać”. Robot nie dyskutuje. 🍹',
-      en: 'Gosia orders both Mojitos at once "to compare". The robot does not argue. 🍹',
+      pl: 'Gosia zamawia wszystkie trzy Mojito naraz, „żeby porównać”. Robot nie dyskutuje i dorzuca truskawkę. 🍓',
+      en: 'Gosia orders all three Mojitos at once "to compare". The robot does not argue and adds an extra strawberry. 🍓',
     },
   },
   {
@@ -234,8 +234,8 @@ export const levels: Level[] = [
       },
     ],
     successMessage: {
-      pl: 'Pani Halina zapisuje liczby w notesie: „Średnio prawie 26 zł. Da się podnieść”. 📊',
-      en: 'Ms Halina writes the numbers down: "Almost 26 zł on average. We can raise that." 📊',
+      pl: 'Pani Halina zapisuje liczby w notesie: „Średnio ponad 26 zł. Da się podnieść”. 📊',
+      en: 'Ms Halina writes the numbers down: "Just over 26 zł on average. We can raise that." 📊',
     },
   },
   {

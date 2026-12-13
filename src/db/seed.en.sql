@@ -66,6 +66,7 @@ INSERT INTO ingredients VALUES (24, 'Mint', 'garnish', 'leaf', 0.1, 0, 300);
 INSERT INTO ingredients VALUES (25, 'Lime', 'garnish', 'piece', 1.2, 0, 40);
 INSERT INTO ingredients VALUES (26, 'Angostura bitters', 'garnish', 'dash', 0.05, 44, 500);
 INSERT INTO ingredients VALUES (27, 'Cane sugar', 'garnish', 'teaspoon', 0.15, 0, 200);
+INSERT INTO ingredients VALUES (28, 'Strawberries', 'garnish', 'piece', 0.8, 0, 60);
 
 INSERT INTO cocktails VALUES (1, 'Mojito', 'highball', 'built', 28, 1);
 INSERT INTO cocktails VALUES (2, 'Cuba Libre', 'highball', 'built', 24, 1);
@@ -85,6 +86,7 @@ INSERT INTO cocktails VALUES (15, 'Virgin Mojito', 'highball', 'built', 18, 0);
 INSERT INTO cocktails VALUES (16, 'Shirley Temple', 'highball', 'built', 16, 0);
 INSERT INTO cocktails VALUES (17, 'Virgin Colada', 'hurricane', 'blended', 19, 0);
 INSERT INTO cocktails VALUES (18, 'Sunset Lemonade', 'highball', 'built', 15, 0);
+INSERT INTO cocktails VALUES (19, 'Strawberry Mojito', 'highball', 'built', 30, 1);
 
 INSERT INTO recipes VALUES (1, 1, 50);
 INSERT INTO recipes VALUES (1, 13, 25);
@@ -146,6 +148,12 @@ INSERT INTO recipes VALUES (18, 14, 30);
 INSERT INTO recipes VALUES (18, 17, 80);
 INSERT INTO recipes VALUES (18, 19, 10);
 INSERT INTO recipes VALUES (18, 20, 60);
+INSERT INTO recipes VALUES (19, 1, 50);
+INSERT INTO recipes VALUES (19, 13, 25);
+INSERT INTO recipes VALUES (19, 18, 15);
+INSERT INTO recipes VALUES (19, 24, 8);
+INSERT INTO recipes VALUES (19, 28, 3);
+INSERT INTO recipes VALUES (19, 20, 60);
 
 INSERT INTO orders VALUES (1, '2026-12-11 17:12', 7, 'Bartek');
 INSERT INTO orders VALUES (2, '2026-12-11 17:44', 9, 'Wiktor');
@@ -271,3 +279,9 @@ INSERT INTO order_items VALUES (40, 11, 1);
 INSERT INTO order_items VALUES (41, 4, 1);
 INSERT INTO order_items VALUES (42, 12, 1);
 INSERT INTO order_items VALUES (42, 5, 1);
+INSERT INTO order_items VALUES (7, 19, 2);
+INSERT INTO order_items VALUES (8, 19, 2);
+INSERT INTO order_items VALUES (15, 19, 2);
+INSERT INTO order_items VALUES (21, 19, 1);
+INSERT INTO order_items VALUES (33, 19, 2);
+INSERT INTO order_items VALUES (40, 19, 2);
