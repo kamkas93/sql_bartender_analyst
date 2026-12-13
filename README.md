@@ -74,6 +74,27 @@ i kolejność wierszy nie mają znaczenia. Opcje w polu `check`:
 - `orderBy: [1]`: wiersze muszą być posortowane wg kolumny o indeksie 1 (liczone od 0); remisy mogą być w dowolnej kolejności,
 - `checkColumnNames: true`: nazwy kolumn muszą się zgadzać (np. gdy zadanie wymaga aliasu).
 
-Po dodaniu poziomu uruchom `npm test`: test sprawdza, że rozwiązanie działa i że ostatnia podpowiedź jest poprawna.
+### Typowe błędy z podpowiedziami
+
+Pole `mistakes` pozwala zamienić ogólny komunikat („oczekiwano 5 wierszy”) na podpowiedź w klimacie gry:
+
+```ts
+mistakes: [
+  {
+    // błędne zapytanie: jeśli wynik gracza jest taki sam, pokazujemy message
+    query: `SELECT ... JOIN cocktails c ON c.id = i.id ...`,
+    message: 'Robot pomylił numery koktajli z numerami składników!',
+  },
+  {
+    // albo wzorzec szukany w tekście zapytania gracza
+    pattern: /ordered_at\s*=\s*'2026-12-12'/i,
+    message: 'Kolumna ordered_at zawiera też godzinę...',
+  },
+],
+```
+
+Porównanie po wyniku (`query`) działa niezależnie od aliasów i formatowania gracza, więc zwykle jest lepsze niż `pattern`.
+
+Po dodaniu poziomu uruchom `npm test`: test sprawdza, że rozwiązanie działa, ostatnia podpowiedź jest poprawna, a każdy błąd z `mistakes` jest faktycznie błędny i rozpoznawany.
 
 Postęp gracza zapisuje się w `localStorage` przeglądarki.

@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeAll } from 'vitest';
 import initSqlJs from 'sql.js';
 import { GameDatabase } from '../db/database';
-import { checkResult } from '../game/checker';
+import { checkResult, findMistake } from '../game/checker';
 import { levels } from './levels';
 
 let db: GameDatabase;
@@ -62,5 +62,38 @@ describe('porównywanie tekstu', () => {
   it('ignoruje wielkość liter w WHERE', () => {
     const res = db.run("SELECT COUNT(*) FROM cocktails WHERE name = 'mojito'");
     expect(res.ok && res.result.rows[0][0]).toBe(1);
+  });
+});
+
+describe('typowe błędy', () => {
+  for (const level of levels) {
+    for (const [i, m] of (level.mistakes ?? []).entries()) {
+      if (!m.query) continue;
+      it(`${level.id}: błąd ${i + 1} działa, jest niepoprawny i zostaje rozpoznany`, () => {
+        const wrong = db.run(m.query!);
+        const expected = db.run(level.solution);
+        if (!wrong.ok || !expected.ok) throw new Error(wrong.ok ? 'solution' : wrong.error);
+        expect(checkResult(wrong.result, expected.result, level.check).correct).toBe(false);
+        expect(findMistake(m.query!, wrong.result, level.mistakes, (q) => db.run(q), level.check)).toBe(m.message);
+      });
+    }
+  }
+
+  it('rozpoznaje błąd Kamila z JOIN-em po dowolnych aliasach', () => {
+    const level = levels.find((l) => l.id === 'mojito-recipe')!;
+    const sql = `select ing.name, rec.amount, ing.unit from ingredients ing
+      join recipes rec on ing.id = rec.ingredient_id join cocktails koktajl on koktajl.id = ing.id
+      where koktajl.name = 'mojito'`;
+    const res = db.run(sql);
+    if (!res.ok) throw new Error(res.error);
+    expect(findMistake(sql, res.result, level.mistakes, (q) => db.run(q), level.check)).toMatch(/pomylił numery/);
+  });
+
+  it('rozpoznaje porównanie daty z godziną', () => {
+    const level = levels.find((l) => l.id === 'yesterday-report')!;
+    const sql = "SELECT c.name, SUM(quantity) FROM order_items JOIN orders o ON o.id = order_id JOIN cocktails c ON c.id = cocktail_id WHERE o.ordered_at = '2026-12-12' GROUP BY c.name";
+    const res = db.run(sql);
+    if (!res.ok) throw new Error(res.error);
+    expect(findMistake(sql, res.result, level.mistakes, (q) => db.run(q), level.check)).toMatch(/godzinę/);
   });
 });

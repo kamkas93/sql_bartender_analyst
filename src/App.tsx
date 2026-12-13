@@ -6,7 +6,7 @@ import { Prec } from '@codemirror/state';
 import type { GameDatabase, QueryOutcome } from './db/database';
 import { loadGameDatabase } from './db/loadSql';
 import { levels } from './levels/levels';
-import { checkResult, type CheckVerdict } from './game/checker';
+import { checkResult, findMistake, type CheckVerdict } from './game/checker';
 import { loadProgress, saveProgress, type Progress } from './game/progress';
 import { ResultTable } from './components/ResultTable';
 import { SchemaPanel } from './components/SchemaPanel';
@@ -64,7 +64,11 @@ function Game({ db }: { db: GameDatabase }) {
         setVerdict({ correct: false, reason: `Błąd w zapytaniu wzorcowym poziomu: ${expected.error}` });
         return;
       }
-      const v = checkResult(res.result, expected.result, level.check);
+      let v = checkResult(res.result, expected.result, level.check);
+      if (!v.correct) {
+        const hint = findMistake(query, res.result, level.mistakes, (q) => db.run(q), level.check);
+        if (hint) v = { correct: false, reason: hint, mistake: true };
+      }
       setVerdict(v);
       if (v.correct && !solvedSet.has(level.id)) {
         updateProgress({ ...progress, solved: [...progress.solved, level.id] });
@@ -171,7 +175,7 @@ function Game({ db }: { db: GameDatabase }) {
                 </>
               ) : (
                 <>
-                  <strong>❌ Nie do końca.</strong> {verdict.reason}
+                  <strong>{verdict.mistake ? '🤖 BZZT!' : '❌ Nie do końca.'}</strong> {verdict.reason}
                 </>
               )}
             </div>

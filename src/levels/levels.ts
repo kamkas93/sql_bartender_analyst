@@ -20,6 +20,12 @@ export const levels: Level[] = [
     ],
     solution: 'SELECT name, price FROM cocktails;',
     starterSql: '-- Napisz zapytanie i wciśnij Ctrl+Enter\nSELECT ',
+    mistakes: [
+      {
+        query: 'SELECT * FROM cocktails;',
+        message: 'Robot wydrukował całą kartę z rodzajem szkła i metodą przygotowania. Ania prosiła tylko o nazwy i ceny. Zamiast * wypisz konkretne kolumny.',
+      },
+    ],
     successMessage: 'Robot drukuje kartę i podaje ją Ani z lekkim ukłonem. 🖨️',
   },
   {
@@ -35,6 +41,12 @@ export const levels: Level[] = [
       'SELECT name, price FROM cocktails WHERE is_alcoholic = 0;',
     ],
     solution: 'SELECT name, price FROM cocktails WHERE is_alcoholic = 0;',
+    mistakes: [
+      {
+        query: 'SELECT name, price FROM cocktails WHERE is_alcoholic = 1;',
+        message: 'Robot prawie podał Bartkowi drinka z rumem! Wartość 1 oznacza koktajl z alkoholem, a Bartek prowadzi.',
+      },
+    ],
     successMessage: 'Bartek wybiera Virgin Mojito. Robot przezornie chowa butelkę rumu. 🌿',
   },
   {
@@ -51,6 +63,16 @@ export const levels: Level[] = [
     ],
     solution: 'SELECT name, price FROM cocktails WHERE price <= 25 ORDER BY price;',
     check: { orderBy: [1] },
+    mistakes: [
+      {
+        query: 'SELECT name, price FROM cocktails WHERE price < 25 ORDER BY price;',
+        message: 'Celina ma dokładnie 25 zł, więc drink za 25 zł też wchodzi w grę. Znak < pomija tę cenę, a <= ją uwzględnia.',
+      },
+      {
+        query: 'SELECT name, price FROM cocktails WHERE price <= 25 ORDER BY price DESC;',
+        message: 'Lista jest odwrócona: Celina prosiła, żeby zacząć od najtańszych. DESC sortuje malejąco, a ASC (domyślnie) rosnąco.',
+      },
+    ],
     successMessage: 'Celina bierze Cuba Libre za 24 zł i jeszcze zostaje jej złotówka na napiwek. 🪙',
   },
   {
@@ -71,6 +93,29 @@ FROM recipes r
 JOIN cocktails c ON c.id = r.cocktail_id
 JOIN ingredients i ON i.id = r.ingredient_id
 WHERE c.name = 'Mojito';`,
+    mistakes: [
+      {
+        query: `SELECT i.name, r.amount, i.unit FROM ingredients i
+JOIN recipes r ON i.id = r.ingredient_id
+JOIN cocktails c ON c.id = i.id
+WHERE c.name = 'Mojito';`,
+        message:
+          'Robot pomylił numery koktajli z numerami składników! cocktails.id i ingredients.id to dwie różne numeracje. Koktajl łącz z przepisem: cocktails.id = recipes.cocktail_id.',
+      },
+      {
+        query: `SELECT i.name, r.amount, i.unit FROM recipes r
+JOIN ingredients i ON i.id = r.cocktail_id
+JOIN cocktails c ON c.id = r.cocktail_id
+WHERE c.name = 'Mojito';`,
+        message:
+          'Robot sięgnął po składnik o numerze koktajlu. Składnik łączy się z przepisem przez recipes.ingredient_id, a nie recipes.cocktail_id.',
+      },
+      {
+        query: `SELECT i.name, r.amount, i.unit FROM recipes r
+JOIN ingredients i ON i.id = r.ingredient_id;`,
+        message: 'Robot wyrzucił na bar składniki wszystkich koktajli naraz! Dodaj WHERE, żeby wybrać tylko Mojito.',
+      },
+    ],
     successMessage: 'RX-8 odzyskuje pamięć, ugniata miętę i z dumą podaje Mojito. 🍃',
   },
   {
@@ -100,6 +145,28 @@ WHERE date(o.ordered_at) = '2026-12-12'
 GROUP BY c.name
 ORDER BY sold DESC;`,
     check: { orderBy: [1] },
+    mistakes: [
+      {
+        pattern: /ordered_at\s*=\s*'2026-12-12'/i,
+        message:
+          'Kolumna ordered_at zawiera też godzinę, np. 2026-12-12 18:45, więc nigdy nie jest równa samej dacie. Wyciągnij datę funkcją date(ordered_at).',
+      },
+      {
+        query: `SELECT c.name, COUNT(*) AS sold FROM order_items oi
+JOIN orders o ON o.id = oi.order_id
+JOIN cocktails c ON c.id = oi.cocktail_id
+WHERE date(o.ordered_at) = '2026-12-12'
+GROUP BY c.name ORDER BY sold DESC;`,
+        message:
+          'COUNT(*) liczy pozycje zamówień, a nie sztuki. Ktoś mógł zamówić 3 Mojito w jednej pozycji. Zsumuj kolumnę quantity przez SUM.',
+      },
+      {
+        query: `SELECT c.name, SUM(oi.quantity) AS sold FROM order_items oi
+JOIN cocktails c ON c.id = oi.cocktail_id
+GROUP BY c.name ORDER BY sold DESC;`,
+        message: 'Ten raport obejmuje wszystkie dni. Pani Halina pyta tylko o wczoraj, czyli 12 grudnia.',
+      },
+    ],
     successMessage: 'Pani Halina kiwa głową: „Mojito znowu wygrywa. Zamówcie więcej mięty”. 📈',
   },
 ];

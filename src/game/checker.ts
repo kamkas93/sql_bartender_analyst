@@ -12,7 +12,7 @@ export interface CheckOptions {
   checkColumnNames?: boolean;
 }
 
-export type CheckVerdict = { correct: true } | { correct: false; reason: string };
+export type CheckVerdict = { correct: true } | { correct: false; reason: string; mistake?: boolean };
 
 /** Normalizacja wartości: liczby zaokrąglamy, żeby 12.5 i 12.50000001 były równe. */
 function norm(v: SqlValue): string {
@@ -38,6 +38,9 @@ function sameMultiset(a: SqlValue[][], b: SqlValue[][]): boolean {
 }
 
 export function checkResult(player: QueryResult, expected: QueryResult, opts: CheckOptions = {}): CheckVerdict {
+  if (player.rows.length === 0 && expected.rows.length > 0) {
+    return { correct: false, reason: 'Zapytanie nie zwróciło żadnego wiersza. Sprawdź warunki w WHERE.' };
+  }
   if (player.columns.length !== expected.columns.length) {
     return {
       correct: false,
@@ -75,4 +78,24 @@ export function checkResult(player: QueryResult, expected: QueryResult, opts: Ch
     }
   }
   return { correct: true };
+}
+
+/** Zwraca podpowiedź dla pierwszego rozpoznanego typowego błędu albo null. */
+export function findMistake(
+  playerSql: string,
+  player: QueryResult,
+  mistakes: { query?: string; pattern?: RegExp; message: string }[] | undefined,
+  runQuery: (sql: string) => { ok: true; result: QueryResult } | { ok: false; error: string },
+  opts: CheckOptions = {},
+): string | null {
+  for (const m of mistakes ?? []) {
+    if (m.pattern?.test(playerSql)) {
+      return m.message;
+    }
+    if (m.query) {
+      const wrong = runQuery(m.query);
+      if (wrong.ok && checkResult(player, wrong.result, opts).correct) return m.message;
+    }
+  }
+  return null;
 }
