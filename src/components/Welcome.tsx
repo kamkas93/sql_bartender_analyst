@@ -99,7 +99,7 @@ const content: Record<
     howTitle: '📋 Jak grać',
     how: [
       '🙋 Przeczytaj, czego chce gość, i cel zadania oznaczony 🎯.',
-      '🗄️ W panelu „Zaplecze” zobaczysz tabele i ich kolumny. Kliknij „podejrzyj”, żeby zobaczyć dane, albo „🗺️ Mapa zaplecza”, żeby zobaczyć, jak tabele są ze sobą połączone.',
+      '🗄️ W panelu „Zaplecze” zobaczysz tabele i ich kolumny. Kliknij „pokaż”, żeby zobaczyć dane, albo „🗺️ Mapa zaplecza”, żeby zobaczyć, jak tabele są ze sobą połączone.',
       '⌨️ Napisz zapytanie i kliknij „▶ Podaj drinka” (albo Ctrl+Enter). „Tylko uruchom” pokazuje wynik bez oceniania.',
       '💡 Nie wiesz, jak dalej? Weź podpowiedź. Ostatnia pokazuje całe rozwiązanie, bez wstydu.',
       '💰 Za każde zadanie dostajesz napiwek: im trudniejsze, tym wyższy. Każda podpowiedź go zmniejsza, a gotowe rozwiązanie zeruje.',
@@ -154,7 +154,7 @@ const content: Record<
     howTitle: '📋 How to play',
     how: [
       '🙋 Read what the guest wants and the goal marked with 🎯.',
-      '🗄️ The "Backroom" panel lists the tables and their columns. Click "peek" to see some data, or "🗺️ Backroom map" to see how the tables connect.',
+      '🗄️ The "Backroom" panel lists the tables and their columns. Click "show" to see some data, or "🗺️ Backroom map" to see how the tables connect.',
       '⌨️ Write a query and click "▶ Serve the drink" (or Ctrl+Enter). "Just run" shows the result without grading.',
       '💡 Stuck? Take a hint. The last one shows the full solution, no shame.',
       '💰 Every task pays a tip: the harder it is, the bigger the tip. Each hint makes it smaller, and the ready-made solution zeroes it.',
