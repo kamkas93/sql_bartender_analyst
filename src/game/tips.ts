@@ -7,7 +7,7 @@ import type { Level } from '../levels/types';
 
 /** Napiwek bazowy (100%) w zł za poziom trudności 1–5. */
 export const BASE_TIP: Record<number, number> = { 1: 5, 2: 10, 3: 20, 4: 35, 5: 50 };
-/** Mnożnik paczki: w trudniejszych paczkach gwiazdki znaczą więcej. */
+/** Mnożnik poziomu: w trudniejszych poziomach gwiazdki znaczą więcej. */
 export const PACK_MULTIPLIER: Record<number, number> = { 1: 1, 2: 1.5, 3: 2 };
 /** Procent napiwku po 0, 1, 2, 3 zwykłych podpowiedziach (bez ostatniej, która jest rozwiązaniem). */
 export const HINT_PERCENT = [100, 70, 40, 20];

@@ -1,16 +1,16 @@
 import type { Level } from './types';
 import { breakdownLevels } from './breakdown';
+import { basicsLevels } from './basics';
 
 /**
- * Lista poziomów gry. Żeby dodać nowe zadanie, dopisz obiekt na końcu tablicy.
+ * Lista zadań gry. Żeby dodać nowe zadanie, dopisz obiekt do tablicy i wstaw jego id do LEVEL_ORDER (na końcu pliku).
  * Teksty podajesz w obu językach: { pl: '…', en: '…' }.
  * Wynik zapytania gracza jest porównywany z wynikiem pola `solution`
  * (nazwy kolumn i kolejność wierszy są ignorowane, chyba że ustawisz `check`).
  * Rozwiązanie musi działać na obu wersjach bazy (seed.sql i seed.en.sql),
  * więc nie porównuj w nim nazw składników, tylko np. nazwy koktajli, które są wspólne.
  */
-// Paczka 1 (łatwe–średnie): po dwa zadania na każdy poziom trudności 1–5. Paczka 2 zaczyna się niżej.
-export const levels: Level[] = [
+const allLevels: Level[] = [
   {
     // Trudność 1/5
     id: 'menu',
@@ -56,9 +56,9 @@ export const levels: Level[] = [
     },
   },
   {
-    // Trudność 1/5
+    // Trudność 2/5
     id: 'no-alcohol',
-    difficulty: 1,
+    difficulty: 2,
     pack: 1,
     title: { pl: 'Kierowca', en: 'The driver' },
     character: 'guest',
@@ -152,9 +152,9 @@ export const levels: Level[] = [
     },
   },
   {
-    // Trudność 2/5: LIKE i symbol %. Zadanie dedykowane Uli, żonie autora gry. 💛
+    // Trudność 4/5: LIKE i symbol %. Zadanie dedykowane Uli, żonie autora gry. 💛
     id: 'margarita-fan',
-    difficulty: 2,
+    difficulty: 4,
     pack: 1,
     title: { pl: 'Fanka Margarity', en: 'The Margarita fan' },
     character: 'guest',
@@ -202,9 +202,9 @@ export const levels: Level[] = [
     },
   },
   {
-    // Trudność 3/5: funkcje agregujące bez GROUP BY
+    // Trudność 4/5: funkcje agregujące bez GROUP BY
     id: 'menu-stats',
-    difficulty: 3,
+    difficulty: 4,
     pack: 1,
     title: { pl: 'Karta w liczbach', en: 'The menu in numbers' },
     character: 'manager',
@@ -253,9 +253,9 @@ export const levels: Level[] = [
     },
   },
   {
-    // Trudność 3/5: pierwsze GROUP BY z COUNT(*) i ORDER BY ... DESC (pomost między zadaniem 5 a „Stałymi bywalcami”)
+    // Trudność 5/5: pierwsze GROUP BY z COUNT(*) i ORDER BY ... DESC (pomost między agregatami a „Stałymi bywalcami”)
     id: 'glass-count',
-    difficulty: 3,
+    difficulty: 5,
     pack: 1,
     title: { pl: 'Braki w szkle', en: 'Running out of glasses' },
     character: 'manager',
@@ -316,9 +316,9 @@ ORDER BY cocktails_count DESC;`,
     },
   },
   {
-    // Trudność 4/5: GROUP BY + HAVING (GROUP BY i COUNT gracz zna już z zadania 6)
+    // Trudność 5/5: GROUP BY + HAVING (GROUP BY i COUNT gracz zna już z „Braków w szkle”)
     id: 'regulars',
-    difficulty: 4,
+    difficulty: 5,
     pack: 1,
     title: { pl: 'Stali bywalcy', en: 'The regulars' },
     character: 'manager',
@@ -372,9 +372,9 @@ ORDER BY orders_count DESC;`,
     },
   },
   {
-    // Trudność 4/5: pierwszy JOIN (dwie tabele). Rozgrzewka przed „Robot zapomniał przepisu”, gdzie są już trzy tabele.
+    // Trudność 5/5: pierwszy i jedyny w poziomie 1 JOIN (dwie tabele). Rozgrzewka przed „Robot zapomniał przepisu” (poziom 2).
     id: 'receipt',
-    difficulty: 4,
+    difficulty: 5,
     pack: 1,
     title: { pl: 'Paragon z numerkami', en: 'A receipt full of numbers' },
     character: 'manager',
@@ -432,10 +432,10 @@ WHERE order_items.order_id = 22;`,
     },
   },
   {
-    // Trudność 5/5: JOIN trzech tabel
+    // Trudność 1/5 w poziomie 2: JOIN trzech tabel (do grudnia 2026 było to zadanie 9 poziomu 1)
     id: 'mojito-recipe',
-    difficulty: 5,
-    pack: 1,
+    difficulty: 1,
+    pack: 2,
     title: { pl: 'Robot zapomniał przepisu', en: 'The robot forgot the recipe' },
     character: 'robot',
     sprite: 'rx-8',
@@ -500,10 +500,10 @@ JOIN ingredients i ON i.id = r.ingredient_id;`,
     },
   },
   {
-    // Trudność 5/5: JOIN + LIKE na składnikach + DISTINCT
+    // Trudność 1/5 w poziomie 2: JOIN + LIKE na składnikach + DISTINCT (do grudnia 2026 było to zadanie 10 poziomu 1)
     id: 'rum-lover',
-    difficulty: 5,
-    pack: 1,
+    difficulty: 1,
+    pack: 2,
     title: { pl: 'Pirat przy barze', en: 'A pirate at the bar' },
     character: 'guest',
     avatar: '🏴‍☠️',
@@ -577,11 +577,10 @@ WHERE i.name LIKE '%rum%';`,
       en: 'Jack orders a double-rum Mai Tai and sings sea shanties. The robot joins in on bass. 🦜',
     },
   },
-  // ───────────── Paczka 2 (średnie–trudne) ─────────────
-  {
-    // Trudność 1/5 w paczce 2: IN + JOIN + DISTINCT
+    {
+    // Trudność 2/5 w poziomie 2: IN + JOIN + DISTINCT
     id: 'sour-drinks',
-    difficulty: 1,
+    difficulty: 2,
     pack: 2,
     title: { pl: 'Coś kwaśnego', en: 'Something sour' },
     character: 'guest',
@@ -658,10 +657,10 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
       en: 'Leon picks a Whiskey Sour and puckers up happily. The robot notes: "guest likes sour". 🍋',
     },
   },
-  // Seria „Awaria robota” (zadania 12–17): src/levels/breakdown.ts
+  // Seria „Awaria robota” (zadania 19–24): src/levels/breakdown.ts
   ...breakdownLevels,
   {
-    // Trudność 4/5 w paczce 2: JOIN + GROUP BY + obliczenia na kolumnach (do grudnia 2026 było to ostatnie zadanie paczki 1)
+    // Trudność 4/5 w poziomie 2: JOIN + GROUP BY + obliczenia na kolumnach (do grudnia 2026 było to ostatnie zadanie poziomu 1)
     id: 'margins',
     difficulty: 4,
     pack: 2,
@@ -731,7 +730,7 @@ GROUP BY c.id ORDER BY margin;`,
     },
   },
   {
-    // Trudność 5/5 w paczce 2: JOIN + GROUP BY + daty (do grudnia 2026 było to ostatnie zadanie paczki 1)
+    // Trudność 5/5 w poziomie 2: JOIN + GROUP BY + daty (do grudnia 2026 było to ostatnie zadanie poziomu 1)
     id: 'yesterday-report',
     difficulty: 5,
     pack: 2,
@@ -807,4 +806,31 @@ GROUP BY c.name ORDER BY sold DESC;`,
       en: 'Ms Halina nods: "Mojito wins again. Order more mint." 📈',
     },
   },
+  ...basicsLevels,
 ];
+
+/**
+ * Kolejność zadań w grze.
+ * Poziom 1 (łatwe–średnie, 15 zadań): po trzy zadania na każdą trudność 1–5, najwyżej jeden prosty JOIN.
+ * Poziom 2 (średnie–trudne) zaczyna się od zadań z kilkoma JOIN-ami.
+ */
+const LEVEL_ORDER = [
+  // Poziom 1
+  'menu', 'menu-board', 'glass-inventory',
+  'no-alcohol', 'budget', 'top-three',
+  'shaken-budget', 'stemmed-glasses', 'price-range',
+  'margarita-fan', 'missing-tips', 'menu-stats',
+  'glass-count', 'regulars', 'receipt',
+  // Poziom 2
+  'mojito-recipe', 'rum-lover', 'sour-drinks',
+  ...breakdownLevels.map((l) => l.id),
+  'margins', 'yesterday-report',
+];
+
+const byId = new Map(allLevels.map((l) => [l.id, l]));
+if (byId.size !== LEVEL_ORDER.length) throw new Error('LEVEL_ORDER nie zawiera wszystkich zadań');
+export const levels: Level[] = LEVEL_ORDER.map((id) => {
+  const level = byId.get(id);
+  if (!level) throw new Error(`Brak zadania o id ${id}`);
+  return level;
+});

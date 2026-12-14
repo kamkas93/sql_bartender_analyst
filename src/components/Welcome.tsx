@@ -93,7 +93,7 @@ const content: Record<
     solutionRow: 'gotowe rozwiązanie (ostatnia podpowiedź)',
     columnsRow: '„Pokaż kolumny wyniku”',
     tipsNotes: [
-      `Paczka 2 płaci ×${String(PACK_MULTIPLIER[2]).replace('.', ',')}, paczka 3 ×${PACK_MULTIPLIER[3]}.`,
+      `Poziom 2 płaci ×${String(PACK_MULTIPLIER[2]).replace('.', ',')}, poziom 3 ×${PACK_MULTIPLIER[3]}.`,
       'Napiwek dostajesz tylko za pierwsze zaliczenie zadania. Suma jest u góry ekranu.',
     ],
     howTitle: '📋 Jak grać',
@@ -148,7 +148,7 @@ const content: Record<
     solutionRow: 'ready-made solution (last hint)',
     columnsRow: '"Show result columns"',
     tipsNotes: [
-      `Pack 2 pays ×${PACK_MULTIPLIER[2]}, pack 3 ×${PACK_MULTIPLIER[3]}.`,
+      `Level 2 pays ×${PACK_MULTIPLIER[2]}, level 3 ×${PACK_MULTIPLIER[3]}.`,
       'You get a tip only the first time you solve a task. The total is at the top of the screen.',
     ],
     howTitle: '📋 How to play',

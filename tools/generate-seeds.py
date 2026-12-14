@@ -126,7 +126,8 @@ CREATE TABLE orders (
   id INTEGER PRIMARY KEY,
   ordered_at TEXT NOT NULL COLLATE NOCASE, -- data i godzina 'RRRR-MM-DD GG:MM'
   table_no INTEGER NOT NULL,               -- numer stolika
-  guest_name TEXT NOT NULL COLLATE NOCASE
+  guest_name TEXT NOT NULL COLLATE NOCASE,
+  tip REAL                                 -- napiwek w zł; NULL = nikt go jeszcze nie wpisał
 );
 
 CREATE TABLE order_items (
@@ -167,7 +168,8 @@ CREATE TABLE orders (
   id INTEGER PRIMARY KEY,
   ordered_at TEXT NOT NULL COLLATE NOCASE, -- date and time 'YYYY-MM-DD HH:MM'
   table_no INTEGER NOT NULL,               -- table number
-  guest_name TEXT NOT NULL COLLATE NOCASE
+  guest_name TEXT NOT NULL COLLATE NOCASE,
+  tip REAL                                 -- tip in PLN; NULL = nobody has entered it yet
 );
 
 CREATE TABLE order_items (
@@ -197,11 +199,19 @@ def generate(lang):
     names = ["Ania","Bartek","Celina","Darek","Ewa","Filip","Gosia","Hubert","Iza","Jacek","Kasia","Leon","Magda","Nikodem","Ola","Piotr","Róża","Szymon","Tola","Wiktor"]
     weights = [9,5,6,4,6,5,5,4,5,7,4,6,6,3,3,4,2,3]
     oid=0; items=[]
+    # Napiwki (dodane później) losuje osobny generator, żeby reszta danych się nie zmieniła.
+    # Część jest pusta (NULL, do zadania z IS NULL), a część to wpisane 0 zł.
+    tip_rng = random.Random(1337)
+    def tip():
+        r = tip_rng.random()
+        if r < 0.2: return "NULL"
+        if r < 0.3: return "0"
+        return str(tip_rng.choice([2, 3, 5, 5, 8, 10, 15, 20]))
     for day,n in (("2026-12-11",14),("2026-12-12",22),("2026-12-13",6)):
         times = sorted(random.sample(range(17*60, 24*60), n)) if day!="2026-12-13" else sorted(random.sample(range(16*60, 18*60), n))
         for tm in times:
             oid+=1
-            out.append(f"INSERT INTO orders VALUES ({oid}, '{day} {tm//60:02d}:{tm%60:02d}', {random.randint(1,12)}, {q(random.choice(names))});")
+            out.append(f"INSERT INTO orders VALUES ({oid}, '{day} {tm//60:02d}:{tm%60:02d}', {random.randint(1,12)}, {q(random.choice(names))}, {tip()});")
             for c in set(random.choices(range(1,len(weights)+1), weights=weights, k=random.randint(1,3))):
                 items.append(f"INSERT INTO order_items VALUES ({oid}, {c}, {random.choice([1,1,1,2,2,3])});")
     # Strawberry Mojito (dodany później) trafia do kilku zamówień osobnym generatorem,

@@ -30,7 +30,8 @@ CREATE TABLE orders (
   id INTEGER PRIMARY KEY,
   ordered_at TEXT NOT NULL COLLATE NOCASE, -- data i godzina 'RRRR-MM-DD GG:MM'
   table_no INTEGER NOT NULL,               -- numer stolika
-  guest_name TEXT NOT NULL COLLATE NOCASE
+  guest_name TEXT NOT NULL COLLATE NOCASE,
+  tip REAL                                 -- napiwek w zł; NULL = nikt go jeszcze nie wpisał
 );
 
 CREATE TABLE order_items (
@@ -178,48 +179,48 @@ INSERT INTO recipes VALUES (23, 5, 60);
 INSERT INTO recipes VALUES (23, 13, 30);
 INSERT INTO recipes VALUES (23, 30, 15);
 
-INSERT INTO orders VALUES (1, '2026-12-11 17:12', 7, 'Bartek');
-INSERT INTO orders VALUES (2, '2026-12-11 17:44', 9, 'Wiktor');
-INSERT INTO orders VALUES (3, '2026-12-11 17:52', 11, 'Szymon');
-INSERT INTO orders VALUES (4, '2026-12-11 17:57', 12, 'Nikodem');
-INSERT INTO orders VALUES (5, '2026-12-11 18:11', 2, 'Magda');
-INSERT INTO orders VALUES (6, '2026-12-11 18:54', 10, 'Iza');
-INSERT INTO orders VALUES (7, '2026-12-11 19:05', 2, 'Magda');
-INSERT INTO orders VALUES (8, '2026-12-11 19:20', 10, 'Leon');
-INSERT INTO orders VALUES (9, '2026-12-11 21:39', 2, 'Magda');
-INSERT INTO orders VALUES (10, '2026-12-11 22:02', 6, 'Gosia');
-INSERT INTO orders VALUES (11, '2026-12-11 22:27', 9, 'Hubert');
-INSERT INTO orders VALUES (12, '2026-12-11 22:46', 11, 'Szymon');
-INSERT INTO orders VALUES (13, '2026-12-11 23:17', 4, 'Bartek');
-INSERT INTO orders VALUES (14, '2026-12-11 23:19', 6, 'Gosia');
-INSERT INTO orders VALUES (15, '2026-12-12 17:24', 11, 'Nikodem');
-INSERT INTO orders VALUES (16, '2026-12-12 17:46', 1, 'Darek');
-INSERT INTO orders VALUES (17, '2026-12-12 17:56', 7, 'Filip');
-INSERT INTO orders VALUES (18, '2026-12-12 18:10', 9, 'Filip');
-INSERT INTO orders VALUES (19, '2026-12-12 18:18', 4, 'Ewa');
-INSERT INTO orders VALUES (20, '2026-12-12 18:21', 10, 'Kasia');
-INSERT INTO orders VALUES (21, '2026-12-12 18:52', 1, 'Hubert');
-INSERT INTO orders VALUES (22, '2026-12-12 19:06', 3, 'Piotr');
-INSERT INTO orders VALUES (23, '2026-12-12 19:14', 12, 'Gosia');
-INSERT INTO orders VALUES (24, '2026-12-12 20:05', 2, 'Hubert');
-INSERT INTO orders VALUES (25, '2026-12-12 20:24', 10, 'Szymon');
-INSERT INTO orders VALUES (26, '2026-12-12 20:39', 2, 'Bartek');
-INSERT INTO orders VALUES (27, '2026-12-12 21:12', 6, 'Celina');
-INSERT INTO orders VALUES (28, '2026-12-12 21:20', 10, 'Piotr');
-INSERT INTO orders VALUES (29, '2026-12-12 21:35', 4, 'Darek');
-INSERT INTO orders VALUES (30, '2026-12-12 21:47', 7, 'Nikodem');
-INSERT INTO orders VALUES (31, '2026-12-12 21:58', 2, 'Bartek');
-INSERT INTO orders VALUES (32, '2026-12-12 21:59', 4, 'Gosia');
-INSERT INTO orders VALUES (33, '2026-12-12 22:21', 8, 'Szymon');
-INSERT INTO orders VALUES (34, '2026-12-12 23:21', 1, 'Celina');
-INSERT INTO orders VALUES (35, '2026-12-12 23:22', 8, 'Gosia');
-INSERT INTO orders VALUES (36, '2026-12-12 23:26', 5, 'Ola');
-INSERT INTO orders VALUES (37, '2026-12-13 16:19', 1, 'Tola');
-INSERT INTO orders VALUES (38, '2026-12-13 16:24', 9, 'Filip');
-INSERT INTO orders VALUES (39, '2026-12-13 16:27', 3, 'Celina');
-INSERT INTO orders VALUES (40, '2026-12-13 16:37', 10, 'Bartek');
-INSERT INTO orders VALUES (41, '2026-12-13 17:02', 11, 'Kasia');
-INSERT INTO orders VALUES (42, '2026-12-13 17:31', 11, 'Jacek');
+INSERT INTO orders VALUES (1, '2026-12-11 17:12', 7, 'Bartek', 10);
+INSERT INTO orders VALUES (2, '2026-12-11 17:44', 9, 'Wiktor', 5);
+INSERT INTO orders VALUES (3, '2026-12-11 17:52', 11, 'Szymon', 10);
+INSERT INTO orders VALUES (4, '2026-12-11 17:57', 12, 'Nikodem', 10);
+INSERT INTO orders VALUES (5, '2026-12-11 18:11', 2, 'Magda', 8);
+INSERT INTO orders VALUES (6, '2026-12-11 18:54', 10, 'Iza', 5);
+INSERT INTO orders VALUES (7, '2026-12-11 19:05', 2, 'Magda', 10);
+INSERT INTO orders VALUES (8, '2026-12-11 19:20', 10, 'Leon', NULL);
+INSERT INTO orders VALUES (9, '2026-12-11 21:39', 2, 'Magda', 15);
+INSERT INTO orders VALUES (10, '2026-12-11 22:02', 6, 'Gosia', 10);
+INSERT INTO orders VALUES (11, '2026-12-11 22:27', 9, 'Hubert', 15);
+INSERT INTO orders VALUES (12, '2026-12-11 22:46', 11, 'Szymon', 8);
+INSERT INTO orders VALUES (13, '2026-12-11 23:17', 4, 'Bartek', 10);
+INSERT INTO orders VALUES (14, '2026-12-11 23:19', 6, 'Gosia', 20);
+INSERT INTO orders VALUES (15, '2026-12-12 17:24', 11, 'Nikodem', 0);
+INSERT INTO orders VALUES (16, '2026-12-12 17:46', 1, 'Darek', NULL);
+INSERT INTO orders VALUES (17, '2026-12-12 17:56', 7, 'Filip', 20);
+INSERT INTO orders VALUES (18, '2026-12-12 18:10', 9, 'Filip', 5);
+INSERT INTO orders VALUES (19, '2026-12-12 18:18', 4, 'Ewa', 2);
+INSERT INTO orders VALUES (20, '2026-12-12 18:21', 10, 'Kasia', NULL);
+INSERT INTO orders VALUES (21, '2026-12-12 18:52', 1, 'Hubert', 2);
+INSERT INTO orders VALUES (22, '2026-12-12 19:06', 3, 'Piotr', 5);
+INSERT INTO orders VALUES (23, '2026-12-12 19:14', 12, 'Gosia', NULL);
+INSERT INTO orders VALUES (24, '2026-12-12 20:05', 2, 'Hubert', 0);
+INSERT INTO orders VALUES (25, '2026-12-12 20:24', 10, 'Szymon', 10);
+INSERT INTO orders VALUES (26, '2026-12-12 20:39', 2, 'Bartek', NULL);
+INSERT INTO orders VALUES (27, '2026-12-12 21:12', 6, 'Celina', 10);
+INSERT INTO orders VALUES (28, '2026-12-12 21:20', 10, 'Piotr', 5);
+INSERT INTO orders VALUES (29, '2026-12-12 21:35', 4, 'Darek', 8);
+INSERT INTO orders VALUES (30, '2026-12-12 21:47', 7, 'Nikodem', 5);
+INSERT INTO orders VALUES (31, '2026-12-12 21:58', 2, 'Bartek', 5);
+INSERT INTO orders VALUES (32, '2026-12-12 21:59', 4, 'Gosia', 5);
+INSERT INTO orders VALUES (33, '2026-12-12 22:21', 8, 'Szymon', 2);
+INSERT INTO orders VALUES (34, '2026-12-12 23:21', 1, 'Celina', 20);
+INSERT INTO orders VALUES (35, '2026-12-12 23:22', 8, 'Gosia', 2);
+INSERT INTO orders VALUES (36, '2026-12-12 23:26', 5, 'Ola', 20);
+INSERT INTO orders VALUES (37, '2026-12-13 16:19', 1, 'Tola', 10);
+INSERT INTO orders VALUES (38, '2026-12-13 16:24', 9, 'Filip', 8);
+INSERT INTO orders VALUES (39, '2026-12-13 16:27', 3, 'Celina', 0);
+INSERT INTO orders VALUES (40, '2026-12-13 16:37', 10, 'Bartek', 2);
+INSERT INTO orders VALUES (41, '2026-12-13 17:02', 11, 'Kasia', 10);
+INSERT INTO orders VALUES (42, '2026-12-13 17:31', 11, 'Jacek', 5);
 
 INSERT INTO order_items VALUES (1, 1, 1);
 INSERT INTO order_items VALUES (2, 9, 3);

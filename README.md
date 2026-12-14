@@ -74,27 +74,30 @@ Obie bazy generuje skrypt `tools/generate-seeds.py`. Żeby zmienić dane, edytuj
 
 ## Zadania i trudność
 
-Paczka 1 (łatwe–średnie) ma 10 zadań, po dwa na każdy poziom trudności:
+Poziom 1 (łatwe–średnie) ma 15 zadań, po trzy na każdą trudność. Kończy się na jednym prostym JOIN-ie:
 
 | Trudność | Zadania | Czego uczą |
 |---|---|---|
-| ★ | Pierwszy gość, Kierowca | SELECT, WHERE |
-| ★★ | Ograniczony budżet, Fanka Margarity | ORDER BY, LIKE z % |
-| ★★★ | Karta w liczbach, Braki w szkle | COUNT/AVG/MIN/MAX, GROUP BY + COUNT(*) + ORDER BY DESC |
-| ★★★★ | Stali bywalcy, Paragon z numerkami | GROUP BY + HAVING, pierwszy JOIN (dwie tabele) |
-| ★★★★★ | Robot zapomniał przepisu, Pirat przy barze | JOIN trzech tabel, JOIN + LIKE + DISTINCT |
+| ★ | Pierwszy gość, Tablica przy wejściu, Spis szkła | SELECT, aliasy AS, DISTINCT |
+| ★★ | Kierowca, Ograniczony budżet, Tylko to, co najlepsze | WHERE, ORDER BY, ORDER BY DESC + LIMIT |
+| ★★★ | Wstrząśnięte, nie zamieszane, Krytyk i kieliszki, Składka na drinki | AND, IN, BETWEEN |
+| ★★★★ | Fanka Margarity, Zaginione napiwki, Karta w liczbach | LIKE z %, IS NULL, COUNT/AVG/MIN/MAX |
+| ★★★★★ | Braki w szkle, Stali bywalcy, Paragon z numerkami | GROUP BY + COUNT(*), HAVING, pierwszy JOIN (dwie tabele) |
 
-Paczka 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowie:
+Poziom 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowie:
 
 | Trudność | Zadania | Czego uczą |
 |---|---|---|
-| ★ | Coś kwaśnego, Awaria! Sprawdź przepis | IN (lista wartości) + JOIN + DISTINCT, JOIN trzech tabel |
-| ★★ | Do shakera!, Ups, ręka się omsknęła | INSERT … VALUES, UPDATE i DELETE z WHERE |
-| ★★★ | Wstrząśnięte czy zmieszane?, Przelej do kieliszka | INSERT … SELECT, DELETE |
+| ★ | Robot zapomniał przepisu, Pirat przy barze | JOIN trzech tabel, JOIN + LIKE + DISTINCT |
+| ★★ | Coś kwaśnego, Awaria! Sprawdź przepis, Do shakera! | IN + JOIN + DISTINCT, JOIN trzech tabel, INSERT … VALUES |
+| ★★★ | Ups, ręka się omsknęła, Wstrząśnięte czy zmieszane?, Przelej do kieliszka | UPDATE i DELETE z WHERE, INSERT … SELECT, DELETE |
 | ★★★★ | Robot wraca, Na czym zarabiamy? | JOIN czterech tabel, obliczenia i marże |
 | ★★★★★ | Raport dla managera | JOIN + GROUP BY + daty |
 
-### Seria „Awaria robota” (zadania 12–17)
+Kolejność zadań w grze ustala lista `LEVEL_ORDER` na końcu `src/levels/levels.ts`
+(proste zadania poziomu 1 dopisane w grudniu 2026 są w `src/levels/basics.ts`).
+
+### Seria „Awaria robota” (zadania 19–24)
 
 Robot RX-8 ma awarię, a gracz ręcznie robi Gimleta dla krytyka Pana Zenona, zmieniając dane
 w tabelach roboczych `shaker`, `prep` i `glass` (`src/levels/breakdown.ts`, `src/game/workbench.ts`).
@@ -107,18 +110,18 @@ Takie zadania mają dodatkowe pola:
 - `diffTable`: `'shaker'` lub `'glass'`, wtedy robot wypisuje różnice składnik po składniku („za dużo: Biały rum…”),
 - `event: 'breakdown'`: czerwony baner awarii; w `mistakes` pole `query` to błędne polecenia zmieniające dane.
 
-Nowe zadanie oznacz polami `pack` i `difficulty`. Gdy `solution` porównuje nazwy składników
+Nowe zadanie oznacz polami `pack` (poziom gry) i `difficulty`. Gdy `solution` porównuje nazwy składników
 (różne w PL i EN), podaj je jako `{ pl: '…', en: '…' }`; to samo dotyczy `query` w `mistakes`.
 
 ## Jak dodać własne zadanie
 
-Dopisz obiekt na końcu tablicy w `src/levels/levels.ts`:
+Dopisz obiekt do tablicy w `src/levels/levels.ts` i wstaw jego `id` w odpowiednie miejsce listy `LEVEL_ORDER`:
 
 ```ts
 {
   // Trudność 4/5
   id: 'gin-lover',                 // unikalny identyfikator
-  difficulty: 4,                   // 1–5 w obrębie paczki, widoczne w grze jako gwiazdki
+  difficulty: 4,                   // 1–5 w obrębie poziomu, widoczne w grze jako gwiazdki
   pack: 1,                         // 1 = łatwe–średnie, 2 = średnie–trudne, 3 = bardzo trudne
   title: { pl: 'Fan ginu', en: 'Gin lover' },
   character: 'guest',              // 'guest' | 'manager' | 'robot'
