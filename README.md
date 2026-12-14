@@ -113,6 +113,13 @@ Takie zadania mają dodatkowe pola:
 Nowe zadanie oznacz polami `pack` (poziom gry) i `difficulty`. Gdy `solution` porównuje nazwy składników
 (różne w PL i EN), podaj je jako `{ pl: '…', en: '…' }`; to samo dotyczy `query` w `mistakes`.
 
+### Mapa zaplecza
+
+Przycisk „🗺️ Mapa zaplecza” w panelu „Zaplecze” otwiera diagram tabel poziomu (kolumny, PK, FK, relacje 1/*),
+bez wpływu na napiwek. Kolumny i klucze są czytane z bazy (`PRAGMA table_info` i `foreign_key_list`), a to,
+które tabele pokazać na danym poziomie i gdzie je narysować, ustala `src/game/backroomMap.ts`.
+Tabele z rozwiązania bieżącego zadania są podświetlone. Czcionka: Pixelify Sans (licencja OFL, `@fontsource/pixelify-sans`).
+
 ## Jak dodać własne zadanie
 
 Dopisz obiekt do tablicy w `src/levels/levels.ts` i wstaw jego `id` w odpowiednie miejsce listy `LEVEL_ORDER`:

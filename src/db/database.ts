@@ -13,8 +13,17 @@ export type QueryOutcome =
 
 export interface TableInfo {
   table: string;
-  columns: { name: string; type: string }[];
+  columns: ColumnInfo[];
   rowCount: number;
+}
+
+export interface ColumnInfo {
+  name: string;
+  type: string;
+  /** Część klucza głównego (PRIMARY KEY). */
+  pk: boolean;
+  /** Klucz obcy: kolumna wskazuje na `table.column` (REFERENCES). */
+  fk?: { table: string; column: string };
 }
 
 /**
@@ -56,10 +65,20 @@ export class GameSession {
     return tables.values.map(([name]) => {
       const info = this.db.exec(`PRAGMA table_info("${String(name)}")`)[0];
       const count = this.db.exec(`SELECT COUNT(*) FROM "${String(name)}"`)[0].values[0][0];
+      // PRAGMA foreign_key_list: kolumny 2 = tabela docelowa, 3 = kolumna źródłowa, 4 = kolumna docelowa.
+      const fks = this.db.exec(`PRAGMA foreign_key_list("${String(name)}")`)[0]?.values ?? [];
+      const fkOf = (col: string) => {
+        const fk = fks.find((r) => String(r[3]) === col);
+        return fk ? { table: String(fk[2]), column: String(fk[4] ?? 'id') } : undefined;
+      };
       return {
         table: String(name),
         rowCount: Number(count),
-        columns: info.values.map((row) => ({ name: String(row[1]), type: String(row[2]) })),
+        columns: info.values.map((row) => {
+          const col = String(row[1]);
+          const fk = fkOf(col);
+          return { name: col, type: String(row[2]), pk: Number(row[5]) > 0, ...(fk ? { fk } : {}) };
+        }),
       };
     });
   }
