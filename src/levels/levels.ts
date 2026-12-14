@@ -591,8 +591,8 @@ WHERE i.name LIKE '%rum%';`,
         en: "Instead of name = 'A' OR name = 'B' OR name = 'C', you can write name IN ('A', 'B', 'C').",
       },
       {
-        pl: 'Nazwy składników sprawdź w tabeli ingredients (przycisk „podejrzyj”). Koktajl z dwoma kwaśnymi składnikami pojawi się dwa razy, więc dodaj DISTINCT.',
-        en: 'Check the exact ingredient names in the ingredients table (the "peek" button). A cocktail with two sour ingredients will appear twice, so add DISTINCT.',
+        pl: 'Nazwy składników sprawdź w tabeli ingredients (przycisk „pokaż”). Koktajl z dwoma kwaśnymi składnikami pojawi się dwa razy, więc dodaj DISTINCT.',
+        en: 'Check the exact ingredient names in the ingredients table (the "show" button). A cocktail with two sour ingredients will appear twice, so add DISTINCT.',
       },
       {
         pl: "SELECT DISTINCT c.name\nFROM cocktails c\nJOIN recipes r ON r.cocktail_id = c.id\nJOIN ingredients i ON i.id = r.ingredient_id\nWHERE i.name IN ('Sok z limonki', 'Sok z cytryny', 'Limonka');",

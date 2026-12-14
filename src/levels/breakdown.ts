@@ -99,8 +99,8 @@ WHERE c.name = 'Gimlet';`,
     },
     hints: [
       {
-        pl: "Najpierw podejrzyj przepis:\nSELECT r.ingredient_id, r.amount FROM recipes r\nJOIN cocktails c ON c.id = r.cocktail_id\nWHERE c.name = 'Gimlet';",
-        en: "First peek at the recipe:\nSELECT r.ingredient_id, r.amount FROM recipes r\nJOIN cocktails c ON c.id = r.cocktail_id\nWHERE c.name = 'Gimlet';",
+        pl: "Najpierw sprawdź przepis:\nSELECT r.ingredient_id, r.amount FROM recipes r\nJOIN cocktails c ON c.id = r.cocktail_id\nWHERE c.name = 'Gimlet';",
+        en: "First check the recipe:\nSELECT r.ingredient_id, r.amount FROM recipes r\nJOIN cocktails c ON c.id = r.cocktail_id\nWHERE c.name = 'Gimlet';",
       },
       {
         pl: 'Wiersze dodaje INSERT INTO tabela VALUES (…), (…); Jeden nawias to jeden składnik: (ingredient_id, amount).',
