@@ -30,10 +30,9 @@ const allLevels: Level[] = [
     },
     hints: [
       {
-        pl: 'Dane o koktajlach są w tabeli cocktails. Zajrzyj do panelu „Zaplecze”, żeby zobaczyć jej kolumny.',
-        en: 'Cocktail data lives in the cocktails table. Open the "Backroom" panel to see its columns.',
+        pl: 'Dane o koktajlach są w tabeli cocktails (jej kolumny zobaczysz w panelu „Zaplecze”). Składnia: SELECT kolumna1, kolumna2 FROM tabela;',
+        en: 'Cocktail data lives in the cocktails table (its columns are in the "Backroom" panel). Syntax: SELECT column1, column2 FROM table;',
       },
-      { pl: 'Składnia: SELECT kolumna1, kolumna2 FROM tabela;', en: 'Syntax: SELECT column1, column2 FROM table;' },
       'SELECT name, price FROM cocktails;',
     ],
     solution: 'SELECT name, price FROM cocktails;',
@@ -74,12 +73,8 @@ const allLevels: Level[] = [
     },
     hints: [
       {
-        pl: 'Wiersze filtrujemy klauzulą WHERE, która stoi po FROM.',
-        en: 'Rows are filtered with a WHERE clause, which goes after FROM.',
-      },
-      {
-        pl: 'Kolumna is_alcoholic ma wartość 1 dla drinków z alkoholem i 0 dla bezalkoholowych.',
-        en: 'The is_alcoholic column is 1 for alcoholic drinks and 0 for alcohol-free ones.',
+        pl: 'Wiersze filtruje klauzula WHERE, która stoi po FROM. Kolumna is_alcoholic ma 1 dla drinków z alkoholem i 0 dla bezalkoholowych.',
+        en: 'Rows are filtered with a WHERE clause, which goes after FROM. The is_alcoholic column is 1 for alcoholic drinks and 0 for alcohol-free ones.',
       },
       'SELECT name, price FROM cocktails WHERE is_alcoholic = 0;',
     ],
@@ -119,12 +114,8 @@ const allLevels: Level[] = [
     },
     hints: [
       {
-        pl: 'Do porównań służą operatory <, <=, >, >=. „Najwyżej 25” to price <= 25.',
-        en: 'Use the operators <, <=, >, >= for comparisons. "At most 25" is price <= 25.',
-      },
-      {
-        pl: 'Sortowanie robi ORDER BY kolumna, domyślnie rosnąco (ASC).',
-        en: 'ORDER BY column sorts the rows, ascending (ASC) by default.',
+        pl: '„Najwyżej 25” to w WHERE warunek price <= 25. Sortuje ORDER BY kolumna, domyślnie rosnąco (ASC).',
+        en: '"At most 25" is the WHERE condition price <= 25. ORDER BY column sorts the rows, ascending (ASC) by default.',
       },
       'SELECT name, price FROM cocktails WHERE price <= 25 ORDER BY price;',
     ],

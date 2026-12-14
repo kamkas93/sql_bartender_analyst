@@ -25,12 +25,8 @@ export const basicsLevels: Level[] = [
     },
     hints: [
       {
-        pl: 'AS nadaje kolumnie nową nazwę w wyniku. Na przykład: SELECT name AS koktajl …',
-        en: 'AS gives a column a new name in the result. For example: SELECT name AS drink …',
-      },
-      {
-        pl: 'Alias dopisujesz po każdej kolumnie osobno, a kolumny oddzielasz przecinkiem.',
-        en: 'Write an alias after each column separately, and separate the columns with a comma.',
+        pl: 'AS nadaje kolumnie nową nazwę w wyniku. Alias dopisujesz po każdej kolumnie osobno, np. SELECT name AS koktajl, …',
+        en: 'AS gives a column a new name in the result. Add an alias after each column separately, e.g. SELECT name AS drink, …',
       },
       {
         pl: 'SELECT name AS koktajl, price AS cena FROM cocktails;',
@@ -75,12 +71,8 @@ export const basicsLevels: Level[] = [
     },
     hints: [
       {
-        pl: 'SELECT glass FROM cocktails pokaże szkło dla każdego koktajlu, więc wiele razy to samo.',
-        en: 'SELECT glass FROM cocktails shows the glass for every cocktail, so the same one many times.',
-      },
-      {
-        pl: 'Słowo DISTINCT zaraz po SELECT usuwa powtórzone wiersze.',
-        en: 'The word DISTINCT right after SELECT removes repeated rows.',
+        pl: 'Słowo DISTINCT zaraz po SELECT usuwa powtórzone wiersze, więc każdy rodzaj szkła pojawi się tylko raz.',
+        en: 'The word DISTINCT right after SELECT removes repeated rows, so each glass type shows up only once.',
       },
       'SELECT DISTINCT glass FROM cocktails;',
     ],
@@ -118,12 +110,8 @@ export const basicsLevels: Level[] = [
     },
     hints: [
       {
-        pl: 'Najpierw posortuj od najdroższego: ORDER BY price DESC.',
-        en: 'First sort from the most expensive: ORDER BY price DESC.',
-      },
-      {
-        pl: 'LIMIT 3 na samym końcu zapytania zostawia tylko trzy pierwsze wiersze.',
-        en: 'LIMIT 3 at the very end of the query keeps only the first three rows.',
+        pl: 'Posortuj od najdroższego (ORDER BY price DESC), a LIMIT 3 na samym końcu zapytania zostawi tylko trzy pierwsze wiersze.',
+        en: 'Sort from the most expensive (ORDER BY price DESC), and LIMIT 3 at the very end of the query keeps only the first three rows.',
       },
       'SELECT name, price FROM cocktails ORDER BY price DESC LIMIT 3;',
     ],
@@ -169,12 +157,8 @@ export const basicsLevels: Level[] = [
     },
     hints: [
       {
-        pl: 'W WHERE możesz połączyć dwa warunki słowem AND. Wtedy wiersz musi spełnić oba.',
-        en: 'In WHERE you can join two conditions with AND. Then a row must meet both.',
-      },
-      {
-        pl: "Pierwszy warunek to method = 'wstrząsany', drugi to price <= 28.",
-        en: "The first condition is method = 'shaken', the second is price <= 28.",
+        pl: 'W WHERE połącz dwa warunki słowem AND, wtedy wiersz musi spełnić oba: metoda wstrząsany i cena najwyżej 28.',
+        en: 'In WHERE, join two conditions with AND so a row must meet both: method shaken and price at most 28.',
       },
       {
         pl: "SELECT name, price FROM cocktails WHERE method = 'wstrząsany' AND price <= 28;",
@@ -231,12 +215,8 @@ export const basicsLevels: Level[] = [
     },
     hints: [
       {
-        pl: "IN sprawdza, czy wartość jest na liście: glass IN ('coupe', 'martini').",
-        en: "IN checks whether a value is on a list: glass IN ('coupe', 'martini').",
-      },
-      {
-        pl: "To samo co glass = 'coupe' OR glass = 'martini', tylko krócej. Przydaje się przy dłuższych listach.",
-        en: "It means the same as glass = 'coupe' OR glass = 'martini', only shorter. Handy for longer lists.",
+        pl: 'IN sprawdza, czy wartość jest na liście, np. kolumna IN (\'a\', \'b\'). To krótszy zapis kilku warunków połączonych OR.',
+        en: 'IN checks whether a value is on a list, e.g. column IN (\'a\', \'b\'). It is a shorter way to write several conditions joined with OR.',
       },
       "SELECT name, glass FROM cocktails WHERE glass IN ('coupe', 'martini');",
     ],
@@ -281,12 +261,8 @@ export const basicsLevels: Level[] = [
     },
     hints: [
       {
-        pl: 'BETWEEN a AND b wybiera wartości od a do b, razem z a i b.',
-        en: 'BETWEEN a AND b picks values from a to b, including a and b.',
-      },
-      {
-        pl: 'To skrót od price >= 25 AND price <= 27.',
-        en: 'It is short for price >= 25 AND price <= 27.',
+        pl: 'BETWEEN a AND b wybiera wartości od a do b, razem z a i b. To skrót od kolumna >= a AND kolumna <= b.',
+        en: 'BETWEEN a AND b picks values from a to b, including a and b. It is short for column >= a AND column <= b.',
       },
       'SELECT name, price FROM cocktails WHERE price BETWEEN 25 AND 27;',
     ],
