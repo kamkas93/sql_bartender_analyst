@@ -1,5 +1,3 @@
-import '@fontsource/pixelify-sans/500.css';
-import '@fontsource/pixelify-sans/700.css';
 import { useEffect, useMemo, useRef } from 'react';
 import type { TableInfo } from '../db/database';
 import { BOX, buildBackroomMap } from '../game/backroomMap';
