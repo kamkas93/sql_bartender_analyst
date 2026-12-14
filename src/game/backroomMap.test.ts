@@ -21,7 +21,7 @@ describe('mapa zaplecza', () => {
 
   it('w serii „Awaria robota” dochodzą tabele robocze powiązane ze składnikami', async () => {
     const db = new GameDatabase(await initSqlJs(), seeds.pl);
-    const map = buildBackroomMap(db.schema(WORKBENCH_TABLES), 2, 'INSERT INTO shaker VALUES (4, 60);');
+    const map = buildBackroomMap(db.schema(WORKBENCH_TABLES), 3, 'INSERT INTO shaker VALUES (4, 60);');
     expect(map.tables).toHaveLength(8);
     expect(map.links.filter((l) => l.to.table === 'ingredients')).toHaveLength(3);
     expect(map.tables.find((t) => t.info.table === 'shaker')?.used).toBe(true);

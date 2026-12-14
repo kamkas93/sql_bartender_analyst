@@ -226,8 +226,12 @@ describe('awaria robota', () => {
     expect(avg).toBeLessThan(27);
   });
 
+  it('poziom 3 zaczyna się od serii „Awaria robota”', () => {
+    expect(levels.filter((l) => l.pack === 3).map((l) => l.id)).toEqual(levels.filter((l) => l.event === 'breakdown').map((l) => l.id));
+  });
+
   it('poziom 2 ma oczekiwany rozkład trudności', () => {
-    expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5]);
+    expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 1, 2, 4, 5]);
   });
 });
 

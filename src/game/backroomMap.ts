@@ -8,8 +8,8 @@ import type { TableInfo } from '../db/database';
 /** Tabele, które gracz poznaje na danym poziomie. Tabele robocze pojawiają się tylko, gdy istnieją w bazie zadania. */
 export const LEVEL_TABLES: Record<1 | 2 | 3, string[]> = {
   1: ['orders', 'order_items', 'cocktails'],
-  2: ['orders', 'order_items', 'cocktails', 'ingredients', 'recipes', 'shaker', 'glass', 'prep'],
-  3: ['orders', 'order_items', 'cocktails', 'ingredients', 'recipes'],
+  2: ['orders', 'order_items', 'cocktails', 'ingredients', 'recipes'],
+  3: ['orders', 'order_items', 'cocktails', 'ingredients', 'recipes', 'shaker', 'glass', 'prep'],
 };
 
 /** Miejsce tabeli na siatce: kolumna i wiersz. */
