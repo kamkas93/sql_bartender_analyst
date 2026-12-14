@@ -56,7 +56,7 @@ export function SchemaPanel({
               title={t.peekTitle}
               onClick={(e) => {
                 e.preventDefault();
-                onPeek(`SELECT * FROM ${tbl.table} LIMIT 10;`);
+                onPeek(`SELECT * FROM ${tbl.table};`);
               }}
             >
               {t.peek}
