@@ -239,8 +239,8 @@ const allLevels: Level[] = [
       },
     ],
     successMessage: {
-      pl: 'Pani Halina zapisuje liczby w notesie: „Średnio ponad 26 zł. Da się podnieść”. 📊',
-      en: 'Ms Halina writes the numbers down: "Just over 26 zł on average. We can raise that." 📊',
+      pl: 'Pani Halina zapisuje liczby w notesie: „Średnio prawie 27 zł. Da się podnieść”. 📊',
+      en: 'Ms Halina writes the numbers down: "Almost 27 zł on average. We can raise that." 📊',
     },
   },
   {

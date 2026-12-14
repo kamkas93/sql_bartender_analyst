@@ -218,6 +218,14 @@ describe('awaria robota', () => {
     expect(checkResult(swapped.result, exp.result, level.check).correct).toBe(true);
   });
 
+  it('„Karta w liczbach”: tekst „prawie 27 zł” zgadza się ze średnią ceną w bazie', () => {
+    const res = db.run('SELECT AVG(price) FROM cocktails;');
+    if (!res.ok) throw new Error('query failed');
+    const avg = Number(res.result.rows[0][0]);
+    expect(avg).toBeGreaterThan(26.5);
+    expect(avg).toBeLessThan(27);
+  });
+
   it('poziom 2 ma oczekiwany rozkład trudności', () => {
     expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5]);
   });
