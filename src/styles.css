@@ -280,6 +280,16 @@ button.done { background: var(--ok); color: #0f1f16; }
 .site-footer { margin: 24px 0 8px; text-align: center; color: var(--muted); font-size: 0.8rem; }
 .site-footer a { color: var(--muted); }
 
+/* Cyfry w pikselowych oknach: w Pixelify Sans „2” wygląda jak „8”, więc cyfry bierzemy z czytelniejszej czcionki Silkscreen. */
+@font-face {
+  font-family: 'Pixel Digits'; font-weight: 400 600; font-display: swap; unicode-range: U+0030-0039;
+  src: url('@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Pixel Digits'; font-weight: 700; font-display: swap; unicode-range: U+0030-0039;
+  src: url('@fontsource/silkscreen/files/silkscreen-latin-700-normal.woff2') format('woff2');
+}
+
 /* Okno powitalne z fabułą */
 .welcome-backdrop {
   position: fixed; inset: 0; z-index: 100; background: rgba(10, 6, 14, 0.72);
@@ -323,7 +333,7 @@ button.done { background: var(--ok); color: #0f1f16; }
   animation-timing-function: steps(4, end);
 }
 .welcome h2, .welcome h3, .welcome-actions button, .welcome .lang-switch button, .welcome-close {
-  font-family: 'Pixelify Sans', ui-monospace, monospace; letter-spacing: 0.02em;
+  font-family: 'Pixel Digits', 'Pixelify Sans', ui-monospace, monospace; letter-spacing: 0.02em;
 }
 .welcome h2 { font-weight: 700; }
 .welcome h3 { font-weight: 500; font-size: 1.1rem; }
@@ -355,7 +365,7 @@ button.done { background: var(--ok); color: #0f1f16; }
 .backroom-map { width: min(1000px, 100%); min-width: 0; }
 .map-legend { margin: 0 0 12px; line-height: 1.4; }
 .map-scroll { overflow: auto; max-height: 75vh; border: 2px solid var(--border); background: var(--bg); }
-.map-svg { display: block; width: 100%; height: auto; min-width: 560px; font-family: 'Pixelify Sans', ui-monospace, monospace; font-size: 14px; shape-rendering: crispEdges; }
+.map-svg { display: block; width: 100%; height: auto; min-width: 560px; font-family: 'Pixel Digits', 'Pixelify Sans', ui-monospace, monospace; font-size: 14px; shape-rendering: crispEdges; }
 .map-shadow { fill: #0d0912; }
 .map-box { fill: var(--panel); stroke: var(--border); stroke-width: 3; }
 .map-head { fill: #4a3a5a; }
