@@ -27,13 +27,14 @@ export interface Level {
   id: string;
   title: Text;
   /**
-   * Poziom trudności 1–5. Paczka 1: 1 = pierwszy SELECT, 2 = WHERE/ORDER BY/LIKE,
-   * 3 = funkcje agregujące i GROUP BY, 4 = JOIN, 5 = JOIN + GROUP BY + obliczenia.
+   * Trudność 1–5 (gwiazdki), liczona w obrębie poziomu gry (pole `pack`).
+   * Poziom 1: 1 = SELECT/AS/DISTINCT, 2 = WHERE/ORDER BY/LIMIT, 3 = AND/IN/BETWEEN,
+   * 4 = LIKE/IS NULL/funkcje agregujące, 5 = GROUP BY/HAVING i jeden prosty JOIN.
    */
   difficulty: 1 | 2 | 3 | 4 | 5;
   /**
-   * Paczka zadań: 1 = łatwe–średnie, 2 = średnie–trudne, 3 = bardzo trudne.
-   * W każdej pełnej paczce jest po dwa zadania na każdy poziom trudności (liczony w obrębie paczki).
+   * Poziom gry (w kodzie „pack”): 1 = łatwe–średnie, 2 = średnie–trudne, 3 = bardzo trudne.
+   * Poziom 1 ma po trzy zadania na każdą trudność; w kolejnych jest najwyżej trzy na trudność.
    */
   pack: 1 | 2 | 3;
   /** Kto zleca zadanie: gość, manager albo sam robot. */

@@ -23,18 +23,18 @@ function evaluate(level: Level, lang: Lang, sql: string) {
 }
 
 describe('poziomy', () => {
-  it('paczka 1 ma po dwa zadania na każdy poziom trudności, ułożone rosnąco', () => {
+  it('poziom 1 ma po trzy zadania na każdą trudność, ułożone rosnąco', () => {
     const pack = levels.filter((l) => l.pack === 1).map((l) => l.difficulty);
-    expect(pack).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+    expect(pack).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5]);
   });
 
-  it('każda paczka jest posortowana i ma najwyżej dwa zadania na poziom, a zadania idą paczkami', () => {
+  it('każdy poziom jest posortowany i ma najwyżej trzy zadania na trudność, a zadania idą poziomami', () => {
     const packs = levels.map((l) => l.pack);
     expect([...packs].sort()).toEqual(packs);
     for (const p of new Set(packs)) {
       const d = levels.filter((l) => l.pack === p).map((l) => l.difficulty);
       expect([...d].sort()).toEqual(d);
-      for (let k = 1; k <= 5; k++) expect(d.filter((x) => x === k).length).toBeLessThanOrEqual(2);
+      for (let k = 1; k <= 5; k++) expect(d.filter((x) => x === k).length).toBeLessThanOrEqual(3);
     }
   });
 
@@ -218,8 +218,8 @@ describe('awaria robota', () => {
     expect(checkResult(swapped.result, exp.result, level.check).correct).toBe(true);
   });
 
-  it('paczka 2 ma po najwyżej dwa zadania na poziom', () => {
-    expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5]);
+  it('poziom 2 ma oczekiwany rozkład trudności', () => {
+    expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5]);
   });
 });
 

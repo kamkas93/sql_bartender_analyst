@@ -2,7 +2,7 @@ import type { Level } from './types';
 import { WORKBENCH_TABLES } from '../game/workbench';
 
 /**
- * Seria „Awaria robota” (paczka 2, zadania powiązane fabularnie).
+ * Seria „Awaria robota” (poziom 2, zadania powiązane fabularnie).
  * Robot RX-8 ma awarię, a gracz ręcznie przygotowuje Gimleta dla krytyka kulinarnego,
  * zmieniając dane w tabelach roboczych: shaker → prep → glass.
  *
@@ -31,9 +31,9 @@ const robot = {
 
 export const breakdownLevels: Level[] = [
   {
-    // Trudność 1/5 w paczce 2: SELECT z JOIN-em trzech tabel (sprawdzenie przepisu)
+    // Trudność 2/5 w poziomie 2: SELECT z JOIN-em trzech tabel (sprawdzenie przepisu)
     id: 'breakdown-recipe',
-    difficulty: 1,
+    difficulty: 2,
     ...robot,
     title: { pl: 'Awaria! Sprawdź przepis', en: 'Breakdown! Check the recipe' },
     story: {
@@ -84,7 +84,7 @@ WHERE c.name = 'Gimlet';`,
     },
   },
   {
-    // Trudność 2/5 w paczce 2: INSERT INTO ... VALUES
+    // Trudność 2/5 w poziomie 2: INSERT INTO ... VALUES
     id: 'breakdown-shaker',
     difficulty: 2,
     ...robot,
@@ -142,9 +142,9 @@ WHERE c.name = 'Gimlet';`,
     },
   },
   {
-    // Trudność 2/5 w paczce 2: UPDATE i DELETE z WHERE
+    // Trudność 3/5 w poziomie 2: UPDATE i DELETE z WHERE
     id: 'breakdown-overpour',
-    difficulty: 2,
+    difficulty: 3,
     ...robot,
     title: { pl: 'Ups, ręka się omsknęła', en: 'Oops, my hand slipped' },
     story: {
@@ -192,7 +192,7 @@ WHERE c.name = 'Gimlet';`,
     },
   },
   {
-    // Trudność 3/5 w paczce 2: INSERT ... SELECT (albo VALUES)
+    // Trudność 3/5 w poziomie 2: INSERT ... SELECT (albo VALUES)
     id: 'breakdown-method',
     difficulty: 3,
     ...robot,
@@ -252,7 +252,7 @@ WHERE c.name = 'Gimlet';`,
     },
   },
   {
-    // Trudność 3/5 w paczce 2: INSERT ... SELECT + DELETE
+    // Trudność 3/5 w poziomie 2: INSERT ... SELECT + DELETE
     id: 'breakdown-pour',
     difficulty: 3,
     ...robot,
@@ -310,7 +310,7 @@ UNION ALL SELECT 'shaker', ingredient_id, SUM(amount) FROM shaker GROUP BY ingre
     },
   },
   {
-    // Trudność 4/5 w paczce 2: JOIN czterech tabel (glass, ingredients, recipes, cocktails)
+    // Trudność 4/5 w poziomie 2: JOIN czterech tabel (glass, ingredients, recipes, cocktails)
     id: 'breakdown-report',
     difficulty: 4,
     ...robot,
