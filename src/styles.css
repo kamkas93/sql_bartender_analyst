@@ -316,6 +316,24 @@ button.done { background: var(--ok); color: #0f1f16; }
 }
 @media (prefers-reduced-motion: reduce) { .welcome { animation: none; } }
 
+/* Okna w stylu pixel art (Zasady gry i Mapa zaplecza): ostre rogi, twardy cień, pikselowa czcionka w nagłówkach i przyciskach. */
+.welcome {
+  border-radius: 0; border: 3px solid var(--accent);
+  box-shadow: 0 0 0 3px #0d0912, 10px 10px 0 3px #0d0912;
+  animation-timing-function: steps(4, end);
+}
+.welcome h2, .welcome h3, .welcome-actions button, .welcome .lang-switch button, .welcome-close {
+  font-family: 'Pixelify Sans', ui-monospace, monospace; letter-spacing: 0.02em;
+}
+.welcome h2 { font-weight: 700; }
+.welcome h3 { font-weight: 500; font-size: 1.1rem; }
+.welcome .bubble, .welcome .lang-switch, .welcome .lang-switch button, .welcome-actions button { border-radius: 0; }
+.welcome .bubble { border: 2px solid var(--border); box-shadow: 4px 4px 0 #0d0912; }
+.welcome-actions button { box-shadow: 3px 3px 0 #0d0912; }
+.welcome-actions button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0d0912; }
+.welcome-dots span { border-radius: 0; }
+.welcome-close { font-size: 1.2rem; font-weight: 700; }
+
 /* Napiwki */
 .tip-total {
   padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
@@ -337,7 +355,6 @@ button.done { background: var(--ok); color: #0f1f16; }
 .backroom-map { width: min(1000px, 100%); min-width: 0; }
 .map-legend { margin: 0 0 12px; line-height: 1.4; }
 .map-scroll { overflow: auto; max-height: 75vh; border: 2px solid var(--border); background: var(--bg); }
-.map-button, .backroom-map h2 { font-family: 'Pixelify Sans', ui-monospace, monospace; letter-spacing: 0.02em; }
 .map-svg { display: block; width: 100%; height: auto; min-width: 560px; font-family: 'Pixelify Sans', ui-monospace, monospace; font-size: 14px; shape-rendering: crispEdges; }
 .map-shadow { fill: #0d0912; }
 .map-box { fill: var(--panel); stroke: var(--border); stroke-width: 3; }
