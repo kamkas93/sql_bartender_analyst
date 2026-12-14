@@ -418,8 +418,8 @@ WHERE order_items.order_id = 22;`,
       },
     ],
     successMessage: {
-      pl: 'Gin Fizz, dwie Margarity i trzy Daiquiri. Piotr przeprasza drukarkę, a robot drukuje nowy paragon, tym razem z nazwami. 🧾',
-      en: 'A Gin Fizz, two Margaritas and three Daiquiris. Piotr apologises to the printer, and the robot prints a new receipt, this time with names. 🧾',
+      pl: 'Gin Fizz, dwie Margarity i trzy Daiquiri. Wszystko się zgadza! Piotr z ulgą płaci rachunek, a robot obiecuje drukarce aktualizację sterowników. 🧾',
+      en: 'A Gin Fizz, two Margaritas and three Daiquiris. It all adds up! Piotr pays the bill with relief, and the robot promises the printer a driver update. 🧾',
     },
   },
   {
