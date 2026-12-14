@@ -84,20 +84,27 @@ Poziom 1 (łatwe–średnie) ma 15 zadań, po trzy na każdą trudność. Kończ
 | ★★★★ | Fanka Margarity, Zaginione napiwki, Karta w liczbach | LIKE z %, IS NULL, COUNT/AVG/MIN/MAX |
 | ★★★★★ | Braki w szkle, Stali bywalcy, Paragon z numerkami | GROUP BY + COUNT(*), HAVING, pierwszy JOIN (dwie tabele) |
 
-Poziom 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w budowie:
+Poziom 2 (średnie–trudne) ma własną skalę trudności 1–5 i jest w przebudowie (plan: JOIN-y, w tym LEFT JOIN, funkcje, CASE, GROUP BY/HAVING, UNION, podzapytania):
 
 | Trudność | Zadania | Czego uczą |
 |---|---|---|
 | ★ | Robot zapomniał przepisu, Pirat przy barze | JOIN trzech tabel, JOIN + LIKE + DISTINCT |
-| ★★ | Coś kwaśnego, Awaria! Sprawdź przepis, Do shakera! | IN + JOIN + DISTINCT, JOIN trzech tabel, INSERT … VALUES |
-| ★★★ | Ups, ręka się omsknęła, Wstrząśnięte czy zmieszane?, Przelej do kieliszka | UPDATE i DELETE z WHERE, INSERT … SELECT, DELETE |
-| ★★★★ | Robot wraca, Na czym zarabiamy? | JOIN czterech tabel, obliczenia i marże |
+| ★★ | Coś kwaśnego | IN + JOIN + DISTINCT |
+| ★★★★ | Na czym zarabiamy? | JOIN + GROUP BY, obliczenia i marże |
 | ★★★★★ | Raport dla managera | JOIN + GROUP BY + daty |
+
+Poziom 3 (bardzo trudne) zaczyna się od serii „Awaria robota”, bo zmiany danych (DML) są na końcu ścieżki nauki. Później dojdą CTE i funkcje okna:
+
+| Trudność | Zadania | Czego uczą |
+|---|---|---|
+| ★ | Awaria! Sprawdź przepis, Do shakera! | JOIN trzech tabel, INSERT … VALUES |
+| ★★ | Ups, ręka się omsknęła, Wstrząśnięte czy zmieszane? | UPDATE i DELETE z WHERE, INSERT … SELECT |
+| ★★★ | Przelej do kieliszka, Robot wraca | INSERT … SELECT + DELETE, JOIN czterech tabel |
 
 Kolejność zadań w grze ustala lista `LEVEL_ORDER` na końcu `src/levels/levels.ts`
 (proste zadania poziomu 1 dopisane w grudniu 2026 są w `src/levels/basics.ts`).
 
-### Seria „Awaria robota” (zadania 19–24)
+### Seria „Awaria robota” (poziom 3, zadania 21–26)
 
 Robot RX-8 ma awarię, a gracz ręcznie robi Gimleta dla krytyka Pana Zenona, zmieniając dane
 w tabelach roboczych `shaker`, `prep` i `glass` (`src/levels/breakdown.ts`, `src/game/workbench.ts`).

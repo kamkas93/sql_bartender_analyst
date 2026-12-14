@@ -2,7 +2,7 @@ import type { Level } from './types';
 import { WORKBENCH_TABLES } from '../game/workbench';
 
 /**
- * Seria „Awaria robota” (poziom 2, zadania powiązane fabularnie).
+ * Seria „Awaria robota” (poziom 3, zadania powiązane fabularnie; DML zgodnie ze ścieżką nauki jest na końcu).
  * Robot RX-8 ma awarię, a gracz ręcznie przygotowuje Gimleta dla krytyka kulinarnego,
  * zmieniając dane w tabelach roboczych: shaker → prep → glass.
  *
@@ -26,14 +26,14 @@ const robot = {
   speaker: { pl: 'RX-8 (tryb awaryjny)', en: 'RX-8 (emergency mode)' },
   audience: { sprite: 'pan-zenon' as const, name: { pl: 'Pan Zenon', en: 'Mr Zenon' } },
   event: 'breakdown' as const,
-  pack: 2 as const,
+  pack: 3 as const,
 };
 
 export const breakdownLevels: Level[] = [
   {
-    // Trudność 2/5 w poziomie 2: SELECT z JOIN-em trzech tabel (sprawdzenie przepisu)
+    // Trudność 1/5 w poziomie 3: SELECT z JOIN-em trzech tabel (sprawdzenie przepisu)
     id: 'breakdown-recipe',
-    difficulty: 2,
+    difficulty: 1,
     ...robot,
     title: { pl: 'Awaria! Sprawdź przepis', en: 'Breakdown! Check the recipe' },
     story: {
@@ -84,9 +84,9 @@ WHERE c.name = 'Gimlet';`,
     },
   },
   {
-    // Trudność 2/5 w poziomie 2: INSERT INTO ... VALUES
+    // Trudność 1/5 w poziomie 3: INSERT INTO ... VALUES
     id: 'breakdown-shaker',
-    difficulty: 2,
+    difficulty: 1,
     ...robot,
     title: { pl: 'Do shakera!', en: 'Into the shaker!' },
     story: {
@@ -142,9 +142,9 @@ WHERE c.name = 'Gimlet';`,
     },
   },
   {
-    // Trudność 3/5 w poziomie 2: UPDATE i DELETE z WHERE
+    // Trudność 2/5 w poziomie 3: UPDATE i DELETE z WHERE
     id: 'breakdown-overpour',
-    difficulty: 3,
+    difficulty: 2,
     ...robot,
     title: { pl: 'Ups, ręka się omsknęła', en: 'Oops, my hand slipped' },
     story: {
@@ -192,9 +192,9 @@ WHERE c.name = 'Gimlet';`,
     },
   },
   {
-    // Trudność 3/5 w poziomie 2: INSERT ... SELECT (albo VALUES)
+    // Trudność 2/5 w poziomie 3: INSERT ... SELECT (albo VALUES)
     id: 'breakdown-method',
-    difficulty: 3,
+    difficulty: 2,
     ...robot,
     title: { pl: 'Wstrząśnięte czy zmieszane?', en: 'Shaken or stirred?' },
     story: {
@@ -252,7 +252,7 @@ WHERE c.name = 'Gimlet';`,
     },
   },
   {
-    // Trudność 3/5 w poziomie 2: INSERT ... SELECT + DELETE
+    // Trudność 3/5 w poziomie 3: INSERT ... SELECT + DELETE
     id: 'breakdown-pour',
     difficulty: 3,
     ...robot,
@@ -310,9 +310,9 @@ UNION ALL SELECT 'shaker', ingredient_id, SUM(amount) FROM shaker GROUP BY ingre
     },
   },
   {
-    // Trudność 4/5 w poziomie 2: JOIN czterech tabel (glass, ingredients, recipes, cocktails)
+    // Trudność 3/5 w poziomie 3: JOIN czterech tabel (glass, ingredients, recipes, cocktails)
     id: 'breakdown-report',
-    difficulty: 4,
+    difficulty: 3,
     ...robot,
     avatar: '🤖',
     sprite: 'rx-8' as const,

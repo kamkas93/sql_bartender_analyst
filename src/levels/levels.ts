@@ -648,7 +648,7 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
       en: 'Leon picks a Whiskey Sour and puckers up happily. The robot notes: "guest likes sour". 🍋',
     },
   },
-  // Seria „Awaria robota” (zadania 19–24): src/levels/breakdown.ts
+  // Seria „Awaria robota” jest w poziomie 3 (zadania 21–26): src/levels/breakdown.ts
   ...breakdownLevels,
   {
     // Trudność 4/5 w poziomie 2: JOIN + GROUP BY + obliczenia na kolumnach (do grudnia 2026 było to ostatnie zadanie poziomu 1)
@@ -804,6 +804,7 @@ GROUP BY c.name ORDER BY sold DESC;`,
  * Kolejność zadań w grze.
  * Poziom 1 (łatwe–średnie, 15 zadań): po trzy zadania na każdą trudność 1–5, najwyżej jeden prosty JOIN.
  * Poziom 2 (średnie–trudne) zaczyna się od zadań z kilkoma JOIN-ami.
+ * Poziom 3 (bardzo trudne) zaczyna się od serii „Awaria robota” (DML, jak na końcu ścieżki nauki).
  */
 const LEVEL_ORDER = [
   // Poziom 1
@@ -814,8 +815,9 @@ const LEVEL_ORDER = [
   'glass-count', 'regulars', 'receipt',
   // Poziom 2
   'mojito-recipe', 'rum-lover', 'sour-drinks',
-  ...breakdownLevels.map((l) => l.id),
   'margins', 'yesterday-report',
+  // Poziom 3: seria „Awaria robota” (DML: INSERT, UPDATE, DELETE), potem CTE i funkcje okna
+  ...breakdownLevels.map((l) => l.id),
 ];
 
 const byId = new Map(allLevels.map((l) => [l.id, l]));
