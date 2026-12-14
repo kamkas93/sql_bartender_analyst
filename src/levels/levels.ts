@@ -376,8 +376,8 @@ ORDER BY orders_count DESC;`,
       en: 'Piotr from table 3 is waving receipt no. 22 in my face. The robot\'s printer printed only numbers: "cocktail 9, cocktail 10, cocktail 3". Piotr says he ordered drinks, not lottery tickets. Find out what is really on it!',
     },
     task: {
-      pl: 'Pokaż nazwę koktajlu (name z cocktails) i ilość (quantity) dla każdej pozycji zamówienia nr 22 (order_id = 22).',
-      en: 'Show the cocktail name (name from cocktails) and the quantity for every item of order no. 22 (order_id = 22).',
+      pl: 'Pokaż nazwę koktajlu (name z cocktails) i ilość (quantity) dla każdej pozycji zamówienia nr 22 (order_id = 22). Połącz dwie tabele JOIN-em, aby uzyskać wynik. Właściwy klucz znajdziesz na „🗺️ Mapie zaplecza”.',
+      en: 'Show the cocktail name (name from cocktails) and the quantity for every item of order no. 22 (order_id = 22). Join the two tables with JOIN to get the result. You will find the right key on the "🗺️ Backroom map".',
     },
     hints: [
       {
@@ -418,8 +418,8 @@ WHERE order_items.order_id = 22;`,
       },
     ],
     successMessage: {
-      pl: 'Gin Fizz, dwie Margarity i trzy Daiquiri. Piotr przeprasza drukarkę, a robot drukuje nowy paragon, tym razem z nazwami. 🧾',
-      en: 'A Gin Fizz, two Margaritas and three Daiquiris. Piotr apologises to the printer, and the robot prints a new receipt, this time with names. 🧾',
+      pl: 'Gin Fizz, dwie Margarity i trzy Daiquiri. Wszystko się zgadza! Piotr z ulgą płaci rachunek, a robot obiecuje drukarce aktualizację sterowników. 🧾',
+      en: 'A Gin Fizz, two Margaritas and three Daiquiris. It all adds up! Piotr pays the bill with relief, and the robot promises the printer a driver update. 🧾',
     },
   },
   {
