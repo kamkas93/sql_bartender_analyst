@@ -372,9 +372,69 @@ ORDER BY orders_count DESC;`,
     },
   },
   {
-    // Trudność 4/5
-    id: 'mojito-recipe',
+    // Trudność 4/5: pierwszy JOIN (dwie tabele). Rozgrzewka przed „Robot zapomniał przepisu”, gdzie są już trzy tabele.
+    id: 'receipt',
     difficulty: 4,
+    pack: 1,
+    title: { pl: 'Paragon z numerkami', en: 'A receipt full of numbers' },
+    character: 'manager',
+    sprite: 'pani-halina',
+    speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
+    story: {
+      pl: 'Piotr ze stolika 3 macha mi przed nosem paragonem nr 22. Drukarka robota wydrukowała same numerki: „koktajl 9, koktajl 10, koktajl 3”. Piotr twierdzi, że zamawiał drinki, a nie loterię. Odczytaj, co tam naprawdę jest!',
+      en: 'Piotr from table 3 is waving receipt no. 22 in my face. The robot\'s printer printed only numbers: "cocktail 9, cocktail 10, cocktail 3". Piotr says he ordered drinks, not lottery tickets. Find out what is really on it!',
+    },
+    task: {
+      pl: 'Pokaż nazwę koktajlu (name z cocktails) i ilość (quantity) dla każdej pozycji zamówienia nr 22 (order_id = 22).',
+      en: 'Show the cocktail name (name from cocktails) and the quantity for every item of order no. 22 (order_id = 22).',
+    },
+    hints: [
+      {
+        pl: 'Pozycje zamówień są w order_items, ale tam jest tylko cocktail_id. Nazwy są w cocktails. JOIN łączy dwie tabele w jeden wynik: FROM order_items JOIN cocktails ON …',
+        en: 'Order items live in order_items, but it only has cocktail_id. The names are in cocktails. JOIN glues two tables into one result: FROM order_items JOIN cocktails ON …',
+      },
+      {
+        pl: 'W ON powiedz, które wiersze do siebie pasują: order_items.cocktail_id = cocktails.id. Potem odfiltruj zamówienie: WHERE order_items.order_id = 22.',
+        en: 'In ON say which rows belong together: order_items.cocktail_id = cocktails.id. Then filter the order: WHERE order_items.order_id = 22.',
+      },
+      'SELECT cocktails.name, order_items.quantity\nFROM order_items\nJOIN cocktails ON order_items.cocktail_id = cocktails.id\nWHERE order_items.order_id = 22;',
+    ],
+    solution: `SELECT cocktails.name, order_items.quantity
+FROM order_items
+JOIN cocktails ON order_items.cocktail_id = cocktails.id
+WHERE order_items.order_id = 22;`,
+    mistakes: [
+      {
+        query: 'SELECT c.name, oi.quantity FROM order_items oi JOIN cocktails c ON c.id = oi.order_id WHERE oi.order_id = 22;',
+        message: {
+          pl: 'Robot połączył numer zamówienia z numerem koktajlu, więc na paragonie jest w kółko ten sam, przypadkowy drink. W ON porównaj order_items.cocktail_id z cocktails.id.',
+          en: 'The robot matched the order number with the cocktail number, so the receipt shows the same random drink over and over. In ON compare order_items.cocktail_id with cocktails.id.',
+        },
+      },
+      {
+        query: 'SELECT c.name, oi.quantity FROM order_items oi JOIN cocktails c ON oi.cocktail_id = c.id;',
+        message: {
+          pl: 'Drukarka wypluwa paragony wszystkich gości naraz! Dodaj WHERE order_items.order_id = 22, żeby został tylko paragon Piotra.',
+          en: 'The printer is spitting out every guest\'s receipt at once! Add WHERE order_items.order_id = 22 so only Piotr\'s receipt is left.',
+        },
+      },
+      {
+        query: 'SELECT c.name, oi.quantity FROM order_items oi JOIN cocktails c ON oi.cocktail_id = c.id WHERE oi.cocktail_id = 22;',
+        message: {
+          pl: '22 to numer zamówienia, a nie koktajlu. Filtruj po order_id, nie po cocktail_id.',
+          en: '22 is the order number, not a cocktail number. Filter by order_id, not cocktail_id.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'Gin Fizz, dwie Margarity i trzy Daiquiri. Piotr przeprasza drukarkę, a robot drukuje nowy paragon, tym razem z nazwami. 🧾',
+      en: 'A Gin Fizz, two Margaritas and three Daiquiris. Piotr apologises to the printer, and the robot prints a new receipt, this time with names. 🧾',
+    },
+  },
+  {
+    // Trudność 5/5: JOIN trzech tabel
+    id: 'mojito-recipe',
+    difficulty: 5,
     pack: 1,
     title: { pl: 'Robot zapomniał przepisu', en: 'The robot forgot the recipe' },
     character: 'robot',
@@ -515,83 +575,6 @@ WHERE i.name LIKE '%rum%';`,
     successMessage: {
       pl: 'Jack zamawia Mai Tai z dwoma rumami i śpiewa szanty. Robot dołącza basem. 🦜',
       en: 'Jack orders a double-rum Mai Tai and sings sea shanties. The robot joins in on bass. 🦜',
-    },
-  },
-  {
-    // Trudność 5/5
-    id: 'yesterday-report',
-    difficulty: 5,
-    pack: 1,
-    title: { pl: 'Raport dla managera', en: 'A report for the manager' },
-    character: 'manager',
-    sprite: 'pani-halina',
-    speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
-    story: {
-      pl: 'Dzień dobry. Dziś jest 13 grudnia. Potrzebuję na biurku raportu: ile sztuk każdego koktajlu sprzedaliśmy wczoraj, czyli 12 grudnia. Najlepiej sprzedające się na górze.',
-      en: 'Good morning. Today is 13 December. I need a report on my desk: how many of each cocktail we sold yesterday, 12 December. Best sellers at the top.',
-    },
-    task: {
-      pl: 'Dla każdego koktajlu sprzedanego 12.12.2026 pokaż jego nazwę i łączną liczbę sztuk (suma quantity), od największej sprzedaży.',
-      en: 'For each cocktail sold on 2026-12-12, show its name and the total number sold (sum of quantity), highest first.',
-    },
-    columns: ['name', { pl: 'suma quantity', en: 'sum of quantity' }],
-    hints: [
-      {
-        pl: 'Zamówienia są w orders (data w ordered_at), a pozycje zamówień w order_items (cocktail_id, quantity).',
-        en: 'Orders are in orders (date in ordered_at), and order lines are in order_items (cocktail_id, quantity).',
-      },
-      {
-        pl: 'Datę z kolumny ordered_at wyciągniesz funkcją date(ordered_at). Sumę policzysz przez SUM(...) z GROUP BY.',
-        en: 'Get the date out of ordered_at with date(ordered_at). Calculate the total with SUM(...) and GROUP BY.',
-      },
-      `SELECT c.name, SUM(oi.quantity) AS sold
-FROM order_items oi
-JOIN orders o ON o.id = oi.order_id
-JOIN cocktails c ON c.id = oi.cocktail_id
-WHERE date(o.ordered_at) = '2026-12-12'
-GROUP BY c.name
-ORDER BY sold DESC;`,
-    ],
-    solution: `SELECT c.name, SUM(oi.quantity) AS sold
-FROM order_items oi
-JOIN orders o ON o.id = oi.order_id
-JOIN cocktails c ON c.id = oi.cocktail_id
-WHERE date(o.ordered_at) = '2026-12-12'
-GROUP BY c.name
-ORDER BY sold DESC;`,
-    check: { orderBy: [1] },
-    mistakes: [
-      {
-        pattern: /ordered_at\s*=\s*'2026-12-12'/i,
-        message: {
-          pl: 'Kolumna ordered_at zawiera też godzinę, np. 2026-12-12 18:45, więc nigdy nie jest równa samej dacie. Wyciągnij datę funkcją date(ordered_at).',
-          en: 'The ordered_at column also holds the time, e.g. 2026-12-12 18:45, so it never equals a bare date. Extract the date with date(ordered_at).',
-        },
-      },
-      {
-        query: `SELECT c.name, COUNT(*) AS sold FROM order_items oi
-JOIN orders o ON o.id = oi.order_id
-JOIN cocktails c ON c.id = oi.cocktail_id
-WHERE date(o.ordered_at) = '2026-12-12'
-GROUP BY c.name ORDER BY sold DESC;`,
-        message: {
-          pl: 'COUNT(*) liczy pozycje zamówień, a nie sztuki. Ktoś mógł zamówić 3 Mojito w jednej pozycji. Zsumuj kolumnę quantity przez SUM.',
-          en: 'COUNT(*) counts order lines, not drinks. Someone may have ordered 3 Mojitos in one line. Add up the quantity column with SUM.',
-        },
-      },
-      {
-        query: `SELECT c.name, SUM(oi.quantity) AS sold FROM order_items oi
-JOIN cocktails c ON c.id = oi.cocktail_id
-GROUP BY c.name ORDER BY sold DESC;`,
-        message: {
-          pl: 'Ten raport obejmuje wszystkie dni. Pani Halina pyta tylko o wczoraj, czyli 12 grudnia.',
-          en: 'This report covers every day. Ms Halina only asked about yesterday, 12 December.',
-        },
-      },
-    ],
-    successMessage: {
-      pl: 'Pani Halina kiwa głową: „Mojito znowu wygrywa. Zamówcie więcej mięty”. 📈',
-      en: 'Ms Halina nods: "Mojito wins again. Order more mint." 📈',
     },
   },
   // ───────────── Paczka 2 (średnie–trudne) ─────────────
@@ -745,6 +728,83 @@ GROUP BY c.id ORDER BY margin;`,
     successMessage: {
       pl: 'Old Fashioned wygrywa z marżą prawie 23 zł. Pani Halina: „Robot dostaje premię. W oleju”. 🛢️',
       en: 'Old Fashioned wins with a margin of almost 23 zł. Ms Halina: "The robot gets a bonus. In oil." 🛢️',
+    },
+  },
+  {
+    // Trudność 5/5 w paczce 2: JOIN + GROUP BY + daty (do grudnia 2026 było to ostatnie zadanie paczki 1)
+    id: 'yesterday-report',
+    difficulty: 5,
+    pack: 2,
+    title: { pl: 'Raport dla managera', en: 'A report for the manager' },
+    character: 'manager',
+    sprite: 'pani-halina',
+    speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
+    story: {
+      pl: 'Dzień dobry. Dziś jest 13 grudnia. Potrzebuję na biurku raportu: ile sztuk każdego koktajlu sprzedaliśmy wczoraj, czyli 12 grudnia. Najlepiej sprzedające się na górze.',
+      en: 'Good morning. Today is 13 December. I need a report on my desk: how many of each cocktail we sold yesterday, 12 December. Best sellers at the top.',
+    },
+    task: {
+      pl: 'Dla każdego koktajlu sprzedanego 12.12.2026 pokaż jego nazwę i łączną liczbę sztuk (suma quantity), od największej sprzedaży.',
+      en: 'For each cocktail sold on 2026-12-12, show its name and the total number sold (sum of quantity), highest first.',
+    },
+    columns: ['name', { pl: 'suma quantity', en: 'sum of quantity' }],
+    hints: [
+      {
+        pl: 'Zamówienia są w orders (data w ordered_at), a pozycje zamówień w order_items (cocktail_id, quantity).',
+        en: 'Orders are in orders (date in ordered_at), and order lines are in order_items (cocktail_id, quantity).',
+      },
+      {
+        pl: 'Datę z kolumny ordered_at wyciągniesz funkcją date(ordered_at). Sumę policzysz przez SUM(...) z GROUP BY.',
+        en: 'Get the date out of ordered_at with date(ordered_at). Calculate the total with SUM(...) and GROUP BY.',
+      },
+      `SELECT c.name, SUM(oi.quantity) AS sold
+FROM order_items oi
+JOIN orders o ON o.id = oi.order_id
+JOIN cocktails c ON c.id = oi.cocktail_id
+WHERE date(o.ordered_at) = '2026-12-12'
+GROUP BY c.name
+ORDER BY sold DESC;`,
+    ],
+    solution: `SELECT c.name, SUM(oi.quantity) AS sold
+FROM order_items oi
+JOIN orders o ON o.id = oi.order_id
+JOIN cocktails c ON c.id = oi.cocktail_id
+WHERE date(o.ordered_at) = '2026-12-12'
+GROUP BY c.name
+ORDER BY sold DESC;`,
+    check: { orderBy: [1] },
+    mistakes: [
+      {
+        pattern: /ordered_at\s*=\s*'2026-12-12'/i,
+        message: {
+          pl: 'Kolumna ordered_at zawiera też godzinę, np. 2026-12-12 18:45, więc nigdy nie jest równa samej dacie. Wyciągnij datę funkcją date(ordered_at).',
+          en: 'The ordered_at column also holds the time, e.g. 2026-12-12 18:45, so it never equals a bare date. Extract the date with date(ordered_at).',
+        },
+      },
+      {
+        query: `SELECT c.name, COUNT(*) AS sold FROM order_items oi
+JOIN orders o ON o.id = oi.order_id
+JOIN cocktails c ON c.id = oi.cocktail_id
+WHERE date(o.ordered_at) = '2026-12-12'
+GROUP BY c.name ORDER BY sold DESC;`,
+        message: {
+          pl: 'COUNT(*) liczy pozycje zamówień, a nie sztuki. Ktoś mógł zamówić 3 Mojito w jednej pozycji. Zsumuj kolumnę quantity przez SUM.',
+          en: 'COUNT(*) counts order lines, not drinks. Someone may have ordered 3 Mojitos in one line. Add up the quantity column with SUM.',
+        },
+      },
+      {
+        query: `SELECT c.name, SUM(oi.quantity) AS sold FROM order_items oi
+JOIN cocktails c ON c.id = oi.cocktail_id
+GROUP BY c.name ORDER BY sold DESC;`,
+        message: {
+          pl: 'Ten raport obejmuje wszystkie dni. Pani Halina pyta tylko o wczoraj, czyli 12 grudnia.',
+          en: 'This report covers every day. Ms Halina only asked about yesterday, 12 December.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'Pani Halina kiwa głową: „Mojito znowu wygrywa. Zamówcie więcej mięty”. 📈',
+      en: 'Ms Halina nods: "Mojito wins again. Order more mint." 📈',
     },
   },
 ];
