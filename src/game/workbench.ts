@@ -8,7 +8,7 @@ import type { Lang } from '../i18n';
 /** Tabele robocze tworzone na starcie zadań z serii. */
 export const WORKBENCH_TABLES = `
 CREATE TABLE shaker (
-  ingredient_id INTEGER NOT NULL,   -- id składnika z tabeli ingredients
+  ingredient_id INTEGER NOT NULL REFERENCES ingredients(id), -- id składnika z tabeli ingredients
   amount REAL NOT NULL              -- ilość w jednostce składnika
 );
 CREATE TABLE prep (
@@ -16,7 +16,7 @@ CREATE TABLE prep (
   glass TEXT COLLATE NOCASE         -- rodzaj szkła (jak w cocktails.glass)
 );
 CREATE TABLE glass (
-  ingredient_id INTEGER NOT NULL,   -- id składnika
+  ingredient_id INTEGER NOT NULL REFERENCES ingredients(id), -- id składnika
   amount REAL NOT NULL              -- ilość w kieliszku
 );
 `;

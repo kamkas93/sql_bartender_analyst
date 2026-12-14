@@ -329,3 +329,31 @@ button.done { background: var(--ok); color: #0f1f16; }
 .tips-tables th, .tips-tables td { text-align: left; padding: 3px 10px 3px 0; border-bottom: 1px solid var(--border); }
 .tips-tables th { color: var(--muted); font-weight: 600; }
 .tips-tables .stars { color: var(--accent); }
+
+/* Mapa zaplecza: diagram tabel poziomu (ERD) */
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.panel-head h2 { margin: 0; }
+.map-button { padding: 4px 10px; font-size: 0.85rem; }
+.backroom-map { width: min(1000px, 100%); min-width: 0; }
+.map-legend { margin: 0 0 12px; line-height: 1.4; }
+.map-scroll { overflow: auto; max-height: 75vh; border: 2px solid var(--border); background: var(--bg); }
+.map-button, .backroom-map h2 { font-family: 'Pixelify Sans', ui-monospace, monospace; letter-spacing: 0.02em; }
+.map-svg { display: block; width: 100%; height: auto; min-width: 560px; font-family: 'Pixelify Sans', ui-monospace, monospace; font-size: 14px; shape-rendering: crispEdges; }
+.map-shadow { fill: #0d0912; }
+.map-box { fill: var(--panel); stroke: var(--border); stroke-width: 3; }
+.map-head { fill: #4a3a5a; }
+.map-table.used .map-box { stroke: var(--accent); }
+.map-table.used .map-head { fill: var(--accent); }
+.map-title { fill: var(--text); font-weight: 700; font-size: 16px; }
+.map-table.used .map-title { fill: #1a1420; }
+.map-count { fill: var(--muted); font-size: 12px; }
+.map-table.used .map-count { fill: #3a2a1a; }
+.map-keyrow { fill: rgba(242, 165, 65, 0.08); }
+.map-key { font-size: 12px; font-weight: 700; }
+.map-key.pk { fill: var(--accent); }
+.map-key.fk { fill: #7fb3e0; }
+.map-col { fill: var(--text); }
+.map-type { fill: var(--muted); font-size: 12px; }
+.map-link polyline { fill: none; stroke: #7fb3e0; stroke-width: 3; stroke-linejoin: miter; }
+.map-card { fill: #7fb3e0; font-weight: 700; font-size: 16px; font-family: ui-monospace, Consolas, monospace; }
+.map-scroll { background-image: radial-gradient(#2a2133 1px, transparent 1px); background-size: 8px 8px; }

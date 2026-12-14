@@ -458,7 +458,13 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
               </p>
             </div>
           </section>
-          <SchemaPanel schema={schema} lang={lang} onPeek={(q) => run(q, false, true)} />
+          <SchemaPanel
+            schema={schema}
+            lang={lang}
+            pack={level.pack}
+            usedSql={tr(level.solution, lang)}
+            onPeek={(q) => run(q, false, true)}
+          />
         </aside>
 
         <section className="workspace">

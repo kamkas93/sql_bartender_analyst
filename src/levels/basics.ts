@@ -52,8 +52,8 @@ export const basicsLevels: Level[] = [
       },
     ],
     successMessage: {
-      pl: 'Tablica wisi. Pierwszy gość czyta ją na głos i nawet nie zauważa, że robot był kiedyś programistą. 🪧',
-      en: 'The board is up. The first guest reads it out loud and never suspects the robot used to be a programmer. 🪧',
+      pl: 'Menu wygląda wyśmienicie! Goście z zainteresowaniem studiują dostępne pozycje. 🪧',
+      en: 'The menu looks delicious! The guests study what\'s on offer with great interest. 🪧',
     },
   },
   {

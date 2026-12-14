@@ -1,11 +1,35 @@
+import { useCallback, useState } from 'react';
 import type { TableInfo } from '../db/database';
 import { ui, type Lang } from '../i18n';
+import { BackroomMap } from './BackroomMap';
 
-export function SchemaPanel({ schema, lang, onPeek }: { schema: TableInfo[]; lang: Lang; onPeek: (sql: string) => void }) {
+export function SchemaPanel({
+  schema,
+  lang,
+  pack,
+  usedSql,
+  onPeek,
+}: {
+  schema: TableInfo[];
+  lang: Lang;
+  /** Poziom gry: mapa zaplecza pokazuje tabele tego poziomu. */
+  pack: 1 | 2 | 3;
+  /** Zapytanie wzorcowe zadania: z niego wiemy, które tabele podświetlić. */
+  usedSql: string;
+  onPeek: (sql: string) => void;
+}) {
   const t = ui[lang];
+  const [mapOpen, setMapOpen] = useState(false);
+  const closeMap = useCallback(() => setMapOpen(false), []);
   return (
     <section className="panel">
-      <h2>{t.backroom}</h2>
+      <div className="panel-head">
+        <h2>{t.backroom}</h2>
+        <button className="secondary map-button" title={t.mapButtonTitle} onClick={() => setMapOpen(true)}>
+          {t.mapButton}
+        </button>
+      </div>
+      {mapOpen && <BackroomMap schema={schema} pack={pack} usedSql={usedSql} lang={lang} onClose={closeMap} />}
       {schema.map((tbl) => (
         <details key={tbl.table}>
           <summary>
