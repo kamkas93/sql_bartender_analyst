@@ -298,19 +298,25 @@ def gosia(st):
     return c
 
 def ula(st):
-    """Ula, fanka Margarity (zadanie 4, dedykowane żonie Kamila): długie włosy, kolczyki, Margarita z solą na rancie."""
+    """Ula, fanka Margarity (zadanie 4, dedykowane żonie Kamila), wg modelu Kamila:
+    długie rude włosy z grzywką, zielone oczy, turkusowa bluzka; Margarita z solą na rancie."""
     happy = st in ('gesture1', 'gesture2'); g2 = st == 'gesture2'
     c = C(); skin = "light"; s0 = SKIN[skin][0]
-    top, td = "#e0607e", "#b54862"
-    base(c, skin, top, td, lambda c: c.r(13, 21, 18, 22, "#f08aa2"))
-    hair, hd, hl = "#6b4430", "#4a2d1f", "#8d5d40"
-    c.r(10, 4, 21, 8, hair); c.r(11, 3, 20, 3, hd)
-    c.r(8, 7, 9, 22, hair); c.r(22, 7, 23, 22, hair)                     # long hair down to the shoulders
-    c.r(7, 12, 7, 21, hd); c.r(24, 12, 24, 21, hd)
-    c.r(10, 9, 12, 9, hair); c.r(19, 9, 21, 9, hair); c.d(10, 10, hair); c.d(21, 10, hair)
-    c.row(5, 12, 17, hl); c.d(18, 4, hl)                                  # shine
-    c.d(9, 14, "#f2c94c"); c.d(22, 14, "#f2c94c")                         # earrings
+    top, td = "#3f9c9c", "#2c7474"
+    base(c, skin, top, td, lambda c: c.r(14, 21, 17, 21, "#5cb8b5"))
+    c.d(11, 24, "#24585a"); c.d(11, 25, "#24585a"); c.d(20, 24, "#24585a")  # strap and button details
+    hair, hd, hl = "#d0643a", "#a2472a", "#e8885a"
+    c.r(10, 3, 21, 9, hair); c.row(2, 12, 19, hair); c.row(3, 11, 20, hl)   # crown with volume
+    c.r(7, 6, 9, 25, hair); c.r(22, 6, 24, 25, hair)                       # long hair past the shoulders
+    c.r(6, 10, 6, 24, hd); c.r(25, 10, 25, 24, hd)
+    c.r(7, 23, 9, 25, hd); c.r(22, 23, 24, 25, hd)                         # darker tips
+    c.row(10, 10, 11, hair); c.row(10, 20, 21, hair)                       # side bangs framing the face
+    c.d(13, 10, hair); c.d(16, 10, hair); c.d(19, 10, hair)               # uneven fringe edge
+    c.row(4, 13, 18, hl); c.d(9, 8, hl); c.d(22, 8, hl)                    # shine
+    c.d(9, 15, "#f2c94c"); c.d(22, 15, "#f2c94c")                          # earrings peeking out
     eyes(c, "happy" if happy else "open")
+    if not happy and st != "blink":
+        c.d(13, 12, "#4fa36a"); c.d(18, 12, "#4fa36a")                     # green eyes
     mouth(c, "grin" if happy else "smile"); blush(c)
     # margarita: salted rim, lime wedge; glass goes up in gestures ("cheers!"), hearts float
     gx, gy = 19, (19 if happy else 21)
@@ -321,10 +327,10 @@ def ula(st):
     c.d(gx+6, gy-1, "#6cc04a"); c.d(gx+7, gy-1, "#8fdc6e"); c.d(gx+7, gy-2, "#6cc04a")
     hand(c, gx+2, gy+4, skin)
     if happy:
-        for i, (x, y) in enumerate(((gx-2, gy-3), (gx+9, gy-2)) if g2 else ((gx-1, gy-2), (gx+8, gy-4))):
-            c.d(x, y, "#fff3a8")                                          # clink sparkle
-        hy = 5 if g2 else 7                                               # tiny heart
-        for (x, y) in ((3,hy),(5,hy),(2,hy+1),(3,hy+1),(4,hy+1),(5,hy+1),(6,hy+1),(3,hy+2),(4,hy+2),(5,hy+2),(4,hy+3)):
+        for (x, y) in (((gx-2, gy-3), (gx+9, gy-2)) if g2 else ((gx-1, gy-2), (gx+8, gy-4))):
+            c.d(x, y, "#fff3a8")                                           # clink sparkle
+        hy = 5 if g2 else 7                                                # tiny heart
+        for (x, y) in ((1,hy),(3,hy),(0,hy+1),(1,hy+1),(2,hy+1),(3,hy+1),(4,hy+1),(1,hy+2),(2,hy+2),(3,hy+2),(2,hy+3)):
             c.d(x, y, "#e2566b")
     if st == "blink": blink(c, s0)
     return c
