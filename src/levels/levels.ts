@@ -376,8 +376,8 @@ ORDER BY orders_count DESC;`,
       en: 'Piotr from table 3 is waving receipt no. 22 in my face. The robot\'s printer printed only numbers: "cocktail 9, cocktail 10, cocktail 3". Piotr says he ordered drinks, not lottery tickets. Find out what is really on it!',
     },
     task: {
-      pl: 'Pokaż nazwę koktajlu (name z cocktails) i ilość (quantity) dla każdej pozycji zamówienia nr 22 (order_id = 22).',
-      en: 'Show the cocktail name (name from cocktails) and the quantity for every item of order no. 22 (order_id = 22).',
+      pl: 'Pokaż nazwę koktajlu (name z cocktails) i ilość (quantity) dla każdej pozycji zamówienia nr 22 (order_id = 22). Ilości są w order_items, a nazwy w cocktails, więc połącz te dwie tabele za pomocą JOIN.',
+      en: 'Show the cocktail name (name from cocktails) and the quantity for every item of order no. 22 (order_id = 22). The quantities are in order_items and the names are in cocktails, so join the two tables with JOIN.',
     },
     hints: [
       {
