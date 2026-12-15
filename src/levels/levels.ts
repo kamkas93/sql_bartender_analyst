@@ -196,7 +196,7 @@ const allLevels: Level[] = [
     },
   },
   {
-    // Trudność 4/5: funkcje agregujące bez GROUP BY
+    // Trudność 4/5: funkcje agregujące bez GROUP BY + ROUND (przyda się w poziomie 2 przy kosztach i marżach)
     id: 'menu-stats',
     difficulty: 4,
     pack: 1,
@@ -205,29 +205,49 @@ const allLevels: Level[] = [
     sprite: 'pani-halina',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
     story: {
-      pl: 'Planuję nową kartę. Potrzebuję czterech liczb: ile mamy koktajli, jaka jest średnia cena, najniższa i najwyższa.',
-      en: 'I am planning a new menu. I need four numbers: how many cocktails we have, the average price, the lowest and the highest.',
+      pl: 'Planuję nową kartę. Potrzebuję czterech liczb: ile mamy koktajli, jaka jest średnia cena, najniższa i najwyższa. Tylko średnią podaj do groszy, bo ostatnio robot wydrukował mi ogonek na pół kartki.',
+      en: 'I am planning a new menu. I need four numbers: how many cocktails we have, the average price, the lowest and the highest. Just give me the average to the grosz: last time the robot printed half a page of decimals.',
     },
     task: {
-      pl: 'Pokaż w jednym wierszu: liczbę koktajli, średnią cenę, najniższą cenę i najwyższą cenę (w tej kolejności).',
-      en: 'Show in a single row: the number of cocktails, the average price, the lowest price and the highest price (in that order).',
+      pl: 'Pokaż w jednym wierszu: liczbę koktajli, średnią cenę zaokrągloną do 2 miejsc po przecinku, najniższą cenę i najwyższą cenę (w tej kolejności).',
+      en: 'Show in a single row: the number of cocktails, the average price rounded to 2 decimal places, the lowest price and the highest price (in that order).',
     },
     columns: [{ pl: 'liczba koktajli', en: 'cocktail count' }, { pl: 'średnia cena', en: 'average price' }, { pl: 'najniższa cena', en: 'lowest price' }, { pl: 'najwyższa cena', en: 'highest price' }],
+    starterSql: {
+      pl: '-- Pani Halina nie znosi ogonków po przecinku. Robot je uwielbia.\n',
+      en: '-- Ms Halina hates long decimals. The robot adores them.\n',
+    },
     hints: [
       {
-        pl: 'Funkcje agregujące liczą jedną wartość z wielu wierszy: COUNT, AVG, MIN, MAX.',
-        en: 'Aggregate functions calculate one value from many rows: COUNT, AVG, MIN, MAX.',
+        pl: 'Funkcje agregujące liczą jedną wartość z wielu wierszy: COUNT, AVG, MIN, MAX. Możesz użyć kilku w jednym SELECT, oddzielając je przecinkami.',
+        en: 'Aggregate functions calculate one value from many rows: COUNT, AVG, MIN, MAX. You can use several in one SELECT, separated by commas.',
       },
       {
-        pl: 'Możesz użyć kilku funkcji w jednym SELECT, oddzielając je przecinkami. ROUND(x, 2) zaokrągla do groszy.',
-        en: 'You can use several functions in one SELECT, separated by commas. ROUND(x, 2) rounds to two decimals.',
+        pl: 'ROUND(liczba, 2) zaokrągla do dwóch miejsc po przecinku, czyli do groszy. Funkcje można zagnieżdżać: ROUND(AVG(...), 2).',
+        en: 'ROUND(number, 2) rounds to two decimal places, so to the grosz (the Polish cent). Functions can be nested: ROUND(AVG(...), 2).',
       },
       'SELECT COUNT(*), ROUND(AVG(price), 2), MIN(price), MAX(price) FROM cocktails;',
     ],
     solution: 'SELECT COUNT(*), ROUND(AVG(price), 2), MIN(price), MAX(price) FROM cocktails;',
+    // Liczby porównujemy dokładnie: niezaokrąglona średnia nie przejdzie, gracz ma poznać ROUND.
+    check: { exactNumbers: true },
     mistakes: [
       {
-        query: 'SELECT COUNT(*), SUM(price), MIN(price), MAX(price) FROM cocktails;',
+        query: 'SELECT COUNT(*), AVG(price), MIN(price), MAX(price) FROM cocktails;',
+        message: {
+          pl: 'Pani Halina patrzy na średnią 26,956521739… i odsuwa kartkę: „Do groszy, proszę!”. Owiń AVG w ROUND(..., 2).',
+          en: 'Ms Halina looks at the average 26.956521739… and pushes the paper away: "To the grosz, please!" Wrap AVG in ROUND(..., 2).',
+        },
+      },
+      {
+        query: 'SELECT COUNT(*), ROUND(AVG(price)), MIN(price), MAX(price) FROM cocktails;',
+        message: {
+          pl: 'Teraz robot zaokrąglił do pełnych złotych i zgubił grosze. Dopisz drugi argument: ROUND(AVG(price), 2).',
+          en: 'Now the robot rounded to whole złoty and lost the grosze. Add the second argument: ROUND(AVG(price), 2).',
+        },
+      },
+      {
+        query: 'SELECT COUNT(*), ROUND(SUM(price), 2), MIN(price), MAX(price) FROM cocktails;',
         message: {
           pl: 'SUM dodaje wszystkie ceny, a Pani Halina chce średnią. Średnią liczy AVG.',
           en: 'SUM adds up all the prices, but Ms Halina wants the average. AVG calculates the average.',
@@ -667,8 +687,8 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
       en: 'The accountant wants to know where we make money. Let’s start with costs: how much do we pay for the ingredients of one cocktail? Most expensive to make at the top.',
     },
     task: {
-      pl: 'Dla każdego koktajlu pokaż nazwę i koszt składników na jedną porcję (suma amount × price_per_unit), od najdroższego.',
-      en: 'For each cocktail show the name and the ingredient cost of one serving (sum of amount × price_per_unit), most expensive first.',
+      pl: 'Dla każdego koktajlu pokaż nazwę i koszt składników na jedną porcję (suma amount × price_per_unit, zaokrąglona do groszy), od najdroższego.',
+      en: 'For each cocktail show the name and the ingredient cost of one serving (sum of amount × price_per_unit, rounded to 2 decimals), most expensive first.',
     },
     columns: ['name', { pl: 'koszt', en: 'cost' }],
     starterSql: {
@@ -681,8 +701,8 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
         en: 'The cost of one ingredient in a cocktail is r.amount * i.price_per_unit. Join cocktails, recipes and ingredients.',
       },
       {
-        pl: 'Koszt całego koktajlu to SUM tych iloczynów. Pogrupuj tylko po koktajlu (GROUP BY c.id, c.name), nie po składniku.',
-        en: 'The whole cocktail costs the SUM of those products. Group only by cocktail (GROUP BY c.id, c.name), not by ingredient.',
+        pl: 'Koszt całego koktajlu to SUM tych iloczynów. Pogrupuj tylko po koktajlu (GROUP BY c.id, c.name), nie po składniku. Grosze? ROUND(..., 2), jak średnia w „Karcie w liczbach”.',
+        en: 'The whole cocktail costs the SUM of those products. Group only by cocktail (GROUP BY c.id, c.name), not by ingredient. Decimals? ROUND(..., 2), like the average in "The menu in numbers".',
       },
       `SELECT c.name,
        ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost
