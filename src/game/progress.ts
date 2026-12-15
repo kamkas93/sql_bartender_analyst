@@ -9,6 +9,8 @@ export interface Progress {
   tips?: Record<string, number>;
   /** Pomoc użyta w zadaniu (podpowiedzi, kolumny); zapisana, żeby nie dało się jej „wyzerować” wyjściem z zadania. */
   aids?: Record<string, Aids>;
+  /** Zaliczone zapytanie gracza w każdym zadaniu (wstawiane do edytora w kolejnych zadaniach). */
+  queries?: Record<string, string>;
 }
 
 export function loadProgress(): Progress {

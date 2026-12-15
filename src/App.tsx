@@ -8,6 +8,7 @@ import { GameDatabase, type GameSession, type QueryOutcome } from './db/database
 import { loadSqlJs } from './db/loadSql';
 import { seeds } from './db/seeds';
 import { levels } from './levels/levels';
+import { starterText } from './levels/starter';
 import { checkResult, findMistake, type CheckVerdict } from './game/checker';
 import { explainError, lintQuery, sanityCheck, type SchemaInfo } from './game/robotHelp';
 import { loadProgress, saveProgress, type Progress } from './game/progress';
@@ -70,7 +71,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   let index = Math.min(progress.current, levels.length - 1);
   while (index > 0 && !unlocked(index)) index--;
   const level = levels[index];
-  const starter = (i: number, l: Lang = lang) => tr(levels[i].starterSql ?? '', l);
+  const starter = (i: number, l: Lang = lang, p: Progress = progress) => starterText(levels[i], levels, p.queries, l);
   const [code, setCode] = useState(() => starter(index));
   const [outcome, setOutcome] = useState<QueryOutcome | null>(null);
   const [verdict, setVerdict] = useState<CheckVerdict | null>(null);
@@ -151,7 +152,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
 
   const resetLevelView = (i: number, p: Progress = progress) => {
     const a = aidsFor(levels[i].id, p);
-    setCode(starter(i));
+    setCode(starter(i, lang, p));
     setHintsShown(a.hints);
     setShowColumns(a.columns);
     setEarned(null);
@@ -167,11 +168,13 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
   };
 
   /** Zaliczenie zadania: zapisujemy je i wypłacamy napiwek (tylko za pierwszym razem). */
-  const markSolved = () => {
+  const markSolved = (query?: string) => {
     if (solvedSet.has(level.id)) return;
     const tip = tipAmount(level, aids);
     setEarned(tip);
-    updateProgress({ ...progress, solved: [...progress.solved, level.id], tips: { ...progress.tips, [level.id]: tip } });
+    // Zaliczone zapytanie zapamiętujemy, żeby kolejne zadanie mogło je wstawić do edytora ({{query:id}}).
+    const queries = query ? { ...progress.queries, [level.id]: query } : progress.queries;
+    updateProgress({ ...progress, solved: [...progress.solved, level.id], tips: { ...progress.tips, [level.id]: tip }, queries });
   };
 
   const goTo = (i: number) => {
@@ -241,7 +244,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
       }
       setVerdict(v);
       if (!quiet) shake(v.correct ? 'success' : 'fail');
-      if (v.correct) markSolved();
+      if (v.correct) markSolved(query);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [db, level, progress, solvedSet, schemaInfo, lang, setupSql, columnLabels, shake],

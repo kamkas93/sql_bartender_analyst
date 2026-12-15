@@ -767,43 +767,45 @@ GROUP BY c.id ORDER BY cost;`,
       en: 'We know the costs now. Next is the margin: what is left of a drink’s price after paying for the ingredients. A 30 zł drink whose ingredients cost 10 zł has a 20 zł margin. Most profitable at the top.',
     },
     task: {
-      pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników i marżę (price minus koszt), od największej marży. Zapytanie z poprzedniego zadania możesz wstawić do FROM jako podzapytanie.',
-      en: 'For each cocktail show the name, the ingredient cost and the margin (price minus cost), highest margin first. You can put the query from the previous task into FROM as a subquery.',
+      pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników i marżę (price minus koszt), od największej marży. Zapytanie z poprzedniego zadania czeka w edytorze w komentarzu /* ... */. Możesz je wstawić do FROM jako podzapytanie.',
+      en: 'For each cocktail show the name, the ingredient cost and the margin (price minus cost), highest margin first. The query from the previous task is waiting in the editor inside a /* ... */ comment. You can put it into FROM as a subquery.',
     },
     columns: ['name', { pl: 'koszt', en: 'cost' }, { pl: 'marża', en: 'margin' }],
     starterSql: {
-      pl: '-- Pani Halina już liczy premie. Dla robota, w oleju.\n',
-      en: '-- Ms Halina is already counting bonuses. For the robot, in oil.\n',
+      pl: '-- Halina schowała koszty w komentarzu. Usuń /* i */, by je wyjąć.\n/*\n{{query:cocktail-cost}}\n*/\n',
+      en: '-- Halina hid the costs in a comment. Remove /* and */ to get them.\n/*\n{{query:cocktail-cost}}\n*/\n',
     },
     hints: [
       {
-        pl: 'Podzapytanie w FROM działa jak tymczasowa tabela: FROM (SELECT ...) AS k. Niech zwraca cocktail_id i koszt.',
-        en: 'A subquery in FROM works like a temporary table: FROM (SELECT ...) AS k. Let it return cocktail_id and the cost.',
+        pl: 'Tekst po -- i wszystko między /* a */ to komentarz: robot go pomija. Usuń /* i */, a zapytanie z zadania 19 znów zadziała. Sprawdź je przyciskiem „Tylko uruchom”.',
+        en: 'Text after -- and everything between /* and */ is a comment: the robot skips it. Remove /* and */ and the query from task 19 works again. Try it with "Just run".',
       },
       {
-        pl: 'Połącz cocktails z podzapytaniem po id koktajlu. Marżę policzysz w SELECT: c.price - k.cost. Alias możesz użyć w ORDER BY.',
-        en: 'Join cocktails to the subquery on the cocktail id. Calculate the margin in SELECT: c.price - k.cost. You can use the alias in ORDER BY.',
+        pl: 'Owiń to zapytanie nawiasami (bez średnika na końcu) i nadaj mu alias: FROM (...) AS k. Dołącz cocktails po nazwie: JOIN cocktails c ON c.name = k.name. Marża to c.price minus koszt z k.',
+        en: 'Wrap that query in brackets (without the semicolon at the end) and give it an alias: FROM (...) AS k. Join cocktails by name: JOIN cocktails c ON c.name = k.name. The margin is c.price minus the cost from k.',
       },
-      `SELECT c.name,
+      `SELECT k.name,
        k.cost,
        ROUND(c.price - k.cost, 2) AS margin
-FROM cocktails c
-JOIN (SELECT r.cocktail_id,
+FROM (SELECT c.name,
              ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost
-      FROM recipes r
+      FROM cocktails c
+      JOIN recipes r ON r.cocktail_id = c.id
       JOIN ingredients i ON i.id = r.ingredient_id
-      GROUP BY r.cocktail_id) AS k ON k.cocktail_id = c.id
+      GROUP BY c.id, c.name) AS k
+JOIN cocktails c ON c.name = k.name
 ORDER BY margin DESC;`,
     ],
-    solution: `SELECT c.name,
+    solution: `SELECT k.name,
        k.cost,
        ROUND(c.price - k.cost, 2) AS margin
-FROM cocktails c
-JOIN (SELECT r.cocktail_id,
+FROM (SELECT c.name,
              ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost
-      FROM recipes r
+      FROM cocktails c
+      JOIN recipes r ON r.cocktail_id = c.id
       JOIN ingredients i ON i.id = r.ingredient_id
-      GROUP BY r.cocktail_id) AS k ON k.cocktail_id = c.id
+      GROUP BY c.id, c.name) AS k
+JOIN cocktails c ON c.name = k.name
 ORDER BY margin DESC;`,
     check: { orderBy: [2] },
     mistakes: [
