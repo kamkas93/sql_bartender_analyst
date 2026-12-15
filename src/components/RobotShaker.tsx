@@ -60,7 +60,7 @@ function RobotToast({ mood, lang }: { mood: RobotMood; lang: Lang }) {
   const frame: Frame = step < SHAKE_STEPS ? (step % 2 === 0 ? 'shake1' : 'shake2') : finalFrame[mood];
   const l = labels[lang];
   return (
-    <div className={`robot-shaker ${mood}`} role="status" aria-live="polite">
+    <div className={`robot-shaker pixel ${mood}`} role="status" aria-live="polite">
       <div className="rs-stage">
         <img className="rs-sprite" src={spriteUrl(frame)} alt="" draggable={false} />
         {mood === 'success' && (

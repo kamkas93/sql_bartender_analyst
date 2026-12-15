@@ -207,7 +207,7 @@ export function Welcome({
   return (
     <div className="welcome-backdrop" onClick={close}>
       <div
-        className="welcome panel"
+        className="welcome panel pixel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="welcome-title"

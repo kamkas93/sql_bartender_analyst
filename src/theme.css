@@ -1,0 +1,98 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOTYW GRY: jedno miejsce na kolory, czcionki, odstępy, zaokrąglenia i cienie.
+
+   Chcesz zmienić wygląd całej gry? Zmień wartość tutaj, a nie w styles.css.
+   Przykład: inny kolor akcentu → zmień tylko --color-accent (i ewentualnie
+   --color-accent-soft), a przyciski, gwiazdki, ramki i mapa zmienią się same.
+
+   Zasady stylu (szczegóły w docs/STYLE_GUIDE.md):
+   • Gra jest „czysta i nowoczesna”: zaokrąglone panele, czcionka --font-ui.
+   • Pixel art to akcent: postacie, logo, Mapa zaplecza i specjalne okna
+     (Zasady gry, Napiwki, robot z shakerem, alarm „Awaria robota”).
+     Takie miejsca dostają klasę .pixel: ostre rogi, twardy cień, --font-pixel.
+   • Wszystko, co jest SQL-em (edytor, nazwy tabel i kolumn, kod), ma --font-code.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Kolory: tło i powierzchnie (od najciemniejszej do najjaśniejszej) ── */
+  --color-shadow-pixel: #0d0912;   /* twardy cień pod oknami pixel art */
+  --color-surface-deep: #15111a;   /* dymki z podpowiedzią, przełącznik PL/EN */
+  --color-bg: #1a1420;             /* tło strony */
+  --color-surface-sunken: #1f1828; /* wnęki w panelu: podpowiedzi, stanowiska */
+  --color-surface: #251d2e;        /* panele */
+  --color-surface-raised: #2f2539; /* dymek postaci, najechanie myszką */
+  --color-surface-header: #30263b; /* nagłówek tabeli z wynikiem */
+  --color-surface-strong: #4a3a5a; /* nagłówki tabel na Mapie zaplecza */
+
+  /* ── Kolory: linie i tekst ── */
+  --color-border: #3a2f45;
+  --color-border-strong: #5a4a6a;
+  --color-dots: #2a2133;           /* kropki w tle mapy */
+  --color-text: #f1e9f5;
+  --color-text-muted: #a998b5;
+
+  /* ── Kolory: akcent (pomarańczowy, „bursztyn z baru”) ── */
+  --color-accent: #f2a541;
+  --color-accent-soft: #3a2a1a;    /* tło treści zadania, aktywnego numerka */
+  --color-text-on-accent: #1a1420; /* tekst na pomarańczowym przycisku */
+
+  /* ── Kolory: stany ── */
+  --color-ok: #4caf7d;
+  --color-ok-soft: #1e3328;
+  --color-ok-bright: #7fe0a8;
+  --color-text-on-ok: #0f1f16;
+  --color-bad: #e0605e;
+  --color-bad-soft: #3a1f24;
+  --color-bad-bright: #ffd2d2;
+  --color-alarm-1: #5a1414;        /* paski alarmu „Awaria robota” */
+  --color-alarm-2: #3a0f0f;
+  --color-info: #7fb3e0;           /* klucze obce i strzałki na mapie */
+
+  /* ── Kolory: konfetti robota ── */
+  --color-confetti-1: var(--color-accent);
+  --color-confetti-2: var(--color-ok);
+  --color-confetti-3: #e86fb0;
+  --color-confetti-4: #5fb7f0;
+  --color-confetti-5: #f5e050;
+  --color-confetti-6: #b48cf0;
+
+  /* ── Czcionki: tylko trzy, każda ma swoje zadanie ── */
+  --font-ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; /* cały zwykły tekst i przyciski */
+  --font-pixel: 'Pixel Digits', 'Pixelify Sans', ui-monospace, monospace;                /* akcenty pixel art (.pixel) */
+  --font-code: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace; /* SQL: edytor, tabele, kolumny */
+
+  /* ── Rozmiary tekstu ── */
+  --text-xs: 0.75rem;
+  --text-sm: 0.85rem;
+  --text-md: 0.92rem;
+  --text-base: 1rem;
+  --text-lg: 1.1rem;
+  --text-xl: 1.3rem;
+  --text-2xl: 1.6rem;
+  --text-code: 15px;               /* edytor SQL */
+  --line-height: 1.45;
+
+  /* ── Odstępy (siatka co 4 px) ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  /* ── Zaokrąglenia ── */
+  --radius-sm: 6px;   /* małe elementy: podpowiedź, treść zadania */
+  --radius-md: 8px;   /* przyciski, edytor */
+  --radius-lg: 12px;  /* panele, dymki */
+  --radius-pill: 999px;
+  --radius-pixel: 0;  /* okna pixel art */
+
+  /* ── Ramki i cienie ── */
+  --border-width: 1px;
+  --pixel-border: 3px;
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 16px 48px rgba(0, 0, 0, 0.6);
+  --shadow-pixel-sm: 3px 3px 0 var(--color-shadow-pixel);
+  --shadow-pixel-md: 4px 4px 0 var(--color-shadow-pixel);
+  --shadow-pixel-lg: 0 0 0 3px var(--color-shadow-pixel), 10px 10px 0 3px var(--color-shadow-pixel);
+  --focus-ring: 0 0 0 2px var(--color-accent);
+}
