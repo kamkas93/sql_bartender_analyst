@@ -79,6 +79,10 @@
   --space-4: 16px;
   --space-5: 24px;
 
+  /* ── Pasek zadań w nagłówku (numerki 1, 2, 3…) ── */
+  --level-dot-size: 32px;          /* kółko z numerem zadania */
+  --level-dot-gap: 4px;            /* odstęp między kółkami */
+
   /* ── Zaokrąglenia ── */
   --radius-sm: 6px;   /* małe elementy: podpowiedź, treść zadania */
   --radius-md: 8px;   /* przyciski, edytor */
