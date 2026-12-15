@@ -687,8 +687,8 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
       en: 'The accountant wants to know where we make money. Let’s start with costs: how much do we pay for the ingredients of one cocktail? Most expensive to make at the top.',
     },
     task: {
-      pl: 'Dla każdego koktajlu pokaż nazwę i koszt składników na jedną porcję (suma amount × price_per_unit, zaokrąglona do groszy), od najdroższego.',
-      en: 'For each cocktail show the name and the ingredient cost of one serving (sum of amount × price_per_unit, rounded to 2 decimals), most expensive first.',
+      pl: 'Dla każdego koktajlu pokaż nazwę i koszt składników na jedną porcję (tzw. beverage_cost: suma amount × price_per_unit, zaokrąglona do groszy), od najdroższego.',
+      en: 'For each cocktail show the name and the ingredient cost of one serving (the so-called beverage_cost: sum of amount × price_per_unit, rounded to 2 decimals), most expensive first.',
     },
     columns: ['name', { pl: 'koszt', en: 'cost' }],
     starterSql: {
