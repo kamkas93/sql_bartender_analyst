@@ -243,7 +243,36 @@ describe('awaria robota', () => {
   });
 
   it('poziom 2 ma oczekiwany rozkład trudności', () => {
-    expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 1, 2, 4, 5]);
+    expect(levels.filter((l) => l.pack === 2).map((l) => l.difficulty)).toEqual([1, 1, 2, 3, 4, 5]);
+  });
+});
+
+describe('koszt i marża', () => {
+  // Zapytanie Kamila z grudnia 2026: grupowanie także po składniku dawało wiersz na każdy składnik.
+  const perIngredient = `SELECT c.name, i.name, sum(r.amount) * i.price_per_unit as ingredient_cost,
+c.price - sum(r.amount) * i.price_per_unit as margin
+from cocktails c join recipes r on c.id = r.cocktail_id join ingredients i on i.id = r.ingredient_id
+group by 1,2 order by margin desc`;
+
+  for (const id of ['cocktail-cost', 'margins']) {
+    it(`${id}: grupowanie po składniku daje podpowiedź postaci`, () => {
+      const level = levels.find((l) => l.id === id)!;
+      const res = db.run(perIngredient);
+      if (!res.ok) throw new Error(res.error);
+      const hint = findMistake(perIngredient, res.result, level.mistakes, (q) => db.run(q), level.check, 'pl');
+      expect(tr(hint!, 'pl')).toContain('listę składników');
+    });
+  }
+
+  it('margins: rozwiązanie jednym zapytaniem (bez podzapytania) też jest dobre', () => {
+    const level = levels.find((l) => l.id === 'margins')!;
+    const single = `SELECT c.name, SUM(r.amount * i.price_per_unit) AS koszt, c.price - SUM(r.amount * i.price_per_unit) AS marza
+FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id ORDER BY marza DESC`;
+    const player = db.run(single);
+    const expected = db.run(tr(level.solution, 'pl'));
+    if (!player.ok || !expected.ok) throw new Error('query failed');
+    expect(checkResult(player.result, expected.result, level.check).correct).toBe(true);
   });
 });
 
