@@ -664,7 +664,7 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
     story: {
       pl: 'Księgowa chce wiedzieć, na czym zarabiamy. Zacznijmy od kosztów: ile płacimy za składniki jednego koktajlu? Najdroższe w produkcji na górze.',
-      en: 'The accountant wants to know where we make money. Let's start with costs: how much do we pay for the ingredients of one cocktail? Most expensive to make at the top.',
+      en: 'The accountant wants to know where we make money. Let’s start with costs: how much do we pay for the ingredients of one cocktail? Most expensive to make at the top.',
     },
     task: {
       pl: 'Dla każdego koktajlu pokaż nazwę i koszt składników na jedną porcję (suma amount × price_per_unit), od najdroższego.',
@@ -730,7 +730,7 @@ GROUP BY c.id ORDER BY cost;`,
     ],
     successMessage: {
       pl: 'Koszty na stole! Pani Halina: „Teraz zobaczmy, ile z tego zostaje w kasie”. 🧾',
-      en: 'Costs on the table! Ms Halina: "Now let's see how much of it stays in the till." 🧾',
+      en: 'Costs on the table! Ms Halina: "Now let’s see how much of it stays in the till." 🧾',
     },
   },
   {
