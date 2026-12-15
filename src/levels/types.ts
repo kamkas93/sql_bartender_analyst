@@ -69,7 +69,7 @@ export interface Level {
   check?: CheckOptions;
   /** Typowe błędy z podpowiedziami w klimacie gry, pokazywane zamiast ogólnego komunikatu. */
   mistakes?: Mistake[];
-  /** Tekst startowy w edytorze. */
+  /** Tekst startowy w edytorze. {{query:<id>}} wstawia zapytanie gracza z zadania <id> (albo jego rozwiązanie). */
   starterSql?: Text;
   /** Komunikat po zaliczeniu. */
   successMessage: Text;
