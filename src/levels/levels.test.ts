@@ -238,6 +238,20 @@ describe('awaria robota', () => {
     expect(avg).toBeLessThan(27);
   });
 
+  it('„Karta w liczbach”: uczy ROUND, niezaokrąglona średnia nie przechodzi i dostaje podpowiedź', () => {
+    const level = levels.find((l) => l.id === 'menu-stats')!;
+    const exp = db.run(tr(level.solution, 'pl'));
+    const raw = 'SELECT COUNT(*), AVG(price), MIN(price), MAX(price) FROM cocktails;';
+    const plain = db.run(raw);
+    const rounded = db.run('SELECT COUNT(*) AS n, ROUND(AVG(price), 2) AS avg_price, MIN(price), MAX(price) FROM cocktails;');
+    if (!exp.ok || !plain.ok || !rounded.ok) throw new Error('query failed');
+    expect(checkResult(plain.result, exp.result, level.check).correct).toBe(false);
+    expect(checkResult(rounded.result, exp.result, level.check).correct).toBe(true);
+    const hint = findMistake(raw, plain.result, level.mistakes, (q) => db.run(q), level.check);
+    expect(hint && tr(hint, 'pl')).toContain('ROUND');
+    expect(tr(level.task, 'pl')).toMatch(/zaokrąglon/);
+  });
+
   it('poziom 3 zaczyna się od serii „Awaria robota”', () => {
     expect(levels.filter((l) => l.pack === 3).map((l) => l.id)).toEqual(levels.filter((l) => l.event === 'breakdown').map((l) => l.id));
   });
