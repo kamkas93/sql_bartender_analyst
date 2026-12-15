@@ -380,7 +380,7 @@ function Game({ db, lang, setLang }: { db: GameDatabase; lang: Lang; setLang: (l
       <main>
         <aside>
           {level.event === 'breakdown' && (
-            <div className="breakdown-banner" role="alert">
+            <div className="breakdown-banner pixel" role="alert">
               <span className="spark">⚡</span> {t.breakdownBanner(
                 levels.filter((l) => l.event === 'breakdown').indexOf(level) + 1,
                 levels.filter((l) => l.event === 'breakdown').length,

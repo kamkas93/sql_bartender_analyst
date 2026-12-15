@@ -33,7 +33,7 @@ export function BackroomMap({
   return (
     <div className="welcome-backdrop" onClick={onClose}>
       <div
-        className="welcome backroom-map panel"
+        className="welcome backroom-map panel pixel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="backroom-map-title"
