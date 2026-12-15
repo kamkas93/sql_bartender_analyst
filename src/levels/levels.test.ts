@@ -3,6 +3,7 @@ import initSqlJs from 'sql.js';
 import { GameDatabase } from '../db/database';
 import { checkResult, findMistake } from '../game/checker';
 import { levels } from './levels';
+import { starterText } from './starter';
 import { seeds } from '../db/seeds';
 import { tr, type Lang } from '../i18n';
 import type { SqlJsStatic } from 'sql.js';
@@ -277,6 +278,24 @@ group by 1,2 order by margin desc`;
       expect(tr(hint!, 'pl')).toContain('listę składników');
     });
   }
+
+  it('margins: szkielet z edytora po usunięciu komentarza i uzupełnieniu luk jest zaliczany', () => {
+    const level = levels.find((l) => l.id === 'margins')!;
+    const own = `SELECT c.name, sum(r.amount * i.price_per_unit) as ingredient_cost
+from cocktails c join recipes r on c.id = r.cocktail_id join ingredients i on i.id = r.ingredient_id
+group by c.name order by ingredient_cost desc;`;
+    const filled = starterText(level, levels, { 'cocktail-cost': own }, 'pl')
+      .split('\n')
+      .slice(1)
+      .join('\n')
+      .replace(/\/\*|\*\//g, '')
+      .replace('c.price - ___', 'c.price - k.ingredient_cost')
+      .replace('ORDER BY ___', 'ORDER BY margin');
+    const player = db.run(filled);
+    const expected = db.run(tr(level.solution, 'pl'));
+    if (!player.ok || !expected.ok) throw new Error(player.ok ? 'solution failed' : player.error);
+    expect(checkResult(player.result, expected.result, level.check).correct).toBe(true);
+  });
 
   it('margins: rozwiązanie jednym zapytaniem (bez podzapytania) też jest dobre', () => {
     const level = levels.find((l) => l.id === 'margins')!;

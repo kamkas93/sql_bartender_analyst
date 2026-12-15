@@ -767,56 +767,66 @@ GROUP BY c.id ORDER BY cost;`,
       en: 'We know the costs now. Next is the margin: what is left of a drink’s price after paying for the ingredients. A 30 zł drink whose ingredients cost 10 zł has a 20 zł margin. Most profitable at the top.',
     },
     task: {
-      pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników i marżę (price minus koszt), od największej marży. Zapytanie z poprzedniego zadania czeka w edytorze w komentarzu /* ... */. Możesz je wstawić do FROM jako podzapytanie.',
-      en: 'For each cocktail show the name, the ingredient cost and the margin (price minus cost), highest margin first. The query from the previous task is waiting in the editor inside a /* ... */ comment. You can put it into FROM as a subquery.',
+      pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników i marżę (price minus koszt), od największej marży. Szkielet zapytania czeka w edytorze w komentarzu /* ... */, a w nawiasie jest Twoje zapytanie z zadania 19. Usuń komentarz i uzupełnij luki ___.',
+      en: 'For each cocktail show the name, the ingredient cost and the margin (price minus cost), highest margin first. A query skeleton is waiting in the editor inside a /* ... */ comment, with your query from task 19 in the brackets. Remove the comment and fill in the ___ gaps.',
     },
     columns: ['name', { pl: 'koszt', en: 'cost' }, { pl: 'marża', en: 'margin' }],
     starterSql: {
-      pl: '-- Halina schowała koszty w komentarzu. Usuń /* i */, by je wyjąć.\n/*\n{{query:cocktail-cost}}\n*/\n',
-      en: '-- Halina hid the costs in a comment. Remove /* and */ to get them.\n/*\n{{query:cocktail-cost}}\n*/\n',
+      pl: '-- Halina zapakowała koszty w nawias. Usuń /* */ i uzupełnij ___.\n/*\nSELECT k.*,\n       c.price - ___ AS margin\nFROM (\n  {{query:cocktail-cost}}\n) AS k\nJOIN cocktails c ON c.name = k.name\nORDER BY ___ DESC;\n*/\n',
+      en: '-- Halina boxed the costs in brackets. Remove /* */, fill the ___.\n/*\nSELECT k.*,\n       c.price - ___ AS margin\nFROM (\n  {{query:cocktail-cost}}\n) AS k\nJOIN cocktails c ON c.name = k.name\nORDER BY ___ DESC;\n*/\n',
     },
     hints: [
       {
-        pl: 'Tekst po -- i wszystko między /* a */ to komentarz: robot go pomija. Usuń /* i */, a zapytanie z zadania 19 znów zadziała. Sprawdź je przyciskiem „Tylko uruchom”.',
-        en: 'Text after -- and everything between /* and */ is a comment: the robot skips it. Remove /* and */ and the query from task 19 works again. Try it with "Just run".',
+        pl: 'Usuń /* i */, to tylko komentarz. Zapytanie w nawiasie we FROM to podzapytanie: robot najpierw je wykonuje, a jego wynik (nazwa i koszt) traktuje jak zwykłą tabelę o nazwie k. k.* oznacza wszystkie kolumny tej tabeli. Do k dołączamy cocktails, bo tam jest cena.',
+        en: 'Remove /* and */, it is just a comment. A query in brackets inside FROM is a subquery: the robot runs it first and treats its result (name and cost) as an ordinary table called k. k.* means all columns of that table. We join cocktails to k because that is where the price is.',
       },
       {
-        pl: 'Owiń to zapytanie nawiasami (bez średnika na końcu) i nadaj mu alias: FROM (...) AS k. Dołącz cocktails po nazwie: JOIN cocktails c ON c.name = k.name. Marża to c.price minus koszt z k.',
-        en: 'Wrap that query in brackets (without the semicolon at the end) and give it an alias: FROM (...) AS k. Join cocktails by name: JOIN cocktails c ON c.name = k.name. The margin is c.price minus the cost from k.',
+        pl: 'Pierwsza luka to koszt z tabeli k: k. i nazwa kolumny z kosztem, którą nadałeś w zadaniu 19 (np. k.cost). Druga luka to kolumna, po której sortujemy, żeby najbardziej opłacalne były na górze: margin.',
+        en: 'The first gap is the cost from table k: k. plus the name you gave the cost column in task 19 (e.g. k.cost). The second gap is the column we sort by so the most profitable drinks are on top: margin.',
       },
-      `SELECT k.name,
-       k.cost,
+      `SELECT k.*,
        ROUND(c.price - k.cost, 2) AS margin
-FROM (SELECT c.name,
-             ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost
-      FROM cocktails c
-      JOIN recipes r ON r.cocktail_id = c.id
-      JOIN ingredients i ON i.id = r.ingredient_id
-      GROUP BY c.id, c.name) AS k
+FROM (
+  SELECT c.name,
+         ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost
+  FROM cocktails c
+  JOIN recipes r ON r.cocktail_id = c.id
+  JOIN ingredients i ON i.id = r.ingredient_id
+  GROUP BY c.id, c.name
+) AS k
 JOIN cocktails c ON c.name = k.name
 ORDER BY margin DESC;`,
     ],
-    solution: `SELECT k.name,
-       k.cost,
+    solution: `SELECT k.*,
        ROUND(c.price - k.cost, 2) AS margin
-FROM (SELECT c.name,
-             ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost
-      FROM cocktails c
-      JOIN recipes r ON r.cocktail_id = c.id
-      JOIN ingredients i ON i.id = r.ingredient_id
-      GROUP BY c.id, c.name) AS k
+FROM (
+  SELECT c.name,
+         ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost
+  FROM cocktails c
+  JOIN recipes r ON r.cocktail_id = c.id
+  JOIN ingredients i ON i.id = r.ingredient_id
+  GROUP BY c.id, c.name
+) AS k
 JOIN cocktails c ON c.name = k.name
 ORDER BY margin DESC;`,
     check: { orderBy: [2] },
     mistakes: [
       {
-        query: `SELECT c.name, k.cost, k.cost - c.price AS margin
-FROM cocktails c JOIN (SELECT r.cocktail_id, SUM(r.amount * i.price_per_unit) AS cost
-FROM recipes r JOIN ingredients i ON i.id = r.ingredient_id GROUP BY r.cocktail_id) k ON k.cocktail_id = c.id
-ORDER BY c.price - k.cost DESC;`,
+        query: `SELECT c.name, SUM(r.amount * i.price_per_unit) AS cost, SUM(r.amount * i.price_per_unit) - c.price AS margin
+FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id ORDER BY c.price - SUM(r.amount * i.price_per_unit) DESC;`,
         message: {
           pl: 'Marże wyszły na minusie, jakbyśmy dopłacali gościom! Odejmij odwrotnie: cena minus koszt.',
           en: 'The margins came out negative, as if we paid the guests! Subtract the other way round: price minus cost.',
+        },
+      },
+      {
+        query: `SELECT c.name, SUM(r.amount * i.price_per_unit) AS cost, c.price - SUM(r.amount * i.price_per_unit) AS margin
+FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id ORDER BY cost DESC;`,
+        message: {
+          pl: 'Marże są dobre, ale lista dalej jest ułożona po koszcie, jak w zadaniu 19. Pani Halina chce na górze najbardziej opłacalne: ORDER BY margin DESC.',
+          en: 'The margins are right, but the list is still sorted by cost, like in task 19. Ms Halina wants the most profitable on top: ORDER BY margin DESC.',
         },
       },
       {
