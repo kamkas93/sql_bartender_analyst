@@ -654,7 +654,87 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
   // Seria „Awaria robota” jest w poziomie 3 (zadania 21–26): src/levels/breakdown.ts
   ...breakdownLevels,
   {
-    // Trudność 4/5 w poziomie 2: JOIN + GROUP BY + obliczenia na kolumnach (do grudnia 2026 było to ostatnie zadanie poziomu 1)
+    // Trudność 3/5 w poziomie 2: JOIN + GROUP BY + SUM iloczynu. Pierwsza połowa liczenia marży (grudzień 2026).
+    id: 'cocktail-cost',
+    difficulty: 3,
+    pack: 2,
+    title: { pl: 'Ile nas kosztuje koktajl?', en: 'What does a cocktail cost us?' },
+    character: 'manager',
+    sprite: 'pani-halina',
+    speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
+    story: {
+      pl: 'Księgowa chce wiedzieć, na czym zarabiamy. Zacznijmy od kosztów: ile płacimy za składniki jednego koktajlu? Najdroższe w produkcji na górze.',
+      en: 'The accountant wants to know where we make money. Let's start with costs: how much do we pay for the ingredients of one cocktail? Most expensive to make at the top.',
+    },
+    task: {
+      pl: 'Dla każdego koktajlu pokaż nazwę i koszt składników na jedną porcję (suma amount × price_per_unit), od najdroższego.',
+      en: 'For each cocktail show the name and the ingredient cost of one serving (sum of amount × price_per_unit), most expensive first.',
+    },
+    columns: ['name', { pl: 'koszt', en: 'cost' }],
+    starterSql: {
+      pl: '-- Księgowa liczy każdy grosz. Robot też musi.\n',
+      en: '-- The accountant counts every penny. So must the robot.\n',
+    },
+    hints: [
+      {
+        pl: 'Koszt jednego składnika w koktajlu to r.amount * i.price_per_unit. Połącz cocktails, recipes i ingredients.',
+        en: 'The cost of one ingredient in a cocktail is r.amount * i.price_per_unit. Join cocktails, recipes and ingredients.',
+      },
+      {
+        pl: 'Koszt całego koktajlu to SUM tych iloczynów. Pogrupuj tylko po koktajlu (GROUP BY c.id, c.name), nie po składniku.',
+        en: 'The whole cocktail costs the SUM of those products. Group only by cocktail (GROUP BY c.id, c.name), not by ingredient.',
+      },
+      `SELECT c.name,
+       ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost
+FROM cocktails c
+JOIN recipes r ON r.cocktail_id = c.id
+JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id, c.name
+ORDER BY cost DESC;`,
+    ],
+    solution: `SELECT c.name,
+       ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost
+FROM cocktails c
+JOIN recipes r ON r.cocktail_id = c.id
+JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id, c.name
+ORDER BY cost DESC;`,
+    check: { orderBy: [1] },
+    mistakes: [
+      {
+        // Grupowanie także po składniku (np. GROUP BY c.name, i.name albo GROUP BY 1, 2 z nazwą składnika w SELECT).
+        pattern: /group\s+by\b(?:(?!\border\b|\bhaving\b)[^;])*?(\bi\.\w+|ingredient|\b1\s*,\s*2\b)/i,
+        message: {
+          pl: 'Księgowa dostała listę składników, a nie koktajli! Każdy koktajl ma być w jednym wierszu. Grupuj tylko po koktajlu i nie pokazuj nazwy składnika.',
+          en: 'The accountant got a list of ingredients, not cocktails! Each cocktail should be one row. Group only by cocktail and leave the ingredient name out.',
+        },
+      },
+      {
+        query: `SELECT c.name, SUM(i.price_per_unit) AS cost
+FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id ORDER BY cost DESC;`,
+        message: {
+          pl: 'Robot policzył cenę jednego mililitra każdego składnika, a nie całej porcji. Pomnóż price_per_unit przez amount.',
+          en: 'The robot added up the price of a single ml of each ingredient, not the whole portion. Multiply price_per_unit by amount.',
+        },
+      },
+      {
+        query: `SELECT c.name, SUM(r.amount * i.price_per_unit) AS cost
+FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
+GROUP BY c.id ORDER BY cost;`,
+        message: {
+          pl: 'Koszty są dobre, ale na górze są najtańsze drinki. Posortuj malejąco: ORDER BY ... DESC.',
+          en: 'The costs are right, but the cheapest drinks are at the top. Sort descending: ORDER BY ... DESC.',
+        },
+      },
+    ],
+    successMessage: {
+      pl: 'Koszty na stole! Pani Halina: „Teraz zobaczmy, ile z tego zostaje w kasie”. 🧾',
+      en: 'Costs on the table! Ms Halina: "Now let's see how much of it stays in the till." 🧾',
+    },
+  },
+  {
+    // Trudność 4/5 w poziomie 2: podzapytanie w FROM + obliczenia na kolumnach. Druga połowa: marża z kosztu.
     id: 'margins',
     difficulty: 4,
     pack: 2,
@@ -663,42 +743,68 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
     sprite: 'pani-halina',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
     story: {
-      pl: 'Księgowa pyta o marże. Policz, ile kosztują nas składniki każdego koktajlu i ile zostaje z ceny. Najbardziej opłacalne na górze.',
-      en: 'The accountant is asking about margins. Work out what the ingredients of each cocktail cost us and how much of the price is left. Most profitable at the top.',
+      pl: 'Koszty już znamy. Teraz marża, czyli to, co zostaje nam z ceny drinka po zapłaceniu za składniki. Drink za 30 zł, którego składniki kosztują 10 zł, ma marżę 20 zł. Najbardziej opłacalne na górze.',
+      en: 'We know the costs now. Next is the margin: what is left of a drink’s price after paying for the ingredients. A 30 zł drink whose ingredients cost 10 zł has a 20 zł margin. Most profitable at the top.',
     },
     task: {
-      pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników (suma amount × price_per_unit) i marżę (price minus koszt), posortowane od największej marży.',
-      en: 'For each cocktail show the name, the ingredient cost (sum of amount × price_per_unit) and the margin (price minus cost), sorted from the highest margin.',
+      pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników i marżę (price minus koszt), od największej marży. Zapytanie z poprzedniego zadania możesz wstawić do FROM jako podzapytanie.',
+      en: 'For each cocktail show the name, the ingredient cost and the margin (price minus cost), highest margin first. You can put the query from the previous task into FROM as a subquery.',
     },
     columns: ['name', { pl: 'koszt', en: 'cost' }, { pl: 'marża', en: 'margin' }],
+    starterSql: {
+      pl: '-- Pani Halina już liczy premie. Dla robota, w oleju.\n',
+      en: '-- Ms Halina is already counting bonuses. For the robot, in oil.\n',
+    },
     hints: [
       {
-        pl: 'Koszt jednego składnika w koktajlu to r.amount * i.price_per_unit. Koszt całego koktajlu to SUM tych iloczynów.',
-        en: 'The cost of one ingredient in a cocktail is r.amount * i.price_per_unit. The whole cocktail costs the SUM of those products.',
+        pl: 'Podzapytanie w FROM działa jak tymczasowa tabela: FROM (SELECT ...) AS k. Niech zwraca cocktail_id i koszt.',
+        en: 'A subquery in FROM works like a temporary table: FROM (SELECT ...) AS k. Let it return cocktail_id and the cost.',
       },
       {
-        pl: 'Pogrupuj po koktajlu. Marżę policzysz w SELECT: c.price - SUM(...). Alias możesz użyć w ORDER BY.',
-        en: 'Group by cocktail. Calculate the margin in SELECT: c.price - SUM(...). You can use the alias in ORDER BY.',
+        pl: 'Połącz cocktails z podzapytaniem po id koktajlu. Marżę policzysz w SELECT: c.price - k.cost. Alias możesz użyć w ORDER BY.',
+        en: 'Join cocktails to the subquery on the cocktail id. Calculate the margin in SELECT: c.price - k.cost. You can use the alias in ORDER BY.',
       },
       `SELECT c.name,
-       ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost,
-       ROUND(c.price - SUM(r.amount * i.price_per_unit), 2) AS margin
+       k.cost,
+       ROUND(c.price - k.cost, 2) AS margin
 FROM cocktails c
-JOIN recipes r ON r.cocktail_id = c.id
-JOIN ingredients i ON i.id = r.ingredient_id
-GROUP BY c.id, c.name, c.price
+JOIN (SELECT r.cocktail_id,
+             ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost
+      FROM recipes r
+      JOIN ingredients i ON i.id = r.ingredient_id
+      GROUP BY r.cocktail_id) AS k ON k.cocktail_id = c.id
 ORDER BY margin DESC;`,
     ],
     solution: `SELECT c.name,
-       ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost,
-       ROUND(c.price - SUM(r.amount * i.price_per_unit), 2) AS margin
+       k.cost,
+       ROUND(c.price - k.cost, 2) AS margin
 FROM cocktails c
-JOIN recipes r ON r.cocktail_id = c.id
-JOIN ingredients i ON i.id = r.ingredient_id
-GROUP BY c.id, c.name, c.price
+JOIN (SELECT r.cocktail_id,
+             ROUND(SUM(r.amount * i.price_per_unit), 2) AS cost
+      FROM recipes r
+      JOIN ingredients i ON i.id = r.ingredient_id
+      GROUP BY r.cocktail_id) AS k ON k.cocktail_id = c.id
 ORDER BY margin DESC;`,
     check: { orderBy: [2] },
     mistakes: [
+      {
+        query: `SELECT c.name, k.cost, k.cost - c.price AS margin
+FROM cocktails c JOIN (SELECT r.cocktail_id, SUM(r.amount * i.price_per_unit) AS cost
+FROM recipes r JOIN ingredients i ON i.id = r.ingredient_id GROUP BY r.cocktail_id) k ON k.cocktail_id = c.id
+ORDER BY c.price - k.cost DESC;`,
+        message: {
+          pl: 'Marże wyszły na minusie, jakbyśmy dopłacali gościom! Odejmij odwrotnie: cena minus koszt.',
+          en: 'The margins came out negative, as if we paid the guests! Subtract the other way round: price minus cost.',
+        },
+      },
+      {
+        // Grupowanie także po składniku (np. GROUP BY c.name, i.name albo GROUP BY 1, 2 z nazwą składnika w SELECT).
+        pattern: /group\s+by\b(?:(?!\border\b|\bhaving\b)[^;])*?(\bi\.\w+|ingredient_id\s*(,|$|\)|order)|\bingredient\b|\b1\s*,\s*2\b)/i,
+        message: {
+          pl: 'Księgowa dostała listę składników, a nie koktajli! Każdy koktajl ma być w jednym wierszu. Grupuj tylko po koktajlu i nie pokazuj nazwy składnika.',
+          en: 'The accountant got a list of ingredients, not cocktails! Each cocktail should be one row. Group only by cocktail and leave the ingredient name out.',
+        },
+      },
       {
         query: `SELECT c.name, SUM(i.price_per_unit) AS cost, c.price - SUM(i.price_per_unit) AS margin
 FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
@@ -818,7 +924,7 @@ const LEVEL_ORDER = [
   'glass-count', 'regulars', 'receipt',
   // Poziom 2
   'mojito-recipe', 'rum-lover', 'sour-drinks',
-  'margins', 'yesterday-report',
+  'cocktail-cost', 'margins', 'yesterday-report',
   // Poziom 3: seria „Awaria robota” (DML: INSERT, UPDATE, DELETE), potem CTE i funkcje okna
   ...breakdownLevels.map((l) => l.id),
 ];

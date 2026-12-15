@@ -1,6 +1,10 @@
 import type { QueryResult } from '../db/database';
 import { ui, type Lang } from '../i18n';
 
+/** Liczby bez szumu zmiennoprzecinkowego: 0.15000000000000002 pokazujemy jako 0.15. */
+const formatValue = (v: string | number | Uint8Array) =>
+  typeof v === 'number' && !Number.isInteger(v) ? String(parseFloat(v.toPrecision(12))) : String(v);
+
 export function ResultTable({ result, lang, maxRows = 200 }: { result: QueryResult; lang: Lang; maxRows?: number }) {
   const t = ui[lang];
   if (result.columns.length === 0) {
@@ -22,7 +26,7 @@ export function ResultTable({ result, lang, maxRows = 200 }: { result: QueryResu
             <tr key={r}>
               {row.map((v, c) => (
                 <td key={c} className={v === null ? 'null' : typeof v === 'number' ? 'num' : undefined}>
-                  {v === null ? 'NULL' : String(v)}
+                  {v === null ? 'NULL' : formatValue(v)}
                 </td>
               ))}
             </tr>
