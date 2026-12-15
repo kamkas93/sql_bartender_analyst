@@ -65,6 +65,18 @@ describe('poziomy', () => {
       }
     });
 
+    if (level.starterSql) {
+      it(`${level.id}: komentarz startowy w edytorze jest krótki i ma obie wersje`, () => {
+        const [plComment, ...plCode] = tr(level.starterSql!, 'pl').split('\n');
+        const [enComment, ...enCode] = tr(level.starterSql!, 'en').split('\n');
+        for (const c of [plComment, enComment]) {
+          expect(c.startsWith('-- ')).toBe(true);
+          expect(c.length).toBeLessThanOrEqual(70);
+        }
+        expect(enCode).toEqual(plCode);
+      });
+    }
+
     it(`${level.id}: ostatnia podpowiedź jest poprawnym rozwiązaniem`, () => {
       for (const lang of ['pl', 'en'] as Lang[]) {
         const hint = evaluate(level, lang, tr(level.hints[level.hints.length - 1], lang));
