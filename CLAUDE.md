@@ -8,3 +8,9 @@
 - Styl: czysty, nowoczesny interfejs z akcentami pixel art. Pixel art (klasa `.pixel`) tylko dla
   postaci, logo, Mapy zaplecza i specjalnych okien. Szczegóły: `docs/STYLE_GUIDE.md`.
 - Trzy czcionki: `--font-ui` (tekst i przyciski), `--font-pixel` (akcenty `.pixel`), `--font-code` (SQL).
+
+## Zadania
+
+- Komentarz startowy w edytorze (`starterSql`, linia `-- ...`) zawsze pasuje do fabuły zadania:
+  nawiązuje do postaci i sytuacji, jest krótki (do 70 znaków), zabawny, nie zdradza rozwiązania
+  i ma wersję PL i EN. Sprawdza to test w `src/levels/levels.test.ts`.

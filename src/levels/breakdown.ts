@@ -57,7 +57,7 @@ export const breakdownLevels: Level[] = [
     ],
     setup: WORKBENCH_TABLES,
     solution: RECIPE_LOOKUP,
-    starterSql: { pl: '-- Najpierw przepis. Do shakera przejdziemy w następnym kroku.\nSELECT ', en: '-- Recipe first. We will get to the shaker in the next step.\nSELECT ' },
+    starterSql: { pl: '-- Łokieć dymi, pamięć też. Najpierw przepis na Gimleta!\nSELECT ', en: '-- Elbow smoking, memory too. Gimlet recipe first!\nSELECT ' },
     mistakes: [
       {
         query: `SELECT i.name, r.ingredient_id, r.amount, i.unit FROM recipes r
@@ -112,7 +112,7 @@ WHERE c.name = 'Gimlet';`,
     solution: GIMLET_IN_SHAKER,
     stateQuery: SHAKER_STATE,
     diffTable: 'shaker',
-    starterSql: { pl: '-- Shaker czeka na składniki\nINSERT INTO shaker VALUES ', en: '-- The shaker is waiting\nINSERT INTO shaker VALUES ' },
+    starterSql: { pl: '-- Pan Zenon bębni palcami. Shaker czeka na składniki\nINSERT INTO shaker VALUES ', en: '-- Mr Zenon is drumming his fingers. The shaker is waiting\nINSERT INTO shaker VALUES ' },
     mistakes: [
       {
         query: 'INSERT INTO shaker VALUES (1, 50), (13, 25), (18, 20), (24, 8), (20, 80);',

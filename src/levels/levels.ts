@@ -9,6 +9,9 @@ import { basicsLevels } from './basics';
  * (nazwy kolumn i kolejność wierszy są ignorowane, chyba że ustawisz `check`).
  * Rozwiązanie musi działać na obu wersjach bazy (seed.sql i seed.en.sql),
  * więc nie porównuj w nim nazw składników, tylko np. nazwy koktajli, które są wspólne.
+ * `starterSql` (opcjonalny) wstawia do edytora początek zapytania z komentarzem SQL (--).
+ * Komentarz musi pasować do fabuły zadania (kto prosi, co się dzieje), być krótki i zabawny,
+ * nie zdradzać rozwiązania i mieć wersję PL i EN.
  */
 const allLevels: Level[] = [
   {
@@ -37,8 +40,8 @@ const allLevels: Level[] = [
     ],
     solution: 'SELECT name, price FROM cocktails;',
     starterSql: {
-      pl: '-- Napisz zapytanie i podaj drinka\nSELECT ',
-      en: '-- Write a query and serve the drink\nSELECT ',
+      pl: '-- Ania czeka na kartę. Co jest w menu i za ile?\nSELECT ',
+      en: "-- Ania is waiting for the menu. What's on it and for how much?\nSELECT ",
     },
     mistakes: [
       {
