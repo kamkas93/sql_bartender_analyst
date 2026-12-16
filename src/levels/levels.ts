@@ -763,8 +763,8 @@ GROUP BY c.id ORDER BY cost;`,
     sprite: 'pani-halina',
     speaker: { pl: 'Pani Halina, managerka', en: 'Ms Halina, the manager' },
     story: {
-      pl: 'Koszty już znamy. Teraz marża, czyli to, co zostaje nam z ceny drinka po zapłaceniu za składniki. Drink za 30 zł, którego składniki kosztują 10 zł, ma marżę 20 zł. Najbardziej opłacalne na górze.',
-      en: 'We know the costs now. Next is the margin: what is left of a drink’s price after paying for the ingredients. A 30 zł drink whose ingredients cost 10 zł has a 20 zł margin. Most profitable at the top.',
+      pl: 'Koszty już znamy. Teraz marża, czyli to, co zostaje nam z ceny drinka po zapłaceniu za składniki. Drink za 30 zł, którego składniki kosztują 10 zł, ma marżę 20 zł. Wynik posortuj od największej marży.',
+      en: 'We know the costs now. Next is the margin: what is left of a drink’s price after paying for the ingredients. A 30 zł drink whose ingredients cost 10 zł has a 20 zł margin. Sort the result from the highest margin.',
     },
     task: {
       pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników i marżę (price minus koszt), od największej marży. Szkielet zapytania czeka w edytorze w komentarzu /* ... */, a w nawiasie jest Twoje zapytanie z zadania 19. Usuń komentarz i uzupełnij luki ___.',
