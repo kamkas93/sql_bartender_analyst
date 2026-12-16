@@ -674,9 +674,9 @@ WHERE i.name IN ('Lime juice', 'Lemon juice', 'Lime');`,
   // Seria „Awaria robota” jest w poziomie 3 (zadania 21–26): src/levels/breakdown.ts
   ...breakdownLevels,
   {
-    // Trudność 3/5 w poziomie 2: JOIN + GROUP BY + SUM iloczynu. Pierwsza połowa liczenia marży (grudzień 2026).
+    // Trudność 4/5 w poziomie 2: JOIN + GROUP BY + SUM iloczynu. Pierwsza połowa liczenia marży (grudzień 2026).
     id: 'cocktail-cost',
-    difficulty: 3,
+    difficulty: 4,
     pack: 2,
     title: { pl: 'Ile nas kosztuje koktajl?', en: 'What does a cocktail cost us?' },
     character: 'manager',
@@ -754,9 +754,9 @@ GROUP BY c.id ORDER BY cost;`,
     },
   },
   {
-    // Trudność 4/5 w poziomie 2: podzapytanie w FROM + obliczenia na kolumnach. Druga połowa: marża z kosztu.
+    // Trudność 5/5 w poziomie 2: podzapytanie w FROM + obliczenia na kolumnach. Druga połowa: marża z kosztu.
     id: 'margins',
-    difficulty: 4,
+    difficulty: 5,
     pack: 2,
     title: { pl: 'Na czym zarabiamy?', en: 'Where do we make money?' },
     character: 'manager',
@@ -767,8 +767,8 @@ GROUP BY c.id ORDER BY cost;`,
       en: 'We know the costs now. Next is the margin: what is left of a drink’s price after paying for the ingredients. A 30 zł drink whose ingredients cost 10 zł has a 20 zł margin. Sort the result from the highest margin.',
     },
     task: {
-      pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników i marżę (price minus koszt), od największej marży. Szkielet zapytania czeka w edytorze w komentarzu /* ... */, a w nawiasie jest Twoje zapytanie z zadania 19. Usuń komentarz i uzupełnij luki ___.',
-      en: 'For each cocktail show the name, the ingredient cost and the margin (price minus cost), highest margin first. A query skeleton is waiting in the editor inside a /* ... */ comment, with your query from task 19 in the brackets. Remove the comment and fill in the ___ gaps.',
+      pl: 'Dla każdego koktajlu pokaż nazwę, koszt składników i marżę (price minus koszt), od największej marży. Szkielet zapytania czeka w edytorze w komentarzu /* ... */, a w nawiasie jest Twoje zapytanie z zadania 20. Usuń komentarz i uzupełnij luki ___.',
+      en: 'For each cocktail show the name, the ingredient cost and the margin (price minus cost), highest margin first. A query skeleton is waiting in the editor inside a /* ... */ comment, with your query from task 20 in the brackets. Remove the comment and fill in the ___ gaps.',
     },
     columns: ['name', { pl: 'koszt', en: 'cost' }, { pl: 'marża', en: 'margin' }],
     starterSql: {
@@ -781,8 +781,8 @@ GROUP BY c.id ORDER BY cost;`,
         en: 'Remove /* and */, it is just a comment. A query in brackets inside FROM is a subquery: the robot runs it first and treats its result (name and cost) as an ordinary table called k. k.* means all columns of that table. We join cocktails to k because that is where the price is.',
       },
       {
-        pl: 'Pierwsza luka to koszt z tabeli k: k. i nazwa kolumny z kosztem, którą nadałeś w zadaniu 19 (np. k.cost). Druga luka to kolumna, po której sortujemy, żeby najbardziej opłacalne były na górze: margin.',
-        en: 'The first gap is the cost from table k: k. plus the name you gave the cost column in task 19 (e.g. k.cost). The second gap is the column we sort by so the most profitable drinks are on top: margin.',
+        pl: 'Pierwsza luka to koszt z tabeli k: k. i nazwa kolumny z kosztem, którą nadałeś w zadaniu 20 (np. k.cost). Druga luka to kolumna, po której sortujemy, żeby najbardziej opłacalne były na górze: margin.',
+        en: 'The first gap is the cost from table k: k. plus the name you gave the cost column in task 20 (e.g. k.cost). The second gap is the column we sort by so the most profitable drinks are on top: margin.',
       },
       `SELECT k.*,
        ROUND(c.price - k.cost, 2) AS margin
@@ -825,8 +825,8 @@ GROUP BY c.id ORDER BY c.price - SUM(r.amount * i.price_per_unit) DESC;`,
 FROM cocktails c JOIN recipes r ON r.cocktail_id = c.id JOIN ingredients i ON i.id = r.ingredient_id
 GROUP BY c.id ORDER BY cost DESC;`,
         message: {
-          pl: 'Marże są dobre, ale lista dalej jest ułożona po koszcie, jak w zadaniu 19. Pani Halina chce na górze najbardziej opłacalne: ORDER BY margin DESC.',
-          en: 'The margins are right, but the list is still sorted by cost, like in task 19. Ms Halina wants the most profitable on top: ORDER BY margin DESC.',
+          pl: 'Marże są dobre, ale lista dalej jest ułożona po koszcie, jak w zadaniu 20. Pani Halina chce na górze najbardziej opłacalne: ORDER BY margin DESC.',
+          en: 'The margins are right, but the list is still sorted by cost, like in task 20. Ms Halina wants the most profitable on top: ORDER BY margin DESC.',
         },
       },
       {
@@ -862,9 +862,9 @@ GROUP BY c.id ORDER BY margin;`,
     },
   },
   {
-    // Trudność 5/5 w poziomie 2: JOIN + GROUP BY + daty (do grudnia 2026 było to ostatnie zadanie poziomu 1)
+    // Trudność 3/5 w poziomie 2: JOIN + GROUP BY + daty (Kamil, grudzień 2026: przed zadaniami o koszcie i marży, bo te są trudniejsze)
     id: 'yesterday-report',
-    difficulty: 5,
+    difficulty: 3,
     pack: 2,
     title: { pl: 'Raport dla managera', en: 'A report for the manager' },
     character: 'manager',
@@ -956,7 +956,7 @@ const LEVEL_ORDER = [
   'glass-count', 'regulars', 'receipt',
   // Poziom 2
   'mojito-recipe', 'rum-lover', 'sour-drinks',
-  'cocktail-cost', 'margins', 'yesterday-report',
+  'yesterday-report', 'cocktail-cost', 'margins',
   // Poziom 3: seria „Awaria robota” (DML: INSERT, UPDATE, DELETE), potem CTE i funkcje okna
   ...breakdownLevels.map((l) => l.id),
 ];
